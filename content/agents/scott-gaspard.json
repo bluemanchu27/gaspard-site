@@ -5,7 +5,6 @@
   "team": "gaspard-team",
   "team_lead": true,
   "mobile": "225-337-4663",
-  "email": "scottgaspard@icloud.com",
   "bio": "Scott Gaspard has been selling real estate in south Louisiana since 1998, helping clients buy and sell more than 2,000 homes, and has been recognized as a top-producing agent eleven times since 2013. In 2026 he founded Gaspard & Co Real Estate, bringing together some of the area's most experienced agents under one roof.\n\nScott's clients know what to expect: a home priced right, marketed well, and a clear update at every stage. That consistency has earned more than 400 five-star reviews on Zillow and Google.\n\nScott and his wife Jessica have 13 children, and he brings that same family-first approach to every client he works with.",
   "reviews": [
     {
@@ -14,5 +13,14 @@
       "detail": "Buyer and seller"
     }
   ],
-  "review_links": []
+  "review_links": [
+    {
+      "label": "Read Scott's Zillow reviews",
+      "url": "https://www.zillow.com/profile/Scott452/"
+    },
+    {
+      "label": "Read Scott's Google reviews",
+      "url": "https://www.google.com/search?q=scott+gaspard+%3A+gaspard+%26+co+real+estate+baton+rouge+reviews"
+    }
+  ]
 }
