@@ -272,7 +272,7 @@ def faq_html():
 def home():
     # All agents, A-Z (Scott, 20 Oct 2026: nobody left out). Set "home_preview" in site.json to show a hand-picked list instead.
     preview = AGENTS if SITE.get("home_show_all", True) else [BY_SLUG[x] for x in SITE.get("home_preview", []) if x in BY_SLUG]
-    s = head(COMPANY, f"{COMPANY}, a real estate company with local roots going back to 1979.")
+    s = head(COMPANY, f"{COMPANY}, local real estate agents serving Greater Baton Rouge. Founded in 2026.")
     s += header("home")
     s += ('<main><div class="wrap"><section class="hero">'
           '<div class="sketch-wrap"><script>try{if(sessionStorage.getItem("signSeen"))document.documentElement.classList.add("sign-seen");else sessionStorage.setItem("signSeen","1")}catch(e){}</script>'
