@@ -272,7 +272,7 @@ def faq_html():
 def home():
     # All agents, A-Z (Scott, 20 Oct 2026: nobody left out). Set "home_preview" in site.json to show a hand-picked list instead.
     preview = AGENTS if SITE.get("home_show_all", True) else [BY_SLUG[x] for x in SITE.get("home_preview", []) if x in BY_SLUG]
-    s = head(COMPANY, f"{COMPANY}, local real estate agents serving Greater Baton Rouge. Founded in 2026.")
+    s = head(f"{COMPANY} | Baton Rouge Real Estate Agents", f"{COMPANY}, local real estate agents serving Greater Baton Rouge. Founded in 2026.")
     s += header("home")
     s += ('<main><div class="wrap"><section class="hero">'
           '<div class="sketch-wrap"><script>try{if(sessionStorage.getItem("signSeen"))document.documentElement.classList.add("sign-seen");else sessionStorage.setItem("signSeen","1")}catch(e){}</script>'
@@ -293,7 +293,7 @@ def home():
 
 
 def agents_page():
-    s = head(f"Our Agents | {COMPANY}", f"Meet the agents of {COMPANY}.")
+    s = head(f"Baton Rouge Real Estate Agents | {COMPANY}", f"Meet the local REALTORS® of {COMPANY}, serving buyers and sellers across Greater Baton Rouge.")
     s += header("agents")
     s += ('<main><div class="wrap"><section class="block"><span class="eyebrow">Our agents</span>'
           '<h1 style="font-size:clamp(40px,6vw,60px);margin-top:12px">Meet our agents</h1>'
@@ -368,7 +368,7 @@ def agent_page(a):
         rows += f'<div><span>Email</span><span style="overflow-wrap:anywhere"><a href="mailto:{e}">{e}</a></span></div>'
     rows += f'<div><span>Office</span><span>{OFFICE}</span></div>'
     callnum = mobile or SITE["office_phone"]
-    s = head(f"{name} | {COMPANY}", f"{name}, REALTOR® with {COMPANY}.")
+    s = head(f"{name}, REALTOR® in Baton Rouge | {COMPANY}", f"{name}, REALTOR® with {COMPANY}, helping buyers and sellers across Greater Baton Rouge.")
     s += header("agents")
     s += (f'<main><div class="wrap"><p class="back"><a class="arrow" href="{page_url("agents")}" style="font-size:14px">All agents</a></p>'
           f'<article class="agent"><div class="photo"><img src="{img(photo)}" alt="{name}"></div>'
@@ -379,7 +379,7 @@ def agent_page(a):
 
 
 def about_page():
-    s = head(f"About | {COMPANY}", f"About {COMPANY}.")
+    s = head(f"About | {COMPANY}", f"About {COMPANY}, a Baton Rouge real estate company at 6624 Jones Creek Rd.")
     s += header("about")
     s += ('<main><div class="wrap"><section class="block" style="max-width:720px"><span class="eyebrow">About the company</span>'
           f'<h1 style="font-size:clamp(40px,6vw,60px);margin-top:12px">{COMPANY}</h1>'
