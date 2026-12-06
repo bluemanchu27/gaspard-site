@@ -56,3 +56,6 @@ The forms on the Gaspard Team page (contact and home value) use Netlify Forms. S
 ## For developers
 
 `build.py` turns the files in `content/` into the finished site in `dist/`, using only Python's standard library. Netlify runs `python3 build.py` (see `netlify.toml`). `python3 build.py --preview` makes a flat preview with photos built in.
+
+## Keep this repo code-only
+This repo is public. Do not add status reports, plans, risks or private notes here. Project status lives in the private repo bluemanchu27/gaspard-status.
