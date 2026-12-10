@@ -139,6 +139,30 @@ content:
         label: Team video link (optional)
         type: string
 
+  - name: join
+    label: Join us page (recruiting)
+    type: file
+    path: content/join.json
+    format: json
+    fields:
+      - {name: eyebrow, label: Small line above the headline, type: string}
+      - {name: headline, label: Headline, type: string}
+      - {name: intro, label: Intro, type: text}
+      - {name: proof, label: Three short proof points, type: string, list: true}
+      - {name: perks_heading, label: Perks heading, type: string}
+      - name: perks
+        label: Perks (never list splits, caps or fee amounts)
+        type: object
+        list: true
+        fields:
+          - {name: heading, label: Heading, type: string}
+          - {name: text, label: Text, type: text}
+      - {name: who_heading, label: Who we're looking for heading, type: string}
+      - {name: who_text, label: Who we're looking for text, type: text}
+      - {name: contact_heading, label: Contact heading, type: string}
+      - {name: contact_text, label: Contact text, type: text}
+      - {name: equal_opportunity, label: Equal opportunity and fair housing line, type: text}
+
   - name: site
     label: Company info
     type: file

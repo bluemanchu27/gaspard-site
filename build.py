@@ -42,6 +42,8 @@ SITE = load(os.path.join(CONTENT, "site.json"))
 LANDING = load(os.path.join(CONTENT, "gaspard-team-landing.json"))
 FAQ_PATH = os.path.join(CONTENT, "faq.json")
 FAQ = load(FAQ_PATH) if os.path.exists(FAQ_PATH) else {"groups": []}
+JOIN_PATH = os.path.join(CONTENT, "join.json")
+JOIN = load(JOIN_PATH) if os.path.exists(JOIN_PATH) else None
 
 AGENTS = []
 for fn in sorted(os.listdir(os.path.join(CONTENT, "agents"))):
@@ -197,6 +199,7 @@ def footer():
             + (f'<p class="fine" style="color:var(--body)">Serving {esc(parishes_sentence())} parishes, Louisiana.</p>' if SITE.get("service_areas") else '')
             + f'<p class="fine">{esc(SITE["legal_name"])}. Licensed by the Louisiana Real Estate Commission, brokerage license {esc(SITE["brokerage_license"])}. '
             'Equal Housing Opportunity.</p>'
+            + (f'<p class="fine"><a href="{page_url("join")}">Agents: join Gaspard &amp; Co Real Estate</a></p>' if JOIN else '')
             + (f'<p class="fine"><a href="{page_url("agent-portal")}" rel="nofollow">Agent login</a></p>' if portal_live() else '')
             + '</div></footer>\n')
 
@@ -404,6 +407,43 @@ def about_page():
           '<button type="submit">Send message</button></form>'
           '<script>(function(){var f=document.getElementById("cc");f.addEventListener("submit",function(e){var ok=["cc-name","cc-phone"].every(function(i){return document.getElementById(i).value.trim()!==""});document.getElementById("cc-err").hidden=ok;if(!ok)e.preventDefault();});})();</script>'
           '</section></div>' + org_ld() + '</main>\n')
+    return s + footer() + tail()
+
+
+def join_page():
+    """Recruiting page for licensed agents. No splits, caps or fees by amount (Scott's rule); copy lives in content/join.json."""
+    J = JOIN
+    s = head(f"Join Us | {COMPANY}", f"Licensed agents: grow your real estate business at {COMPANY}, a locally owned Baton Rouge brokerage. Start with a confidential conversation.",
+             f"{BASE}/join/")
+    s += header("join")
+    proof = "".join(f"<li>{esc(x)}</li>" for x in J.get("proof", []))
+    perks = "".join(f'<div class="perk"><span class="n" aria-hidden="true">{i:02d}</span><h3>{esc(p["heading"])}</h3><p>{esc(p["text"])}</p></div>'
+                    for i, p in enumerate(J.get("perks", []), 1))
+    s += ('<main class="join"><div class="wrap"><section class="block join-hero">'
+          f'<p class="eyebrow tagline">{esc(J["eyebrow"])}</p><h1>{esc(J["headline"])}</h1>'
+          f'<p class="lede">{esc(J["intro"])}</p>'
+          f'<div class="actions"><a class="call" href="#talk">Start a confidential conversation</a></div>'
+          + (f'<ul class="proof">{proof}</ul>' if proof else '') + '</section>'
+          f'<section class="block rule" aria-labelledby="jp"><h2 id="jp">{esc(J["perks_heading"])}</h2><div class="perks">{perks}</div></section></div>'
+          f'<section class="about" aria-labelledby="jw"><div class="wrap"><div class="inner"><span class="eyebrow">Is this you?</span>'
+          f'<h2 id="jw">{esc(J["who_heading"])}</h2><p>{esc(J["who_text"])}</p></div></div></section>'
+          f'<div class="wrap"><section class="block" id="talk" aria-labelledby="jt" style="max-width:720px"><h2 id="jt" style="font-size:clamp(30px,4vw,40px)">{esc(J["contact_heading"])}</h2>'
+          f'<p class="lede">{esc(J["contact_text"])}</p>'
+          f'<p style="margin-top:22px"><a class="call" href="tel:{digits(SITE["office_phone"])}">Call the office<span style="font-weight:400;font-size:14px;opacity:.9">{OFFICE}</span></a></p>'
+          f'<form class="cform" id="jf" name="join-inquiry" method="POST" action="{page_url("thanks")}" data-netlify="true" netlify-honeypot="company" novalidate>'
+          '<input type="hidden" name="form-name" value="join-inquiry">'
+          '<label class="hp">Leave this empty<input name="company" tabindex="-1" autocomplete="off"></label>'
+          '<label for="jf-name">Name<input id="jf-name" name="name" autocomplete="name"></label>'
+          '<label for="jf-phone">Phone<input id="jf-phone" name="phone" type="tel" autocomplete="tel"></label>'
+          '<label for="jf-email">Email (optional)<input id="jf-email" name="email" type="email" autocomplete="email"></label>'
+          '<label for="jf-lic">Your license<select id="jf-lic" name="license"><option>Licensed and actively selling</option><option>Licensed, not selling right now</option><option>Getting licensed</option></select></label>'
+          '<label for="jf-when">Best time to talk<select id="jf-when" name="best_time"><option>Morning</option><option>Afternoon</option><option>Evening</option><option>Text me first</option></select></label>'
+          '<label for="jf-msg">Anything you\'d like us to know (optional)<textarea id="jf-msg" name="message"></textarea></label>'
+          '<p class="err" id="jf-err" hidden>Please add your name and phone number.</p>'
+          '<button type="submit">Send confidentially</button></form>'
+          '<script>(function(){var f=document.getElementById("jf");f.addEventListener("submit",function(e){var ok=["jf-name","jf-phone"].every(function(i){return document.getElementById(i).value.trim()!==""});document.getElementById("jf-err").hidden=ok;if(!ok)e.preventDefault();});})();</script>'
+          f'<p class="fine" style="margin-top:28px">{esc(J.get("equal_opportunity", ""))}</p>'
+          '</section></div></main>\n')
     return s + footer() + tail()
 
 
@@ -637,6 +677,8 @@ def main():
     write("about/index.html", about_page())
     write("search/index.html", search_page())
     write("thanks/index.html", thanks_page())
+    if JOIN:
+        write("join/index.html", join_page())
     write("gaspard-team/index.html", landing_page())
     for t in TEAMS:
         write(f"teams/{t['slug']}/index.html", team_page(t))
@@ -659,7 +701,7 @@ def main():
         print("Agent portal skipped: AGENT_PORTAL_LOGINS is not set in Netlify")
     if not PREVIEW:  # help search engines find every page
         base = SITE.get("site_url", "https://gaspardandcorealestate.com").rstrip("/")
-        paths = ["", "agents/", "about/"] + (["search/"] if SITE.get("idx_embed", "").strip() else []) + ["gaspard-team/"] + [f"teams/{t['slug']}/" for t in TEAMS if t["slug"] != LANDING_TEAM] + [f"agents/{a['slug']}/" for a in AGENTS]
+        paths = ["", "agents/", "about/"] + (["join/"] if JOIN else []) + (["search/"] if SITE.get("idx_embed", "").strip() else []) + ["gaspard-team/"] + [f"teams/{t['slug']}/" for t in TEAMS if t["slug"] != LANDING_TEAM] + [f"agents/{a['slug']}/" for a in AGENTS]
         sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
         sm += "".join(f"  <url><loc>{base}/{p}</loc></url>\n" for p in paths) + "</urlset>\n"
         open(os.path.join(OUT, "sitemap.xml"), "w", encoding="utf-8").write(sm)

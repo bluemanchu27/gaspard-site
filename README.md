@@ -39,6 +39,7 @@ The forms on the Gaspard Team page (contact and home value) use Netlify Forms. S
 | `/teams/gaspard-team/`, `/teams/wattam-five-star-team/` | Team pages |
 | `/gaspard-team/` | Gaspard Team ad landing page |
 | `/about/` | About and contact |
+| `/join/` | Join us: recruiting page for licensed agents (copy in `content/join.json`; never show splits, caps or fee amounts) |
 | `/search/` | Home search (coming soon until IDX is added) |
 | `/thanks/` | Shown after a form is sent |
 | `/agent-portal/` | Agents only: company forms behind a login (not in the menu) |
