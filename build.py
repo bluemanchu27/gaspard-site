@@ -626,6 +626,53 @@ def write(path, s):
         f.write(s)
 
 
+
+def llms_txt(base):
+    """Plain-text guide for AI assistants (llms.txt): who we are and which page answers what."""
+    co = SITE["company"]
+    L = []
+    L.append(f"# {co}\n")
+    L.append(f"> {co} is a real estate brokerage in Baton Rouge, Louisiana, founded in 2026. "
+             f"Its local REALTORS help people buy and sell homes across Greater Baton Rouge.\n")
+    L.append("## Contact")
+    L.append(f"- Office: {SITE['address']} {SITE.get('postal_code', '')}".rstrip())
+    L.append(f"- Phone: {SITE['office_phone']}")
+    L.append(f"- Email: {SITE['office_email']}")
+    if SITE.get("opening_hours"):
+        days = {"Mo": "Monday", "Tu": "Tuesday", "We": "Wednesday", "Th": "Thursday", "Fr": "Friday", "Sa": "Saturday", "Su": "Sunday"}
+        def hours(h):
+            m = re.match(r"(\w\w)(?:-(\w\w))? (\d\d):(\d\d)-(\d\d):(\d\d)", h)
+            if not m:
+                return h
+            d = days.get(m[1], m[1]) + (" to " + days.get(m[2], m[2]) if m[2] else "")
+            t = lambda hh, mm: f"{int(hh) % 12 or 12}{':' + mm if mm != '00' else ''} {'AM' if int(hh) < 12 else 'PM'}"
+            return f"{d}, {t(m[3], m[4])} to {t(m[5], m[6])}"
+        L.append("- Hours: " + "; ".join(hours(h) for h in SITE["opening_hours"]))
+    L.append(f"- Louisiana Real Estate Commission brokerage license: {SITE['brokerage_license']}")
+    L.append(f"- Legal name: {SITE['legal_name']}\n")
+    L.append("## Service area")
+    for a in SITE.get("service_areas", []):
+        L.append(f"- {a['parish']}: " + ", ".join(a.get("towns", [])))
+    L.append("")
+    L.append("## Find an agent")
+    L.append(f"- [All agents]({base}/agents/): every agent at {co}, A to Z, with phone numbers")
+    for t in TEAMS:
+        url = f"{base}/gaspard-team/" if t["slug"] == LANDING_TEAM else f"{base}/teams/{t['slug']}/"
+        names = ", ".join(m["name"] for m in t["members"])
+        L.append(f"- [{t['name']}]({url}): a team at {co}" + (f" ({names})" if names else ""))
+    for a in AGENTS:
+        team = TEAM_NAME.get(a.get("team", ""), "")
+        L.append(f"- [{a['name']}]({base}/agents/{a['slug']}/): REALTOR®" + (f", {team}" if team else "")
+                 + (f", mobile {a['mobile']}" if a.get("mobile") else ""))
+    L.append("")
+    L.append("## Buying and selling questions")
+    L.append(f"- [Frequently asked questions]({base}/#faq): buying, selling, Louisiana rules, working with us")
+    L.append(f"- [About {co}]({base}/about/)")
+    if SITE.get("idx_embed", "").strip():
+        L.append(f"- [Search homes for sale]({base}/search/)")
+    L.append("")
+    return "\n".join(L) + "\n"
+
 def main():
     if os.path.exists(OUT):
         shutil.rmtree(OUT)
@@ -664,6 +711,7 @@ def main():
         sm += "".join(f"  <url><loc>{base}/{p}</loc></url>\n" for p in paths) + "</urlset>\n"
         open(os.path.join(OUT, "sitemap.xml"), "w", encoding="utf-8").write(sm)
         open(os.path.join(OUT, "robots.txt"), "w", encoding="utf-8").write(f"User-agent: *\nAllow: /\nDisallow: /agent-portal/\nSitemap: {base}/sitemap.xml\n")
+        open(os.path.join(OUT, "llms.txt"), "w", encoding="utf-8").write(llms_txt(base))
     if PREVIEW:  # artifact entry page: body only
         s = open(os.path.join(OUT, "index.html"), encoding="utf-8").read()
         s = re.sub(r"^<!doctype html>.*?<head>\s*<meta charset=\"utf-8\">\s*<meta name=\"viewport\"[^>]*>\s*", "", s, flags=re.S)
