@@ -532,7 +532,7 @@ def landing_page():
             items += (f'<div class="why-item"><span class="why-n" aria-hidden="true">{i:02d}</span>'
                       f'<h3>{esc(w["heading"])}</h3><p>{esc(w.get("text", ""))}</p>{q}</div>')
         why = (f'<section id="why" class="rule" aria-labelledby="wy"><span class="eyebrow">In our clients\' words</span>'
-               f'<h2 id="wy" style="font-size:clamp(30px,4vw,40px);margin-top:10px">{esc(W.get("heading", ""))}</h2>'
+               f'<h1 id="wy" style="font-size:clamp(30px,4vw,40px);margin-top:10px">{esc(W.get("heading", ""))}</h1>'
                f'<p class="why-intro">{re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", esc(W.get("intro", "")))}</p>'
                f'<p class="why-src"><span aria-hidden="true" style="letter-spacing:2px;color:var(--ink)">★★★★★</span> {esc(W.get("source", ""))}</p>'
                f'<div class="why">{items}</div>'
@@ -541,6 +541,12 @@ def landing_page():
                f'<p class="fine" style="margin:14px 0 0">{esc(W.get("footnote", ""))}</p></section>')
     rep = {
         "{{WHY}}": why,
+        "{{LOCAL}}": (('<section id="local" class="rule" aria-labelledby="lc"><span class="eyebrow">Local market</span>'
+                        '<h2 id="lc" style="font-size:clamp(30px,4vw,40px);margin-top:10px">Know the market before you move</h2>'
+                        '<div style="display:flex;flex-wrap:wrap;gap:28px;margin-top:18px">'
+                        + (f'<a class="arrow" href="{BASE}/market/{MARKET[0]["month"]}/">Baton Rouge market report, {esc(MARKET[0]["label"])}</a>' if MARKET else '')
+                        + (f'<a class="arrow" href="{BASE}/areas/">Area guides: ' + esc(", ".join(x["name"] for x in AREAS)) + '</a>' if AREAS else '')
+                        + '</div></section>') if (MARKET or AREAS) else ""),
         "{{CELL}}": digits(L["cell"]),
         "{{RATING}}": esc(L.get("rating_line", "")),
         "{{REVIEWS}}": rv,
