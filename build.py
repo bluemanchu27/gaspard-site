@@ -288,14 +288,46 @@ def home():
           f'<h1>{esc(SITE["home_headline"])}</h1><p>{esc(SITE["home_subline"])}</p>'
           f'<div class="actions"><a class="call" href="tel:{digits(SITE["office_phone"])}">Talk to an agent'
           f'<span style="font-weight:400;font-size:14px;opacity:.9">Call {OFFICE}</span></a>'
-          f'<a class="arrow" href="{page_url("agents")}">See our agents</a></div></div></section>'
-          f'<section class="block rule" aria-labelledby="ag"><div class="head"><h2 id="ag">Our agents</h2><a class="arrow" href="{page_url("agents")}">See all</a></div>'
+          f'<a class="arrow" href="{page_url("agents")}">See our agents</a></div></div></section></div>'
+          + home_market_band() +
+          f'<div class="wrap"><section class="block rule" aria-labelledby="ag"><div class="head"><h2 id="ag">Our agents</h2><a class="arrow" href="{page_url("agents")}">See all</a></div>'
           '<div class="grid all">'
           + "".join(card(a) for a in preview) +
-          f'</div><p style="margin:32px 0 0"><a class="arrow" href="{page_url("agents")}">Meet all of our agents</a></p></section></div>'
+          f'</div><p style="margin:32px 0 0"><a class="arrow" href="{page_url("agents")}">Meet all of our agents</a></p></section></div>' + home_areas_band() +
           '<section class="about" aria-labelledby="ab"><div class="wrap"><div class="inner"><span class="eyebrow">About the company</span>'
           f'<h2 id="ab">{COMPANY}</h2><p>{esc(SITE["company_story"])}</p></div></div></section>' + faq_html() + org_ld() + '</main>\n')
     return s + footer() + tail()
+
+
+def home_market_band():
+    """Navy band with the latest market numbers (only when color mode is on and a report exists)."""
+    if not SITE.get("home_color", True) or not MARKET:
+        return ""
+    m = MARKET[0]
+    keep = [m["stats"][i] for i in (0, 1, 4)]
+    tiles = "".join(f'<div class="hb-t"><div class="hb-n">{esc(t["name"])}</div><div class="hb-v">{esc(t["value"])}</div><div class="hb-c">{esc(t["change"])}</div></div>' for t in keep)
+    return ('<style>.hb{background:var(--navy);color:#fff;padding:44px 0}.hb .eyebrow{color:#C9D3EA}.hb h2{color:#fff;font-size:clamp(28px,3.4vw,38px);margin-top:10px}'
+            '.hb-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-top:24px}'
+            '.hb-t{background:rgba(255,255,255,.07);border-top:3px solid var(--red);padding:16px 18px}.hb-n{font-size:13px;color:#C9D3EA}'
+            '.hb-v{font-family:var(--serif);font-size:34px;margin:4px 0}.hb-c{font-size:14px;color:#E6EAF4}.hb a.arrow{color:#fff;margin-top:22px}</style>'
+            f'<section class="hb" aria-labelledby="hbh"><div class="wrap"><span class="eyebrow">Market report · {esc(m["label"])}</span>'
+            f'<h2 id="hbh">The Greater Baton Rouge market this month</h2><div class="hb-g">{tiles}</div>'
+            f'<a class="arrow" href="{BASE}/market/{m["month"]}/">Read the full {esc(m["label"])} report</a></div></section>')
+
+
+def home_areas_band():
+    """Tinted band with area guide cards (only when color mode is on and guides exist)."""
+    if not SITE.get("home_color", True) or not AREAS:
+        return ""
+    cards = "".join(f'<a class="ha-c" href="{BASE}/areas/{a["slug"]}/"><span class="ha-k">{esc(a["parish"])}</span>'
+                    f'<span class="ha-h">{esc(a["name"])}</span><span class="ha-a">Area guide</span></a>' for a in AREAS)
+    return ('<style>.ha{background:var(--tint);padding:48px 0;margin-top:56px}.ha h2{font-size:clamp(28px,3.4vw,38px);margin-top:10px}'
+            '.ha-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:22px}'
+            '.ha-c{display:flex;flex-direction:column;gap:6px;background:#fff;border-top:4px solid var(--navy);padding:20px;text-decoration:none;color:var(--ink)}'
+            '.ha-c:hover{border-top-color:var(--red)}.ha-k{font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--red)}'
+            '.ha-h{font-family:var(--serif);font-size:28px}.ha-a{font-size:14px;color:var(--muted)}</style>'
+            f'<section class="ha" aria-labelledby="hah"><div class="wrap"><span class="eyebrow">Where we sell</span>'
+            f'<h2 id="hah">Area guides</h2><div class="ha-g">{cards}</div></div></section>')
 
 
 def agents_page():
