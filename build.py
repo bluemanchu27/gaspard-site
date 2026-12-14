@@ -564,7 +564,7 @@ def landing_page():
             items += (f'<div class="why-item"><span class="why-n" aria-hidden="true">{i:02d}</span>'
                       f'<h3>{esc(w["heading"])}</h3><p>{esc(w.get("text", ""))}</p>{q}</div>')
         why = (f'<section id="why" class="rule" aria-labelledby="wy"><span class="eyebrow">In our clients\' words</span>'
-               f'<h1 id="wy" style="font-size:clamp(30px,4vw,40px);margin-top:10px">{esc(W.get("heading", ""))}</h1>'
+               f'<h2 id="wy" style="font-size:clamp(30px,4vw,40px);margin-top:10px">{esc(W.get("heading", ""))}</h2>'
                f'<p class="why-intro">{re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", esc(W.get("intro", "")))}</p>'
                f'<p class="why-src"><span aria-hidden="true" style="letter-spacing:2px;color:var(--ink)">★★★★★</span> {esc(W.get("source", ""))}</p>'
                f'<div class="why">{items}</div>'
@@ -573,12 +573,6 @@ def landing_page():
                f'<p class="fine" style="margin:14px 0 0">{esc(W.get("footnote", ""))}</p></section>')
     rep = {
         "{{WHY}}": why,
-        "{{LOCAL}}": (('<section id="local" class="rule" aria-labelledby="lc"><span class="eyebrow">Local market</span>'
-                        '<h2 id="lc" style="font-size:clamp(30px,4vw,40px);margin-top:10px">Know the market before you move</h2>'
-                        '<div style="display:flex;flex-wrap:wrap;gap:28px;margin-top:18px">'
-                        + (f'<a class="arrow" href="{BASE}/market/{MARKET[0]["month"]}/">Baton Rouge market report, {esc(MARKET[0]["label"])}</a>' if MARKET else '')
-                        + (f'<a class="arrow" href="{BASE}/areas/">Area guides: ' + esc(", ".join(x["name"] for x in AREAS)) + '</a>' if AREAS else '')
-                        + '</div></section>') if (MARKET or AREAS) else ""),
         "{{CELL}}": digits(L["cell"]),
         "{{RATING}}": esc(L.get("rating_line", "")),
         "{{REVIEWS}}": rv,
@@ -820,14 +814,13 @@ def area_page(a):
         photo = (f'<figure class="mag-photo"><img src="{esc(a["photo"])}" alt="{esc(a.get("photo_alt", a["name"]))}">'
                  + (f'<figcaption>{esc(a["photo_credit"])}</figcaption>' if a.get("photo_credit") else "") + '</figure>')
     else:
-        photo = f'<figure class="mag-photo"><div class="ph">Photo of {esc(a["name"])} goes here (our own photo)</div></figure>'
+        photo = ""  # no placeholder on the live site; the photo spot appears once our own photo is added
     facts = ""
     for f in a.get("facts", []):
         k, _, v = f.partition(": ")
         facts += f'<li><strong>{esc(k)}</strong>{esc(v)}</li>' if v else f'<li>{esc(f)}</li>'
     tips = "".join(f"<li>{esc(t)}</li>" for t in a.get("local_tips", []))
-    tips_html = (f'<ul class="tips">{tips}</ul>' if tips else
-                 '<p class="soon">Coming soon: local tips from the agents who sell here.</p>')
+    tips_html = f'<ul class="tips">{tips}</ul>' if tips else ""
     snap = ""
     if m:
         par = next((p for p in m.get("parishes", []) if p["name"] == a.get("market_parish")), None)
@@ -861,7 +854,7 @@ def area_page(a):
           f'<div class="wrap"><div class="mag-body">{photo}'
           f'<section class="mag-sec"><span class="mag-kicker">At a glance</span><h2>Getting to know {esc(a["name"])}</h2><ul class="facts">{facts}</ul>{callout}</section>'
           + snap +
-          f'<section class="mag-sec"><span class="mag-kicker">Local know-how</span><h2>What our agents know about {esc(a["name"])}</h2>{tips_html}</section>'
+          (f'<section class="mag-sec"><span class="mag-kicker">Local know-how</span><h2>What our agents know about {esc(a["name"])}</h2>{tips_html}</section>' if tips_html else "") +
           f'<section class="mag-sec"><span class="mag-kicker">Official sources</span><h2>Check it yourself</h2><ul class="mag-links">{links}</ul></section>'
           f'<p class="mk-src">Published by {COMPANY}, {esc(FULL_ADDRESS)}, {OFFICE}. Facts are from the official sources above and public GBRAR reports; confirm details for any specific property.</p>'
           '</div></div>' + cta_band(f"Buying or selling in {a['name']}?") + ld_script(ld) + '</main>\n')

@@ -31,7 +31,7 @@ section{padding-block:56px}
 .top a.call-sm{font-size:14px;font-weight:600;text-decoration:none;border:1px solid var(--ink);padding:9px 14px}
 .hero{padding-block:24px 0}
 .hero .photo{width:100%;aspect-ratio:16/10;object-fit:cover;object-position:center 15%;background:var(--tint)}
-.intro h1,.intro h2.hl{font-size:clamp(38px,6vw,62px)}
+.intro h1{font-size:clamp(38px,6vw,62px)}
 .intro p{margin:0;font-size:19px;max-width:40ch}
 .btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:440px;padding-top:6px}
 .btn{display:flex;align-items:center;justify-content:center;min-height:54px;text-decoration:none;font-weight:600;font-size:16px;padding:0 14px;text-align:center}
@@ -117,7 +117,7 @@ footer.site .wrap{padding-block:32px 40px;display:flex;flex-direction:column;gap
   <section class="rule intro" aria-labelledby="h">
     <div style="display:flex;flex-direction:column;gap:16px;max-width:680px">
       <span class="eyebrow">The Gaspard Team</span>
-      <h2 id="h" class="hl">{{HEADLINE}}</h2>
+      <h1 id="h">{{HEADLINE}}</h1>
       <p class="stars"><span aria-hidden="true" style="letter-spacing:2px">★★★★★</span> {{RATING}}</p>
       <p>{{INTRO}}</p>
       <div class="btns" style="margin-top:12px"><a class="btn red" href="tel:{{CELL}}">Call us now</a><a class="btn line" href="sms:{{CELL}}">Text us now</a></div>
@@ -140,7 +140,6 @@ footer.site .wrap{padding-block:32px 40px;display:flex;flex-direction:column;gap
       <div><h3>Buying</h3><ul><li>Help finding homes that fit your budget and life</li><li>Honest advice on value before you make an offer</li><li>Strong negotiating when it matters</li><li>We keep the process on track to closing day</li></ul></div>
     </div>
   </section>
-  {{LOCAL}}
   {{VIDEO}}
 </div>
 
