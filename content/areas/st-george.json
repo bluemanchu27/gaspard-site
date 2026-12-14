@@ -1,0 +1,31 @@
+{
+  "slug": "st-george",
+  "name": "St. George",
+  "order": 1,
+  "parish": "East Baton Rouge Parish",
+  "summary": "St. George is a city in southeast East Baton Rouge Parish, covering about 60 square miles between Baton Rouge and the Amite River. Voters approved it on October 12, 2019, and it began setting up city government after the Louisiana Supreme Court allowed the incorporation in April 2024.",
+  "facts": [
+    "Location: southeast East Baton Rouge Parish, around Jones Creek Road, Airline Highway, Highland Road and Sherwood Forest Boulevard.",
+    "City hall: 11207 Proverbs Ave, 225-228-3200.",
+    "Permits and zoning: handled by the city's Building Safety and Planning & Zoning departments.",
+    "Services still run parish-wide include parks (BREC), libraries and public schools."
+  ],
+  "status": "St. George's incorporation has been challenged in court since 2019. The Louisiana Supreme Court ruled 4 to 3 in its favor on April 26, 2024, and a new lawsuit over the incorporation was filed in 2026. Before you buy or sell, we confirm which jurisdiction an address falls in and which office handles its permits, zoning and taxes.",
+  "links": [
+    {
+      "label": "City of St. George",
+      "url": "https://stgeorgela.gov/"
+    },
+    {
+      "label": "East Baton Rouge Parish Assessor",
+      "url": "https://www.ebrpa.org/"
+    },
+    {
+      "label": "FEMA flood map",
+      "url": "https://msc.fema.gov/portal/search"
+    }
+  ],
+  "market_parish": "East Baton Rouge Parish",
+  "local_tips": [],
+  "agents": []
+}
