@@ -64,6 +64,12 @@ for fn in sorted(os.listdir(os.path.join(CONTENT, "teams"))):
 TEAMS.sort(key=lambda t: t.get("order", 99))
 TEAM_NAME = {t["slug"]: t["name"] for t in TEAMS}
 
+MARKET = []  # monthly market reports, newest first (content/market/YYYY-MM.json)
+_mdir = os.path.join(CONTENT, "market")
+if os.path.isdir(_mdir):
+    MARKET = sorted((load(os.path.join(_mdir, fn)) for fn in os.listdir(_mdir) if fn.endswith(".json")),
+                    key=lambda m: m["month"], reverse=True)
+
 COMPANY = esc(SITE["company"])
 OFFICE = esc(SITE["office_phone"])
 FULL_ADDRESS = SITE["address"] + (" " + SITE["postal_code"] if SITE.get("postal_code") else "")
@@ -627,6 +633,54 @@ def write(path, s):
 
 
 
+def market_page(m):
+    url = f"{BASE}/market/{m['month']}/"
+    title = f"Baton Rouge Housing Market: {m['label']}"
+    s = head(f"{title} | {COMPANY}",
+             f"Greater Baton Rouge home sales for {m['label']}: median price, homes sold, days on market and supply, from {COMPANY}.", url)
+    s += header("market")
+    tiles = "".join(f'<div class="mk-tile"><div class="mk-n">{esc(t["name"])}</div><div class="mk-v">{esc(t["value"])}</div>'
+                    f'<div class="mk-c">{esc(t["change"])}</div></div>' for t in m["stats"])
+    charts = "".join(f'<figure class="mk-chart"><img src="{esc(c["src"])}" alt="{esc(c["alt"])}" loading="lazy"></figure>' for c in m.get("charts", []))
+    rows = "".join(f'<tr><td>{esc(p["name"])}</td><td>{esc(p["median"])} ({esc(p["median_change"])})</td><td>{esc(p["sold"])}</td></tr>' for p in m.get("parishes", []))
+    parish = (f'<section class="block rule"><h2 style="font-size:28px">By parish</h2><table class="mk-table"><thead><tr><th>Parish</th><th>Median sale price</th><th>Homes sold</th></tr></thead>'
+              f'<tbody>{rows}</tbody></table></section>') if rows else ""
+    ld = {"@context": "https://schema.org", "@type": "Article", "headline": title, "datePublished": m["published"],
+          "url": url, "author": {"@id": ORG_ID}, "publisher": {"@id": ORG_ID},
+          "about": "Greater Baton Rouge housing market", "isBasedOn": m.get("source_url", "")}
+    s += ('<main><div class="wrap" style="max-width:880px">'
+          '<style>.mk-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin:28px 0}'
+          '.mk-tile{border:1px solid var(--line,#ddd);padding:16px}.mk-n{font-size:14px;color:var(--body)}'
+          '.mk-v{font-size:30px;color:var(--ink);margin:6px 0}.mk-c{font-size:14px;color:var(--body)}'
+          '.mk-chart{margin:20px 0}.mk-chart img{width:100%;height:auto}.mk-table{width:100%;border-collapse:collapse;margin-top:14px}'
+          '.mk-table th,.mk-table td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line,#ddd)}'
+          '.mk-src{font-size:13px;color:var(--body);margin-top:28px}</style>'
+          f'<section class="block"><span class="eyebrow">Market report · {esc(m["label"])}</span>'
+          f'<h1 style="font-size:clamp(34px,5vw,52px);margin-top:12px">Greater Baton Rouge housing market, {esc(m["label"])}</h1>'
+          f'<p class="lede" style="margin-top:18px">How {esc(m["label"])} compared with {esc(m["compare_label"])} across {esc(m["area"])}.</p>'
+          f'<div class="mk-tiles">{tiles}</div><p style="font-size:18px;line-height:1.7">{esc(m["summary"])}</p>{charts}</section>'
+          + parish +
+          '<section class="block rule"><h2 style="font-size:28px">What does this mean for your home?</h2>'
+          f'<p style="font-size:18px">Call {COMPANY} at <a href="tel:{digits(SITE["office_phone"])}">{OFFICE}</a>, or <a href="{BASE}/agents/">find an agent</a>.</p>'
+          f'<p class="mk-src">{esc(m["source"])}'
+          + (f' <a href="{esc(m["source_url"])}" rel="noopener" target="_blank">See the GBRAR report</a>.' if m.get("source_url") else "")
+          + f' Published by {COMPANY}, {esc(FULL_ADDRESS)}, {OFFICE}.</p>'
+          f'<p class="mk-src"><a href="{BASE}/market/">All monthly market reports</a></p></section>'
+          f'</div>{ld_script(ld)}</main>\n')
+    return s + footer() + tail()
+
+
+def market_index():
+    s = head(f"Baton Rouge Housing Market Reports | {COMPANY}", f"Monthly Greater Baton Rouge housing market reports from {COMPANY}.", f"{BASE}/market/")
+    s += header("market")
+    items = "".join(f'<li style="margin:10px 0"><a class="arrow" href="{BASE}/market/{m["month"]}/">{esc(m["label"])}</a></li>' for m in MARKET)
+    s += ('<main><div class="wrap" style="max-width:720px"><section class="block"><span class="eyebrow">Market reports</span>'
+          '<h1 style="font-size:clamp(34px,5vw,52px);margin-top:12px">Greater Baton Rouge housing market</h1>'
+          '<p class="lede" style="margin-top:18px">Each month: median price, homes sold, days on market and supply, from public GBRAR data.</p>'
+          f'<ul style="list-style:none;padding:0;margin-top:24px;font-size:20px">{items}</ul></section></div></main>\n')
+    return s + footer() + tail()
+
+
 def llms_txt(base):
     """Plain-text guide for AI assistants (llms.txt): who we are and which page answers what."""
     co = SITE["company"]
@@ -668,6 +722,8 @@ def llms_txt(base):
     L.append("## Buying and selling questions")
     L.append(f"- [Frequently asked questions]({base}/#faq): buying, selling, Louisiana rules, working with us")
     L.append(f"- [About {co}]({base}/about/)")
+    if MARKET:
+        L.append(f"- [Monthly housing market reports]({base}/market/): Greater Baton Rouge median price, homes sold, days on market and supply, from public GBRAR data")
     if SITE.get("idx_embed", "").strip():
         L.append(f"- [Search homes for sale]({base}/search/)")
     L.append("")
@@ -685,6 +741,10 @@ def main():
     write("search/index.html", search_page())
     write("thanks/index.html", thanks_page())
     write("gaspard-team/index.html", landing_page())
+    if MARKET:
+        write("market/index.html", market_index())
+        for m in MARKET:
+            write(f"market/{m['month']}/index.html", market_page(m))
     for t in TEAMS:
         write(f"teams/{t['slug']}/index.html", team_page(t))
     for a in AGENTS:
@@ -706,7 +766,7 @@ def main():
         print("Agent portal skipped: AGENT_PORTAL_LOGINS is not set in Netlify")
     if not PREVIEW:  # help search engines find every page
         base = SITE.get("site_url", "https://gaspardandcorealestate.com").rstrip("/")
-        paths = ["", "agents/", "about/"] + (["search/"] if SITE.get("idx_embed", "").strip() else []) + ["gaspard-team/"] + [f"teams/{t['slug']}/" for t in TEAMS if t["slug"] != LANDING_TEAM] + [f"agents/{a['slug']}/" for a in AGENTS]
+        paths = ["", "agents/", "about/"] + (["search/"] if SITE.get("idx_embed", "").strip() else []) + ["gaspard-team/"] + ((["market/"] + [f"market/{m['month']}/" for m in MARKET]) if MARKET else []) + [f"teams/{t['slug']}/" for t in TEAMS if t["slug"] != LANDING_TEAM] + [f"agents/{a['slug']}/" for a in AGENTS]
         sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
         sm += "".join(f"  <url><loc>{base}/{p}</loc></url>\n" for p in paths) + "</urlset>\n"
         open(os.path.join(OUT, "sitemap.xml"), "w", encoding="utf-8").write(sm)
