@@ -456,6 +456,76 @@ def portal_page():
     return s + footer() + tail()
 
 
+# ---------------------------------------------------------------- agent bio questions (agents only, not linked, not indexed)
+BIO_QUESTIONS = [
+    ("licensed", "1. When did you get your license?", "The year is fine. Add anything before real estate if you like (a past career, a designation).", 2),
+    ("areas", "2. Where do you sell most?", "Parishes, towns or neighborhoods you know best.", 2),
+    ("specialties", "3. What do you do best?", "For example first-time buyers, relocation, land, new construction, investors, downsizing.", 3),
+    ("personal", "4. Something personal to share", "Where you grew up, hobbies, local ties, causes you support. Only what you'd be happy to see on your page.", 3),
+    ("favorite", "5. Your favorite part of the job", "Or a client moment you're proud of.", 3),
+]
+
+
+def bio_page():
+    """Five-question form agents fill in so Claude can draft their website bio. Answers go to Netlify Forms only."""
+    s = head(f"Your bio | {COMPANY}", "Agents only.")
+    s = s.replace("</head>", '<meta name="robots" content="noindex, nofollow">\n</head>', 1)
+    s += header("")
+    names = "".join(f'<option>{esc(a["name"])}</option>' for a in AGENTS)
+    qs = "".join(
+        f'<label for="b-{k}">{esc(q)}<span class="hint">{esc(h)}</span>'
+        f'<textarea id="b-{k}" name="{k}" rows="{r}"></textarea></label>' for k, q, h, r in BIO_QUESTIONS)
+    s += ('<main><div class="wrap"><section class="block" style="max-width:640px"><span class="eyebrow">For our agents</span>'
+          '<h1 style="font-size:clamp(36px,6vw,52px);margin-top:12px">Your website bio in 5 minutes</h1>'
+          '<p class="lede" style="font-size:18px">Answer five quick questions. We\'ll write your bio in the company style and send it to you to approve before anything goes on the site.</p>'
+          '<p class="tip"><strong>Rather talk than type?</strong> Tap the microphone on your keyboard and just say your answer. Short answers are perfect.</p>'
+          f'<form class="cform bioform" id="bio" name="agent-bio" method="POST" action="{page_url("thanks")}" enctype="multipart/form-data" data-netlify="true" netlify-honeypot="company" novalidate>'
+          '<input type="hidden" name="form-name" value="agent-bio">'
+          '<label class="hp">Leave this empty<input name="company" tabindex="-1" autocomplete="off"></label>'
+          f'<label for="b-name">Your name<select id="b-name" name="agent"><option value="">Choose your name</option>{names}</select></label>'
+          + qs +
+          '<label for="b-photo">New headshot (optional)<span class="hint">A phone photo against a plain wall is fine. We\'ll match it to the other photos on the site.</span>'
+          '<input id="b-photo" name="headshot" type="file" accept="image/*"></label>'
+          '<label for="b-voice">Voice memo instead of typing (optional)<span class="hint">Record your answers in Voice Memos, then attach it here. Up to about 5 minutes.</span>'
+          '<input id="b-voice" name="voice_memo" type="file" accept="audio/*,.m4a,.mp3,.wav,.aac"></label>'
+          '<p class="err" id="b-err" hidden></p>'
+          '<button type="submit" id="b-send">Send my answers</button>'
+          '<p class="hint" style="margin:0">Only Scott sees your answers. Nothing goes on the website until you approve it.</p></form>'
+          '<div id="b-done" class="tip" hidden><strong>Got it, thank you!</strong> We\'ll send you a draft bio to approve.</div>'
+          '</section></div></main>\n' + BIO_SCRIPT)
+    return s + footer() + tail()
+
+
+# Phone photos can be large. Shrink the headshot in the browser (longest side 2000 px) so the whole form stays
+# under Netlify Forms' 8 MB limit, then send with fetch. Without JavaScript the form still posts normally.
+BIO_SCRIPT = r'''<script>(function(){
+var f=document.getElementById("bio"),err=document.getElementById("b-err"),btn=document.getElementById("b-send");
+function fail(m){err.textContent=m;err.hidden=false;btn.disabled=false;btn.textContent="Send my answers";}
+function shrink(file){return new Promise(function(ok){
+  if(!file||!file.type||file.type.indexOf("image/")!==0||!window.createImageBitmap){ok(file);return;}
+  createImageBitmap(file).then(function(b){var m=2000,k=Math.min(1,m/Math.max(b.width,b.height)),c=document.createElement("canvas");
+    c.width=Math.round(b.width*k);c.height=Math.round(b.height*k);c.getContext("2d").drawImage(b,0,0,c.width,c.height);
+    c.toBlob(function(x){ok(x?new File([x],(file.name||"headshot").replace(/\.[^.]+$/,"")+".jpg",{type:"image/jpeg"}):file);},"image/jpeg",0.9);
+  }).catch(function(){ok(file);});});}
+f.addEventListener("submit",function(e){
+  e.preventDefault();err.hidden=true;
+  if(!f.agent.value){fail("Please choose your name.");return;}
+  var any=["licensed","areas","specialties","personal","favorite"].some(function(n){return f[n].value.trim()!==""})||f.voice_memo.files.length;
+  if(!any){fail("Answer at least one question, or attach a voice memo.");return;}
+  btn.disabled=true;btn.textContent="Sending…";
+  var photo=f.headshot.files[0];
+  shrink(photo).then(function(p){
+    var d=new FormData(f);
+    if(photo){d.set("headshot",p,p.name||"headshot.jpg");}
+    var size=0;d.forEach(function(v){if(v&&v.size)size+=v.size;});
+    if(size>7.5*1024*1024){fail("That file is too big to send here. Please text the voice memo to Scott instead and send the rest.");return;}
+    return fetch(f.getAttribute("action"),{method:"POST",body:d}).then(function(r){
+      if(!r.ok)throw 0;f.hidden=true;document.getElementById("b-done").hidden=false;window.scrollTo(0,0);});
+  }).catch(function(){fail("That didn't send. Check your signal and try again, or text your answers to Scott.");});
+});})();</script>
+'''
+
+
 def thanks_page():
     s = head(f"Thank you | {COMPANY}", "Thanks for reaching out.")
     s += header("")
@@ -601,9 +671,9 @@ def add_versions(s):
 
 
 def google_tag(path, s):
-    """Google Analytics tag on every public page (not the agent portal, not previews)."""
+    """Google Analytics tag on every public page (not the agent portal or bio form, not previews)."""
     gid = SITE.get("google_analytics_id", "").strip()
-    if not gid or PREVIEW or not path.endswith(".html") or path.startswith("agent-portal"):
+    if not gid or PREVIEW or not path.endswith(".html") or path.startswith(("agent-portal", "agent-bio")):
         return s
     tag = (f'<!-- Google tag (gtag.js) -->\n<script async src="https://www.googletagmanager.com/gtag/js?id={gid}"></script>\n'
            "<script>\n  window.dataLayer = window.dataLayer || [];\n  function gtag(){dataLayer.push(arguments);}\n"
@@ -684,6 +754,7 @@ def main():
     write("about/index.html", about_page())
     write("search/index.html", search_page())
     write("thanks/index.html", thanks_page())
+    write("agent-bio/index.html", bio_page())  # agents only: not linked, not in the sitemap, noindex
     write("gaspard-team/index.html", landing_page())
     for t in TEAMS:
         write(f"teams/{t['slug']}/index.html", team_page(t))

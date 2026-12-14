@@ -171,3 +171,7 @@ footer.site .fine{font-size:12px;color:var(--muted);line-height:1.6;max-width:70
 .formlist a:hover{text-decoration:underline}
 .formlist .soon span:first-child{font-family:var(--serif);font-size:19px;color:var(--muted)}
 .formlist .ext{flex:none;font-size:12px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.bioform label .hint,.bioform .hint{font-size:13px;font-weight:400;color:var(--body);line-height:1.45}
+.bioform input[type=file]{padding:10px;font-size:15px}
+.bioform button:disabled{opacity:.6;cursor:wait}
+.tip{font-size:15px;line-height:1.55;background:var(--tint);border-left:3px solid var(--ink);padding:12px 14px;margin-top:18px}
