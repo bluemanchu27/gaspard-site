@@ -300,16 +300,16 @@ def home():
 
 
 def home_market_band():
-    """Navy band with the latest market numbers (only when color mode is on and a report exists)."""
+    """Warm light band with the latest market numbers (only when color mode is on and a report exists)."""
     if not SITE.get("home_color", True) or not MARKET:
         return ""
     m = MARKET[0]
     keep = [m["stats"][i] for i in (0, 1, 4)]
     tiles = "".join(f'<div class="hb-t"><div class="hb-n">{esc(t["name"])}</div><div class="hb-v">{esc(t["value"])}</div><div class="hb-c">{esc(t["change"])}</div></div>' for t in keep)
-    return ('<style>.hb{background:var(--navy);color:#fff;padding:44px 0}.hb .eyebrow{color:#C9D3EA}.hb h2{color:#fff;font-size:clamp(28px,3.4vw,38px);margin-top:10px}'
+    return ('<style>.hb{background:#F7F3EC;color:var(--ink);padding:44px 0;border-top:1px solid #ECE5D8;border-bottom:1px solid #ECE5D8}.hb h2{font-size:clamp(28px,3.4vw,38px);margin-top:10px}'
             '.hb-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-top:24px}'
-            '.hb-t{background:rgba(255,255,255,.07);border-top:3px solid var(--red);padding:16px 18px}.hb-n{font-size:13px;color:#C9D3EA}'
-            '.hb-v{font-family:var(--serif);font-size:34px;margin:4px 0}.hb-c{font-size:14px;color:#E6EAF4}.hb a.arrow{color:#fff;margin-top:22px}</style>'
+            '.hb-t{background:#fff;border-top:3px solid var(--red);padding:16px 18px}.hb-n{font-size:13px;color:var(--muted)}'
+            '.hb-v{font-family:var(--serif);font-size:34px;margin:4px 0;color:var(--navy)}.hb-c{font-size:14px;color:var(--muted)}.hb a.arrow{margin-top:22px}</style>'
             f'<section class="hb" aria-labelledby="hbh"><div class="wrap"><span class="eyebrow">Market report · {esc(m["label"])}</span>'
             f'<h2 id="hbh">The Greater Baton Rouge market this month</h2><div class="hb-g">{tiles}</div>'
             f'<a class="arrow" href="{BASE}/market/{m["month"]}/">Read the full {esc(m["label"])} report</a></div></section>')
@@ -323,8 +323,8 @@ def home_areas_band():
                     f'<span class="ha-h">{esc(a["name"])}</span><span class="ha-a">Area guide</span></a>' for a in AREAS)
     return ('<style>.ha{background:var(--tint);padding:48px 0;margin-top:56px}.ha h2{font-size:clamp(28px,3.4vw,38px);margin-top:10px}'
             '.ha-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:22px}'
-            '.ha-c{display:flex;flex-direction:column;gap:6px;background:#fff;border-top:4px solid var(--navy);padding:20px;text-decoration:none;color:var(--ink)}'
-            '.ha-c:hover{border-top-color:var(--red)}.ha-k{font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--red)}'
+            '.ha-c{display:flex;flex-direction:column;gap:6px;background:#fff;border-top:4px solid var(--red);padding:20px;text-decoration:none;color:var(--ink)}'
+            '.ha-c:hover{border-top-color:var(--navy)}.ha-k{font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--red)}'
             '.ha-h{font-family:var(--serif);font-size:28px}.ha-a{font-size:14px;color:var(--muted)}</style>'
             f'<section class="ha" aria-labelledby="hah"><div class="wrap"><span class="eyebrow">Where we sell</span>'
             f'<h2 id="hah">Area guides</h2><div class="ha-g">{cards}</div></div></section>')
