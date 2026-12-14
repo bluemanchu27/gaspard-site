@@ -484,6 +484,8 @@ def bio_page():
           '<label class="hp">Leave this empty<input name="company" tabindex="-1" autocomplete="off"></label>'
           f'<label for="b-name">Your name<select id="b-name" name="agent"><option value="">Choose your name</option>{names}</select></label>'
           + qs +
+          '<label for="b-review">A favorite client review (optional)<span class="hint">Copy one from Google or Zillow, word for word, with the client\'s first name and last initial. It goes under your bio.</span>'
+          '<textarea id="b-review" name="review" rows="3"></textarea></label>'
           '<label for="b-photo">New headshot (optional)<span class="hint">A phone photo against a plain wall is fine. We\'ll match it to the other photos on the site.</span>'
           '<input id="b-photo" name="headshot" type="file" accept="image/*"></label>'
           '<label for="b-voice">Voice memo instead of typing (optional)<span class="hint">Record your answers in Voice Memos, then attach it here. Up to about 5 minutes.</span>'
@@ -510,7 +512,7 @@ function shrink(file){return new Promise(function(ok){
 f.addEventListener("submit",function(e){
   e.preventDefault();err.hidden=true;
   if(!f.agent.value){fail("Please choose your name.");return;}
-  var any=["licensed","areas","specialties","personal","favorite"].some(function(n){return f[n].value.trim()!==""})||f.voice_memo.files.length;
+  var any=["licensed","areas","specialties","personal","favorite","review"].some(function(n){return f[n].value.trim()!==""})||f.voice_memo.files.length;
   if(!any){fail("Answer at least one question, or attach a voice memo.");return;}
   btn.disabled=true;btn.textContent="Sending…";
   var photo=f.headshot.files[0];
