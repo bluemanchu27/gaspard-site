@@ -1,0 +1,31 @@
+{
+  "slug": "prairieville",
+  "name": "Prairieville",
+  "order": 2,
+  "parish": "Ascension Parish",
+  "summary": "Prairieville is an unincorporated community in Ascension Parish, south of Baton Rouge and north of Gonzales. It grew from about 26,900 people in 2010 to about 33,200 in 2020.",
+  "facts": [
+    "Location: northern Ascension Parish, between Baton Rouge and Gonzales.",
+    "Main roads: Airline Highway (US 61) and Jefferson Highway (LA 73), with I-10 to the west.",
+    "Government: unincorporated, so Ascension Parish handles permits, zoning and roads.",
+    "ZIP code: 70769."
+  ],
+  "status": "",
+  "links": [
+    {
+      "label": "Ascension Parish Government",
+      "url": "https://www.ascensionparish.net/"
+    },
+    {
+      "label": "Ascension Parish Assessor",
+      "url": "https://www.ascensionassessor.com/"
+    },
+    {
+      "label": "FEMA flood map",
+      "url": "https://msc.fema.gov/portal/search"
+    }
+  ],
+  "market_parish": "Ascension Parish",
+  "local_tips": [],
+  "agents": []
+}

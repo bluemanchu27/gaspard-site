@@ -1,0 +1,31 @@
+{
+  "slug": "central",
+  "name": "Central",
+  "order": 4,
+  "parish": "East Baton Rouge Parish",
+  "summary": "Central is a city in east-central East Baton Rouge Parish, about 13 miles northeast of downtown Baton Rouge. It incorporated in 2005 and covers about 62 square miles.",
+  "facts": [
+    "Location: east-central East Baton Rouge Parish, between Baton Rouge and the Amite River.",
+    "Main roads: LA 408 (Hooper Road) through the center and LA 37 (Greenwell Springs Road) on the east side.",
+    "Government: City of Central handles permits and zoning.",
+    "ZIP codes include 70739, 70714, 70770, 70791 and 70818."
+  ],
+  "status": "",
+  "links": [
+    {
+      "label": "City of Central",
+      "url": "https://www.centralgov.com/"
+    },
+    {
+      "label": "East Baton Rouge Parish Assessor",
+      "url": "https://www.ebrpa.org/"
+    },
+    {
+      "label": "FEMA flood map",
+      "url": "https://msc.fema.gov/portal/search"
+    }
+  ],
+  "market_parish": "East Baton Rouge Parish",
+  "local_tips": [],
+  "agents": []
+}

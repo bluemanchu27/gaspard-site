@@ -633,53 +633,212 @@ def write(path, s):
 
 
 
+AREAS = []  # area guide pages (content/areas/*.json)
+_adir = os.path.join(CONTENT, "areas")
+if os.path.isdir(_adir):
+    AREAS = sorted((load(os.path.join(_adir, fn)) for fn in os.listdir(_adir) if fn.endswith(".json")),
+                   key=lambda a: a.get("order", 99))
+
+MAG_CSS = ('<style>'
+    '.mag-hero{background:var(--navy);color:#fff;padding:56px 0 48px}'
+    '.mag-hero .eyebrow{color:#C9D3EA}.mag-hero h1{color:#fff;font-size:clamp(36px,5.4vw,60px);margin-top:14px;max-width:18ch}'
+    '.mag-hero .dek{font-family:var(--serif);font-size:clamp(19px,2.2vw,23px);line-height:1.5;color:#E6EAF4;max-width:40ch;margin-top:18px}'
+    '.mag-hero .upd{font-size:13px;color:#C9D3EA;margin-top:22px;letter-spacing:.04em}'
+    '.mag-photo{margin:-28px 0 0;position:relative}.mag-photo img{width:100%;aspect-ratio:16/7;object-fit:cover;border-radius:4px}'
+    '.mag-photo figcaption{font-size:13px;color:var(--muted);margin-top:8px}'
+    '.mag-photo .ph{aspect-ratio:16/7;border-radius:4px;background:linear-gradient(135deg,#E8ECF5,#F5F5F2);display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:15px;border:1px dashed #B8C2D9}'
+    '.mag-body{max-width:760px;margin:0 auto}'
+    '.mag-sec{padding:44px 0 0}.mag-sec h2{font-size:clamp(26px,3vw,34px)}'
+    '.mag-kicker{display:inline-block;font-size:12px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--red);margin-bottom:10px}'
+    '.mk-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:26px 0 8px}'
+    '.mk-tile{background:var(--tint);border-top:3px solid var(--navy);padding:16px 16px 14px}'
+    '.mk-tile.lead{background:var(--navy);border-top-color:var(--red)}.mk-tile.lead .mk-n,.mk-tile.lead .mk-c{color:#C9D3EA}.mk-tile.lead .mk-v{color:#fff}'
+    '.mk-n{font-size:13px;color:var(--muted);letter-spacing:.02em}.mk-v{font-family:var(--serif);font-size:32px;color:var(--ink);margin:4px 0 2px}.mk-c{font-size:14px;color:var(--body)}'
+    '.mag-pull{font-family:var(--serif);font-size:clamp(21px,2.6vw,26px);line-height:1.45;color:var(--ink);border-left:4px solid var(--red);padding:4px 0 4px 22px;margin:30px 0}'
+    '.mag-chart{margin:26px 0 6px;background:#fff;border:1px solid var(--line);padding:18px 18px 10px;border-radius:4px}'
+    '.mag-chart h3{font-family:var(--sans);font-size:15px;font-weight:600;color:var(--ink)}.mag-chart p{font-size:13px;color:var(--muted);margin:2px 0 6px}'
+    '.mag-chart svg{width:100%;height:auto;display:block}'
+    '.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:20px;padding:0;list-style:none}'
+    '.facts li{background:var(--tint);padding:16px 18px;border-radius:4px;font-size:16px;line-height:1.55}'
+    '.facts li strong{display:block;font-weight:600;color:var(--navy);font-size:13px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px}'
+    '.callout{background:#FBF3F3;border-left:4px solid var(--red);padding:18px 22px;margin-top:22px;font-size:16px;line-height:1.6}'
+    '.tips{margin-top:18px;padding-left:20px}.tips li{margin:8px 0}.soon{color:var(--muted);font-style:italic}'
+    '.mk-table{width:100%;border-collapse:collapse;margin-top:16px;font-size:16px}'
+    '.mk-table th{text-align:left;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:600;padding:8px 6px;border-bottom:2px solid var(--navy)}'
+    '.mk-table td{padding:12px 6px;border-bottom:1px solid var(--line)}'
+    '.mag-links{list-style:none;padding:0;margin-top:14px}.mag-links li{margin:10px 0}'
+    '.mag-cta{background:var(--navy);color:#fff;margin-top:52px;padding:40px 0}.mag-cta h2{color:#fff;font-size:clamp(26px,3vw,34px)}'
+    '.mag-cta p{color:#E6EAF4;font-size:18px;margin-top:10px}.mag-cta a{color:#fff}'
+    '.mag-cta .btn{display:inline-block;margin-top:18px;background:var(--red);color:#fff;text-decoration:none;padding:12px 22px;border-radius:3px;font-weight:500}'
+    '.mk-src{font-size:13px;color:var(--muted);margin-top:26px;line-height:1.55}'
+    '.area-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-top:28px}'
+    '.area-card{display:block;text-decoration:none;background:var(--tint);border-top:3px solid var(--navy);padding:20px}'
+    '.area-card h3{font-size:26px}.area-card p{font-size:15px;color:var(--body);margin-top:6px}'
+    '</style>')
+
+
+def line_chart(labels, values, fmt, label):
+    """Hand-drawn SVG line chart: navy line, red dot on the latest value, light grid, first/last/peak labels."""
+    W, H, L, R, T, B = 720, 260, 64, 24, 20, 36
+    lo, hi = min(values), max(values)
+    pad = (hi - lo) * 0.15 or 1
+    lo, hi = lo - pad, hi + pad
+    n = len(values)
+    X = lambda i: L + i * (W - L - R) / (n - 1)
+    Y = lambda v: T + (hi - v) * (H - T - B) / (hi - lo)
+    out = f'<svg viewBox="0 0 {W} {H}" role="img" aria-label="{esc(label)}">'
+    for k in range(4):
+        v = lo + (hi - lo) * (k + 0.5) / 4
+        out += (f'<line x1="{L}" x2="{W-R}" y1="{Y(v):.1f}" y2="{Y(v):.1f}" stroke="#E3E3DF"/>'
+                f'<text x="{L-10}" y="{Y(v)+4:.1f}" text-anchor="end" font-size="12" fill="#6B6B68">{esc(fmt(v))}</text>')
+    pts = " ".join(f"{X(i):.1f},{Y(v):.1f}" for i, v in enumerate(values))
+    area = f"{X(0):.1f},{H-B} " + pts + f" {X(n-1):.1f},{H-B}"
+    out += f'<polygon points="{area}" fill="#011E60" opacity="0.07"/>'
+    out += f'<polyline points="{pts}" fill="none" stroke="#011E60" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>'
+    peak = values.index(max(values))
+    for i in sorted({0, peak, n - 1}):
+        last = i == n - 1
+        out += f'<circle cx="{X(i):.1f}" cy="{Y(values[i]):.1f}" r="{6 if last else 4}" fill="{"#AD0908" if last else "#011E60"}"/>'
+        anchor = "end" if last else ("start" if i == 0 else "middle")
+        out += (f'<text x="{X(i):.1f}" y="{Y(values[i])-12:.1f}" text-anchor="{anchor}" font-size="14" font-weight="600" '
+                f'fill="{"#AD0908" if last else "#141414"}">{esc(fmt(values[i]))}</text>')
+    for i in (0, n // 2, n - 1):
+        anchor = "start" if i == 0 else ("end" if i == n - 1 else "middle")
+        out += f'<text x="{X(i):.1f}" y="{H-12}" text-anchor="{anchor}" font-size="12" fill="#6B6B68">{esc(labels[i])}</text>'
+    return out + '</svg>'
+
+
+def money(v):
+    return f"${v/1000:,.0f}K" if v < 1_000_000 else f"${v/1_000_000:.2f}M"
+
+
+def market_charts(m):
+    sr = m.get("series") or {}
+    out = ""
+    if sr.get("median_price"):
+        out += ('<figure class="mag-chart"><h3>Median sale price, last 12 months</h3><p>Greater Baton Rouge, by month</p>'
+                + line_chart(sr["months"], sr["median_price"], money, "Median sale price by month") + '</figure>')
+    if sr.get("homes_sold"):
+        out += ('<figure class="mag-chart"><h3>Homes sold, last 12 months</h3><p>Greater Baton Rouge, by month</p>'
+                + line_chart(sr["months"], sr["homes_sold"], lambda v: f"{v:,.0f}", "Homes sold by month") + '</figure>')
+    return out
+
+
+def cta_band(text):
+    return ('<section class="mag-cta"><div class="wrap"><div class="mag-body">'
+            f'<h2>{esc(text)}</h2><p>Call {COMPANY} at <a href="tel:{digits(SITE["office_phone"])}">{OFFICE}</a>. '
+            f'We\'ll put the right local agent on it.</p><a class="btn" href="{BASE}/agents/">Find an agent</a></div></div></section>')
+
+
 def market_page(m):
     url = f"{BASE}/market/{m['month']}/"
     title = f"Baton Rouge Housing Market: {m['label']}"
     s = head(f"{title} | {COMPANY}",
              f"Greater Baton Rouge home sales for {m['label']}: median price, homes sold, days on market and supply, from {COMPANY}.", url)
     s += header("market")
-    tiles = "".join(f'<div class="mk-tile"><div class="mk-n">{esc(t["name"])}</div><div class="mk-v">{esc(t["value"])}</div>'
-                    f'<div class="mk-c">{esc(t["change"])}</div></div>' for t in m["stats"])
-    charts = "".join(f'<figure class="mk-chart"><img src="{esc(c["src"])}" alt="{esc(c["alt"])}" loading="lazy"></figure>' for c in m.get("charts", []))
+    tiles = "".join(f'<div class="mk-tile{" lead" if i == 0 else ""}"><div class="mk-n">{esc(t["name"])}</div><div class="mk-v">{esc(t["value"])}</div>'
+                    f'<div class="mk-c">{esc(t["change"])}</div></div>' for i, t in enumerate(m["stats"]))
     rows = "".join(f'<tr><td>{esc(p["name"])}</td><td>{esc(p["median"])} ({esc(p["median_change"])})</td><td>{esc(p["sold"])}</td></tr>' for p in m.get("parishes", []))
-    parish = (f'<section class="block rule"><h2 style="font-size:28px">By parish</h2><table class="mk-table"><thead><tr><th>Parish</th><th>Median sale price</th><th>Homes sold</th></tr></thead>'
-              f'<tbody>{rows}</tbody></table></section>') if rows else ""
+    parish = (f'<section class="mag-sec"><span class="mag-kicker">By parish</span><h2>East Baton Rouge and Ascension</h2>'
+              f'<table class="mk-table"><thead><tr><th>Parish</th><th>Median sale price</th><th>Homes sold</th></tr></thead><tbody>{rows}</tbody></table></section>') if rows else ""
     ld = {"@context": "https://schema.org", "@type": "Article", "headline": title, "datePublished": m["published"],
           "url": url, "author": {"@id": ORG_ID}, "publisher": {"@id": ORG_ID},
           "about": "Greater Baton Rouge housing market", "isBasedOn": m.get("source_url", "")}
-    s += ('<main><div class="wrap" style="max-width:880px">'
-          '<style>.mk-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin:28px 0}'
-          '.mk-tile{border:1px solid var(--line,#ddd);padding:16px}.mk-n{font-size:14px;color:var(--body)}'
-          '.mk-v{font-size:30px;color:var(--ink);margin:6px 0}.mk-c{font-size:14px;color:var(--body)}'
-          '.mk-chart{margin:20px 0}.mk-chart img{width:100%;height:auto}.mk-table{width:100%;border-collapse:collapse;margin-top:14px}'
-          '.mk-table th,.mk-table td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line,#ddd)}'
-          '.mk-src{font-size:13px;color:var(--body);margin-top:28px}</style>'
-          f'<section class="block"><span class="eyebrow">Market report · {esc(m["label"])}</span>'
-          f'<h1 style="font-size:clamp(34px,5vw,52px);margin-top:12px">Greater Baton Rouge housing market, {esc(m["label"])}</h1>'
-          f'<p class="lede" style="margin-top:18px">How {esc(m["label"])} compared with {esc(m["compare_label"])} across {esc(m["area"])}.</p>'
-          f'<div class="mk-tiles">{tiles}</div><p style="font-size:18px;line-height:1.7">{esc(m["summary"])}</p>{charts}</section>'
+    s += (MAG_CSS + '<main>'
+          f'<section class="mag-hero"><div class="wrap"><span class="eyebrow">Market report · {esc(m["label"])}</span>'
+          f'<h1>Greater Baton Rouge housing market, {esc(m["label"])}</h1>'
+          f'<p class="dek">How {esc(m["label"])} compared with {esc(m["compare_label"])} across {esc(m["area"])}.</p>'
+          f'<p class="upd">Published {esc(m["published"])} by {COMPANY}</p></div></section>'
+          '<div class="wrap"><div class="mag-body">'
+          f'<section class="mag-sec"><span class="mag-kicker">The numbers</span><div class="mk-tiles">{tiles}</div>'
+          f'<p class="mag-pull">{esc(m["summary"])}</p>{market_charts(m)}</section>'
           + parish +
-          '<section class="block rule"><h2 style="font-size:28px">What does this mean for your home?</h2>'
-          f'<p style="font-size:18px">Call {COMPANY} at <a href="tel:{digits(SITE["office_phone"])}">{OFFICE}</a>, or <a href="{BASE}/agents/">find an agent</a>.</p>'
           f'<p class="mk-src">{esc(m["source"])}'
           + (f' <a href="{esc(m["source_url"])}" rel="noopener" target="_blank">See the GBRAR report</a>.' if m.get("source_url") else "")
           + f' Published by {COMPANY}, {esc(FULL_ADDRESS)}, {OFFICE}.</p>'
-          f'<p class="mk-src"><a href="{BASE}/market/">All monthly market reports</a></p></section>'
-          f'</div>{ld_script(ld)}</main>\n')
+          f'<p class="mk-src"><a class="arrow" href="{BASE}/market/">All monthly market reports</a> &nbsp; <a class="arrow" href="{BASE}/areas/">Area guides</a></p>'
+          '</div></div>' + cta_band("What does this mean for your home?") + ld_script(ld) + '</main>\n')
     return s + footer() + tail()
 
 
 def market_index():
     s = head(f"Baton Rouge Housing Market Reports | {COMPANY}", f"Monthly Greater Baton Rouge housing market reports from {COMPANY}.", f"{BASE}/market/")
     s += header("market")
-    items = "".join(f'<li style="margin:10px 0"><a class="arrow" href="{BASE}/market/{m["month"]}/">{esc(m["label"])}</a></li>' for m in MARKET)
-    s += ('<main><div class="wrap" style="max-width:720px"><section class="block"><span class="eyebrow">Market reports</span>'
-          '<h1 style="font-size:clamp(34px,5vw,52px);margin-top:12px">Greater Baton Rouge housing market</h1>'
-          '<p class="lede" style="margin-top:18px">Each month: median price, homes sold, days on market and supply, from public GBRAR data.</p>'
-          f'<ul style="list-style:none;padding:0;margin-top:24px;font-size:20px">{items}</ul></section></div></main>\n')
+    items = "".join(f'<a class="area-card" href="{BASE}/market/{m["month"]}/"><h3>{esc(m["label"])}</h3>'
+                    f'<p>{esc(m["stats"][0]["name"])}: {esc(m["stats"][0]["value"])}</p></a>' for m in MARKET)
+    s += (MAG_CSS + '<main><section class="mag-hero"><div class="wrap"><span class="eyebrow">Market reports</span>'
+          '<h1>Greater Baton Rouge housing market</h1><p class="dek">Each month: median price, homes sold, days on market and supply, from public GBRAR data.</p></div></section>'
+          f'<div class="wrap"><div class="mag-body"><div class="area-cards">{items}</div></div></div></main>\n')
     return s + footer() + tail()
 
+
+def area_page(a):
+    url = f"{BASE}/areas/{a['slug']}/"
+    m = MARKET[0] if MARKET else None
+    s = head(f"{a['name']}, Louisiana Real Estate Guide | {COMPANY}",
+             f"Living in and buying or selling a home in {a['name']}, {a['parish']}: location, roads, local services and the latest market numbers, from {COMPANY}.", url)
+    s += header("areas")
+    if a.get("photo"):
+        photo = (f'<figure class="mag-photo"><img src="{esc(a["photo"])}" alt="{esc(a.get("photo_alt", a["name"]))}">'
+                 + (f'<figcaption>{esc(a["photo_credit"])}</figcaption>' if a.get("photo_credit") else "") + '</figure>')
+    else:
+        photo = f'<figure class="mag-photo"><div class="ph">Photo of {esc(a["name"])} goes here (our own photo)</div></figure>'
+    facts = ""
+    for f in a.get("facts", []):
+        k, _, v = f.partition(": ")
+        facts += f'<li><strong>{esc(k)}</strong>{esc(v)}</li>' if v else f'<li>{esc(f)}</li>'
+    tips = "".join(f"<li>{esc(t)}</li>" for t in a.get("local_tips", []))
+    tips_html = (f'<ul class="tips">{tips}</ul>' if tips else
+                 '<p class="soon">Coming soon: local tips from the agents who sell here.</p>')
+    snap = ""
+    if m:
+        par = next((p for p in m.get("parishes", []) if p["name"] == a.get("market_parish")), None)
+        tiles = ""
+        if par:
+            tiles += (f'<div class="mk-tile lead"><div class="mk-n">{esc(par["name"])} median price</div><div class="mk-v">{esc(par["median"])}</div>'
+                      f'<div class="mk-c">{esc(par["median_change"])} from a year ago</div></div>'
+                      f'<div class="mk-tile"><div class="mk-n">{esc(par["name"])} homes sold</div><div class="mk-v">{esc(par["sold"].split(" ")[0])}</div>'
+                      f'<div class="mk-c">{esc(m["label"])}</div></div>')
+        g = m["stats"]
+        tiles += (f'<div class="mk-tile{"" if par else " lead"}"><div class="mk-n">Greater Baton Rouge median</div><div class="mk-v">{esc(g[0]["value"])}</div><div class="mk-c">{esc(g[0]["change"])}</div></div>'
+                  f'<div class="mk-tile"><div class="mk-n">Months of supply</div><div class="mk-v">{esc(g[4]["value"])}</div><div class="mk-c">Balanced is 4 to 6</div></div>')
+        note = "" if par else f'<p class="mk-src">GBRAR does not publish public monthly numbers for {esc(a["parish"])}, so this shows the Greater Baton Rouge market.</p>'
+        sr = m.get("series") or {}
+        chart = ""
+        if sr.get("median_price"):
+            chart = ('<figure class="mag-chart"><h3>Greater Baton Rouge median sale price</h3><p>Last 12 months</p>'
+                     + line_chart(sr["months"], sr["median_price"], money, "Median sale price by month") + '</figure>')
+        snap = (f'<section class="mag-sec"><span class="mag-kicker">Market snapshot · {esc(m["label"])}</span><h2>What homes are selling for</h2>'
+                f'<div class="mk-tiles">{tiles}</div>{note}{chart}'
+                f'<p class="mk-src">{esc(m["source"])} <a class="arrow" href="{BASE}/market/{m["month"]}/">Full {esc(m["label"])} report</a></p></section>')
+    links = "".join(f'<li><a class="arrow" href="{esc(l["url"])}" rel="noopener" target="_blank">{esc(l["label"])}</a></li>' for l in a.get("links", []))
+    callout = f'<div class="callout">{esc(a["status"])}</div>' if a.get("status") else ""
+    ld = {"@context": "https://schema.org", "@type": "Article", "headline": f"{a['name']}, Louisiana real estate guide",
+          "url": url, "dateModified": (m["published"] if m else None), "author": {"@id": ORG_ID}, "publisher": {"@id": ORG_ID},
+          "about": {"@type": "Place", "name": f"{a['name']}, Louisiana", "containedInPlace": {"@type": "AdministrativeArea", "name": a["parish"]}}}
+    s += (MAG_CSS + '<main>'
+          f'<section class="mag-hero"><div class="wrap"><span class="eyebrow">Area guide · {esc(a["parish"])}</span>'
+          f'<h1>{esc(a["name"])}</h1><p class="dek">{esc(a["summary"])}</p>'
+          + (f'<p class="upd">Updated {esc(m["published"])} by {COMPANY}</p>' if m else "") + '</div></section>'
+          f'<div class="wrap"><div class="mag-body">{photo}'
+          f'<section class="mag-sec"><span class="mag-kicker">At a glance</span><h2>Getting to know {esc(a["name"])}</h2><ul class="facts">{facts}</ul>{callout}</section>'
+          + snap +
+          f'<section class="mag-sec"><span class="mag-kicker">Local know-how</span><h2>What our agents know about {esc(a["name"])}</h2>{tips_html}</section>'
+          f'<section class="mag-sec"><span class="mag-kicker">Official sources</span><h2>Check it yourself</h2><ul class="mag-links">{links}</ul></section>'
+          f'<p class="mk-src">Published by {COMPANY}, {esc(FULL_ADDRESS)}, {OFFICE}. Facts are from the official sources above and public GBRAR reports; confirm details for any specific property.</p>'
+          '</div></div>' + cta_band(f"Buying or selling in {a['name']}?") + ld_script(ld) + '</main>\n')
+    return s + footer() + tail()
+
+
+def areas_index():
+    s = head(f"Area Guides: Greater Baton Rouge | {COMPANY}", f"Guides to the areas {COMPANY} serves around Baton Rouge.", f"{BASE}/areas/")
+    s += header("areas")
+    cards = "".join(f'<a class="area-card" href="{BASE}/areas/{a["slug"]}/"><span class="mag-kicker">{esc(a["parish"])}</span>'
+                    f'<h3>{esc(a["name"])}</h3><p>{esc(a["summary"].split(". ")[0])}.</p></a>' for a in AREAS)
+    s += (MAG_CSS + '<main><section class="mag-hero"><div class="wrap"><span class="eyebrow">Area guides</span>'
+          '<h1>Where we sell</h1><p class="dek">Local guides to the communities around Baton Rouge, with the latest market numbers.</p></div></section>'
+          f'<div class="wrap"><div class="mag-body"><div class="area-cards">{cards}</div></div></div></main>\n')
+    return s + footer() + tail()
 
 def llms_txt(base):
     """Plain-text guide for AI assistants (llms.txt): who we are and which page answers what."""
@@ -724,6 +883,11 @@ def llms_txt(base):
     L.append(f"- [About {co}]({base}/about/)")
     if MARKET:
         L.append(f"- [Monthly housing market reports]({base}/market/): Greater Baton Rouge median price, homes sold, days on market and supply, from public GBRAR data")
+    if AREAS:
+        L.append("")
+        L.append("## Area guides")
+        for x in AREAS:
+            L.append(f"- [{x['name']}]({base}/areas/{x['slug']}/): {x['parish']}")
     if SITE.get("idx_embed", "").strip():
         L.append(f"- [Search homes for sale]({base}/search/)")
     L.append("")
@@ -745,6 +909,10 @@ def main():
         write("market/index.html", market_index())
         for m in MARKET:
             write(f"market/{m['month']}/index.html", market_page(m))
+    if AREAS:
+        write("areas/index.html", areas_index())
+        for a in AREAS:
+            write(f"areas/{a['slug']}/index.html", area_page(a))
     for t in TEAMS:
         write(f"teams/{t['slug']}/index.html", team_page(t))
     for a in AGENTS:
@@ -766,7 +934,7 @@ def main():
         print("Agent portal skipped: AGENT_PORTAL_LOGINS is not set in Netlify")
     if not PREVIEW:  # help search engines find every page
         base = SITE.get("site_url", "https://gaspardandcorealestate.com").rstrip("/")
-        paths = ["", "agents/", "about/"] + (["search/"] if SITE.get("idx_embed", "").strip() else []) + ["gaspard-team/"] + ((["market/"] + [f"market/{m['month']}/" for m in MARKET]) if MARKET else []) + [f"teams/{t['slug']}/" for t in TEAMS if t["slug"] != LANDING_TEAM] + [f"agents/{a['slug']}/" for a in AGENTS]
+        paths = ["", "agents/", "about/"] + (["search/"] if SITE.get("idx_embed", "").strip() else []) + ["gaspard-team/"] + ((["market/"] + [f"market/{m['month']}/" for m in MARKET]) if MARKET else []) + ((["areas/"] + [f"areas/{x['slug']}/" for x in AREAS]) if AREAS else []) + [f"teams/{t['slug']}/" for t in TEAMS if t["slug"] != LANDING_TEAM] + [f"agents/{a['slug']}/" for a in AGENTS]
         sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
         sm += "".join(f"  <url><loc>{base}/{p}</loc></url>\n" for p in paths) + "</urlset>\n"
         open(os.path.join(OUT, "sitemap.xml"), "w", encoding="utf-8").write(sm)

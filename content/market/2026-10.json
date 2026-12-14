@@ -5,21 +5,91 @@
   "published": "2026-12-14",
   "area": "the Greater Baton Rouge Association of REALTORS® market area",
   "stats": [
-    {"name": "Median sale price", "value": "$273,950", "change": "Up 1.8% from a year ago"},
-    {"name": "Homes sold", "value": "598", "change": "Down 17.1% from a year ago"},
-    {"name": "Days on market", "value": "71", "change": "70 a year ago"},
-    {"name": "Homes for sale", "value": "3,378", "change": "Down 1.3% from a year ago"},
-    {"name": "Months of supply", "value": "4.6", "change": "4.7 a year ago"}
+    {
+      "name": "Median sale price",
+      "value": "$273,950",
+      "change": "Up 1.8% from a year ago"
+    },
+    {
+      "name": "Homes sold",
+      "value": "598",
+      "change": "Down 17.1% from a year ago"
+    },
+    {
+      "name": "Days on market",
+      "value": "71",
+      "change": "70 a year ago"
+    },
+    {
+      "name": "Homes for sale",
+      "value": "3,378",
+      "change": "Down 1.3% from a year ago"
+    },
+    {
+      "name": "Months of supply",
+      "value": "4.6",
+      "change": "4.7 a year ago"
+    }
   ],
   "summary": "Prices held steady and a little higher than a year ago, while 17% fewer homes sold. With 4.6 months of supply, Greater Baton Rouge is a balanced market. Under 4 months favors sellers, 4 to 6 months is balanced, and over 6 months favors buyers.",
-  "charts": [
-    {"src": "/email/2026-10/price.png", "alt": "Median sale price by month, November 2025 to October 2026, from $257,000 to $273,950"},
-    {"src": "/email/2026-10/sales.png", "alt": "Homes sold by month, November 2025 to October 2026, from 612 to 598, with a peak of 940 in June"}
-  ],
   "parishes": [
-    {"name": "East Baton Rouge Parish", "median": "$275,000", "median_change": "up 2.5%", "sold": "291"},
-    {"name": "Ascension Parish", "median": "$299,115", "median_change": "down 0.3%", "sold": "106 (114 a year ago)"}
+    {
+      "name": "East Baton Rouge Parish",
+      "median": "$275,000",
+      "median_change": "up 2.5%",
+      "sold": "291"
+    },
+    {
+      "name": "Ascension Parish",
+      "median": "$299,115",
+      "median_change": "down 0.3%",
+      "sold": "106 (114 a year ago)"
+    }
   ],
   "source": "Source: Greater Baton Rouge Association of REALTORS® MLS data via ShowingTime Plus. October 2026 vs. one year earlier; charts show the last 12 months. Medians do not account for seller concessions. Information deemed reliable but not guaranteed.",
-  "source_url": "https://gbrar-public.stats.showingtime.com/docs/mmi/x/report"
+  "source_url": "https://gbrar-public.stats.showingtime.com/docs/mmi/x/report",
+  "series": {
+    "months": [
+      "Nov 2025",
+      "Dec",
+      "Jan 2026",
+      "Feb",
+      "Mar",
+      "Apr",
+      "May",
+      "Jun",
+      "Jul",
+      "Aug",
+      "Sep",
+      "Oct"
+    ],
+    "median_price": [
+      257000,
+      265000,
+      261000,
+      275000,
+      266000,
+      274950,
+      285000,
+      284900,
+      277000,
+      275000,
+      269000,
+      273950
+    ],
+    "homes_sold": [
+      612,
+      699,
+      521,
+      626,
+      803,
+      806,
+      877,
+      940,
+      845,
+      775,
+      718,
+      598
+    ]
+  }
 }

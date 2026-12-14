@@ -1,0 +1,31 @@
+{
+  "slug": "denham-springs",
+  "name": "Denham Springs",
+  "order": 3,
+  "parish": "Livingston Parish",
+  "summary": "Denham Springs is a city in western Livingston Parish, just east of Baton Rouge across the Amite River, where I-12 and US 190 cross. Its historic downtown is the Denham Springs Antique Village, a recognized cultural arts district.",
+  "facts": [
+    "Location: western Livingston Parish, east of Baton Rouge across the Amite River.",
+    "Main roads: I-12, US 190 (Florida Boulevard) and LA 16.",
+    "Downtown: the Antique Village, with antique shops, boutiques and restaurants.",
+    "ZIP code: 70726. Many nearby addresses outside city limits also use Denham Springs."
+  ],
+  "status": "Much of the area flooded in August 2016. Flood zones and elevation vary street by street, so check the FEMA map and ask for an elevation certificate and flood history on any home.",
+  "links": [
+    {
+      "label": "City of Denham Springs",
+      "url": "https://www.cityofdenhamsprings.com/"
+    },
+    {
+      "label": "Livingston Parish Assessor",
+      "url": "https://www.livingstonassessor.com/"
+    },
+    {
+      "label": "FEMA flood map",
+      "url": "https://msc.fema.gov/portal/search"
+    }
+  ],
+  "market_parish": "",
+  "local_tips": [],
+  "agents": []
+}
