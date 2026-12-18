@@ -174,11 +174,21 @@ def agent_ld(a):
     return ld_script(p)
 
 
-def head(title, desc, canonical=""):
+def head(title, desc, canonical="", noindex=False):
+    """Page head. Live site adds canonical, social preview (Open Graph) tags and, for private pages, noindex."""
+    meta = ""
+    if not PREVIEW:
+        if noindex:
+            meta += '<meta name="robots" content="noindex">\n'
+        if canonical:
+            meta += f'<link rel="canonical" href="{canonical}">\n'
+        og_url = f'<meta property="og:url" content="{canonical}">\n' if canonical else ""
+        meta += (f'<meta property="og:type" content="website">\n<meta property="og:site_name" content="{COMPANY}">\n'
+                 f'<meta property="og:title" content="{title}">\n<meta property="og:description" content="{desc}">\n{og_url}'
+                 f'<meta property="og:image" content="{BASE}/img/office-sketch.jpg">\n<meta name="twitter:card" content="summary_large_image">\n')
     return ('<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n'
             '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'
-            f'<title>{title}</title>\n<meta name="description" content="{desc}">\n'
-            + (f'<link rel="canonical" href="{canonical}">\n' if canonical and not PREVIEW else '') +
+            f'<title>{title}</title>\n<meta name="description" content="{desc}">\n' + meta +
             f'<link rel="icon" href="{img("/img/logo.svg")}">\n{FONTS}\n'
             f'<link rel="stylesheet" href="{url("style.css")}">\n</head>\n<body>\n')
 
@@ -278,7 +288,7 @@ def faq_html():
 def home():
     # All agents, A-Z (Scott, 20 Oct 2026: nobody left out). Set "home_preview" in site.json to show a hand-picked list instead.
     preview = AGENTS if SITE.get("home_show_all", True) else [BY_SLUG[x] for x in SITE.get("home_preview", []) if x in BY_SLUG]
-    s = head(f"{COMPANY} | Baton Rouge Real Estate Agents", f"{COMPANY}, local real estate agents serving Greater Baton Rouge. Founded in 2026.")
+    s = head(f"{COMPANY} | Baton Rouge Real Estate Agents", f"{COMPANY}, local real estate agents serving Greater Baton Rouge. Founded in 2026.", f"{BASE}/")
     s += header("home")
     s += ('<main><div class="wrap"><section class="hero">'
           '<div class="sketch-wrap"><script>try{if(sessionStorage.getItem("signSeen"))document.documentElement.classList.add("sign-seen");else sessionStorage.setItem("signSeen","1")}catch(e){}</script>'
@@ -331,7 +341,7 @@ def home_areas_band():
 
 
 def agents_page():
-    s = head(f"Baton Rouge Real Estate Agents | {COMPANY}", f"Meet the local REALTORS® of {COMPANY}, serving buyers and sellers across Greater Baton Rouge.")
+    s = head(f"Baton Rouge Real Estate Agents | {COMPANY}", f"Meet the local REALTORS® of {COMPANY}, serving buyers and sellers across Greater Baton Rouge.", f"{BASE}/agents/")
     s += header("agents")
     s += ('<main><div class="wrap"><section class="block"><span class="eyebrow">Our agents</span>'
           '<h1 style="font-size:clamp(40px,6vw,60px);margin-top:12px">Meet our agents</h1>'
@@ -406,7 +416,7 @@ def agent_page(a):
         rows += f'<div><span>Email</span><span style="overflow-wrap:anywhere"><a href="mailto:{e}">{e}</a></span></div>'
     rows += f'<div><span>Office</span><span>{OFFICE}</span></div>'
     callnum = mobile or SITE["office_phone"]
-    s = head(f"{name}, REALTOR® in Baton Rouge | {COMPANY}", f"{name}, REALTOR® with {COMPANY}, helping buyers and sellers across Greater Baton Rouge.")
+    s = head(f"{name}, REALTOR® in Baton Rouge | {COMPANY}", f"{name}, REALTOR® with {COMPANY}, helping buyers and sellers across Greater Baton Rouge.", f"{BASE}/agents/{a['slug']}/")
     s += header("agents")
     s += (f'<main><div class="wrap"><p class="back"><a class="arrow" href="{page_url("agents")}" style="font-size:14px">All agents</a></p>'
           f'<article class="agent"><div class="photo"><img src="{img(photo)}" alt="{name}"></div>'
@@ -417,7 +427,7 @@ def agent_page(a):
 
 
 def about_page():
-    s = head(f"About | {COMPANY}", f"About {COMPANY}, a Baton Rouge real estate company at 6624 Jones Creek Rd.")
+    s = head(f"About | {COMPANY}", f"About {COMPANY}, a Baton Rouge real estate company at 6624 Jones Creek Rd.", f"{BASE}/about/")
     s += header("about")
     s += ('<main><div class="wrap"><section class="block" style="max-width:720px"><span class="eyebrow">About the company</span>'
           f'<h1 style="font-size:clamp(40px,6vw,60px);margin-top:12px">{COMPANY}</h1>'
@@ -473,7 +483,7 @@ PORTAL_LOGINS = " ".join(os.environ.get("AGENT_PORTAL_LOGINS", "").split())
 
 def portal_page():
     p = PORTAL
-    s = head(f"Agent Portal | {COMPANY}", "Members only.")
+    s = head(f"Agent Portal | {COMPANY}", "Members only.", noindex=True)
     s = s.replace("</head>", '<meta name="robots" content="noindex, nofollow">\n</head>', 1)
     s += header("")
     s += ('<main><div class="wrap"><section class="block" style="max-width:820px"><span class="eyebrow">Agents only</span>'
@@ -495,7 +505,7 @@ def portal_page():
 
 
 def thanks_page():
-    s = head(f"Thank you | {COMPANY}", "Thanks for reaching out.")
+    s = head(f"Thank you | {COMPANY}", "Thanks for reaching out.", noindex=True)
     s += header("")
     s += ('<main><div class="wrap"><section class="block" style="max-width:640px"><span class="eyebrow">Message received</span>'
           '<h1 style="font-size:clamp(40px,6vw,60px);margin-top:12px">Thank you.</h1>'
@@ -548,7 +558,7 @@ def signup_box(form_name, sender):
 
 
 def thanks_report_page():
-    s = head(f"You're signed up | {COMPANY}", "Thanks for signing up for the monthly market report.")
+    s = head(f"You're signed up | {COMPANY}", "Thanks for signing up for the monthly market report.", noindex=True)
     s += header("")
     s += ('<main><div class="wrap"><section class="block" style="max-width:640px"><span class="eyebrow">Monthly market report</span>'
           '<h1 style="font-size:clamp(40px,6vw,60px);margin-top:12px">You\'re signed up.</h1>'
@@ -1022,16 +1032,38 @@ def main():
         base = SITE.get("site_url", "https://gaspardandcorealestate.com").rstrip("/")
         paths = ["", "agents/", "about/"] + (["search/"] if SITE.get("idx_embed", "").strip() else []) + ["gaspard-team/"] + ((["market/"] + [f"market/{m['month']}/" for m in MARKET]) if MARKET else []) + ((["areas/"] + [f"areas/{x['slug']}/" for x in AREAS]) if AREAS else []) + [f"teams/{t['slug']}/" for t in TEAMS if t["slug"] != LANDING_TEAM] + [f"agents/{a['slug']}/" for a in AGENTS]
         sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-        sm += "".join(f"  <url><loc>{base}/{p}</loc></url>\n" for p in paths) + "</urlset>\n"
+        latest = MARKET[0]["published"] if MARKET else ""
+        mod = {f"market/{m['month']}/": m["published"] for m in MARKET}
+        mod.update({"": latest, "market/": latest, "areas/": latest, **{f"areas/{x['slug']}/": latest for x in AREAS}})
+        sm += "".join(f"  <url><loc>{base}/{p}</loc>" + (f"<lastmod>{mod[p]}</lastmod>" if mod.get(p) else "") + "</url>\n" for p in paths) + "</urlset>\n"
         open(os.path.join(OUT, "sitemap.xml"), "w", encoding="utf-8").write(sm)
         open(os.path.join(OUT, "robots.txt"), "w", encoding="utf-8").write(f"User-agent: *\nAllow: /\nDisallow: /agent-portal/\nSitemap: {base}/sitemap.xml\n")
         open(os.path.join(OUT, "llms.txt"), "w", encoding="utf-8").write(llms_txt(base))
+        if os.environ.get("CONTEXT") == "production":  # tell Bing (which feeds ChatGPT and Copilot) and others about updated pages
+            indexnow(base, paths)
     if PREVIEW:  # artifact entry page: body only
         s = open(os.path.join(OUT, "index.html"), encoding="utf-8").read()
         s = re.sub(r"^<!doctype html>.*?<head>\s*<meta charset=\"utf-8\">\s*<meta name=\"viewport\"[^>]*>\s*", "", s, flags=re.S)
         s = s.replace("</head>\n<body>\n", "").replace("</body>\n</html>\n", "")
         open(os.path.join(OUT, "_artifact_index.html"), "w", encoding="utf-8").write(s)
     print(f"Built {len(AGENTS)} agents, {len(TEAMS)} teams into {OUT}")
+
+
+INDEXNOW_KEY = "7315a52c0c5142eab39be7c155f16725"  # public by design: the same key is served at /7315a52c0c5142eab39be7c155f16725.txt
+
+
+def indexnow(base, paths):
+    """Ping IndexNow after a live deploy. Never fails the build."""
+    import json as _j, urllib.request
+    host = base.split("//", 1)[1]
+    body = _j.dumps({"host": host, "key": INDEXNOW_KEY, "keyLocation": f"{base}/{INDEXNOW_KEY}.txt",
+                     "urlList": [f"{base}/{p}" for p in paths]}).encode()
+    try:
+        req = urllib.request.Request("https://api.indexnow.org/indexnow", data=body, headers={"Content-Type": "application/json; charset=utf-8"})
+        with urllib.request.urlopen(req, timeout=10) as r:
+            print(f"IndexNow: {r.status} for {len(paths)} pages")
+    except Exception as e:
+        print(f"IndexNow skipped: {e}")
 
 
 if __name__ == "__main__":
