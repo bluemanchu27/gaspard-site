@@ -289,7 +289,7 @@ def home():
           f'<div class="actions"><a class="call" href="tel:{digits(SITE["office_phone"])}">Talk to an agent'
           f'<span style="font-weight:400;font-size:14px;opacity:.9">Call {OFFICE}</span></a>'
           f'<a class="arrow" href="{page_url("agents")}">See our agents</a></div></div></section></div>'
-          + home_market_band() +
+          + home_market_band() + signup_box("company-market-report", "Gaspard &amp; Co Real Estate") +
           f'<div class="wrap"><section class="block rule" aria-labelledby="ag"><div class="head"><h2 id="ag">Our agents</h2><a class="arrow" href="{page_url("agents")}">See all</a></div>'
           '<div class="grid all">'
           + "".join(card(a) for a in preview) +
@@ -505,6 +505,59 @@ def thanks_page():
     return s + footer() + tail()
 
 
+SIGNUP_CSS = ('<style>.mr{background:var(--tint,#F5F5F2);padding:48px 0}.mr .box{background:#fff;border-top:4px solid #AD0908;padding:28px 24px;max-width:560px;margin:0 auto}'
+              '.mr .mr-eye{font-size:12px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#AD0908}'
+              '.mr h2{color:#011E60;font-size:clamp(26px,3.4vw,34px);line-height:1.12;margin:10px 0 8px}.mr p.mr-sub{margin:0 0 6px;font-size:16px}'
+              '.mr form{display:flex;flex-direction:column;gap:12px;margin-top:10px}'
+              '.mr label{font-size:13px;font-weight:500;color:#141414;display:flex;flex-direction:column;gap:6px}'
+              '.mr input{font:inherit;font-weight:400;font-size:16px;color:#141414;background:#fff;border:1px solid #CFCFCA;padding:12px;width:100%;border-radius:0;box-sizing:border-box}'
+              '.mr .mr-hint{font-size:13px;color:#6B6B68;margin-top:-4px}.mr .mr-err{font-size:13px;color:#AD0908}'
+              '.mr button{font:inherit;font-weight:600;font-size:16px;background:#011E60;color:#fff;border:0;min-height:52px;cursor:pointer}'
+              '.mr .mr-fine{font-size:13px;color:#6B6B68;margin:4px 0 0}.mr .hp{position:absolute;left:-9999px}</style>')
+
+
+def signup_box(form_name, sender):
+    """Monthly subdivision market report sign-up (Scott approved the wording Dec 18, 2026).
+    form_name: Netlify form name. sender: who the email comes from, shown in the fine print."""
+    p = form_name
+    return (f'<section class="mr" id="report" aria-labelledby="{p}-h">' + SIGNUP_CSS + '<div class="wrap"><div class="box">'
+            '<span class="mr-eye">Free monthly report</span>'
+            f'<h2 id="{p}-h">Your subdivision\'s market report, every month</h2>'
+            '<p class="mr-sub">What homes in your subdivision are selling for, how fast they sell, and what\'s for sale now. One short email a month.</p>'
+            f'<form id="{p}" name="{form_name}" method="POST" action="{page_url("thanks-report")}" data-netlify="true" netlify-honeypot="company" novalidate>'
+            f'<input type="hidden" name="form-name" value="{form_name}">'
+            '<label class="hp">Leave this empty<input name="company" tabindex="-1" autocomplete="off"></label>'
+            f'<input type="hidden" name="source" id="{p}-src" value="">'
+            f'<label for="{p}-name">Name<input id="{p}-name" name="name" autocomplete="name"></label>'
+            f'<label for="{p}-email">Email<input id="{p}-email" name="email" type="email" autocomplete="email"></label>'
+            f'<label for="{p}-sub">Your subdivision<input id="{p}-sub" name="subdivision" list="{p}-list" autocomplete="off"></label>'
+            f'<datalist id="{p}-list"></datalist>'
+            '<span class="mr-hint">Not sure? Leave it blank and we\'ll send the area report.</span>'
+            f'<span class="mr-err" id="{p}-err" hidden>Enter your name and email.</span>'
+            '<button type="submit">Send me the report</button>'
+            f'<p class="mr-fine">You\'ll get one market email a month from {sender}. Unsubscribe anytime.</p>'
+            '</form></div></div></section>'
+            '<script>(function(){var p="' + p + '",f=document.getElementById(p),s=document.getElementById(p+"-sub"),l=document.getElementById(p+"-list"),done=false;'
+            # remember which ad or link brought the visitor (utm_campaign / utm_source)
+            'try{var q=new URLSearchParams(location.search);document.getElementById(p+"-src").value=[q.get("utm_source"),q.get("utm_campaign")].filter(Boolean).join(" ")}catch(e){}'
+            # load subdivision suggestions only when the box is used
+            's.addEventListener("focus",function(){if(done)return;done=true;fetch("' + img("/subdivisions.json") + '").then(function(r){return r.json()}).then(function(a){'
+            'l.innerHTML=a.map(function(n){var o=document.createElement("option");o.value=n;return o.outerHTML}).join("")}).catch(function(){})});'
+            'f.addEventListener("submit",function(e){var n=document.getElementById(p+"-name").value.trim(),m=document.getElementById(p+"-email").value.trim();'
+            'var ok=n!==""&&/^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$/.test(m);document.getElementById(p+"-err").hidden=ok;if(!ok)e.preventDefault();});})();</script>')
+
+
+def thanks_report_page():
+    s = head(f"You're signed up | {COMPANY}", "Thanks for signing up for the monthly market report.")
+    s += header("")
+    s += ('<main><div class="wrap"><section class="block" style="max-width:640px"><span class="eyebrow">Monthly market report</span>'
+          '<h1 style="font-size:clamp(40px,6vw,60px);margin-top:12px">You\'re signed up.</h1>'
+          '<p class="lede">Your first report will arrive with our next monthly update. Want numbers on your own home sooner? Give the office a call.</p>'
+          f'<p style="margin-top:24px"><a class="call" href="tel:{digits(SITE["office_phone"])}">Call {OFFICE}</a></p>'
+          f'<p style="margin-top:28px"><a class="arrow" href="{page_url("")}">Back to the home page</a></p></section></div></main>\n')
+    return s + footer() + tail()
+
+
 LANDING_TEAM = "gaspard-team"
 
 
@@ -581,6 +634,7 @@ def landing_page():
         "{{HEADLINE}}": esc(L.get("headline", "")),
         "{{INTRO}}": esc(L.get("intro", "")),
         "{{VIDEO}}": video,
+        "{{SIGNUP}}": signup_box("gaspard-team-market-report", "The Gaspard Team at Gaspard &amp; Co Real Estate"),
         "{{PEOPLE}}": people,
         "{{IMG}}": img("/img/").rstrip("/"),
         "{{THANKS}}": page_url("thanks"),
@@ -935,6 +989,7 @@ def main():
     write("about/index.html", about_page())
     write("search/index.html", search_page())
     write("thanks/index.html", thanks_page())
+    write("thanks-report/index.html", thanks_report_page())
     write("gaspard-team/index.html", landing_page())
     if MARKET:
         write("market/index.html", market_index())
