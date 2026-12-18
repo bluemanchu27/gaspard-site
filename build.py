@@ -646,7 +646,19 @@ def google_tag(path, s):
     tag = (f'<!-- Google tag (gtag.js) -->\n<script async src="https://www.googletagmanager.com/gtag/js?id={gid}"></script>\n'
            "<script>\n  window.dataLayer = window.dataLayer || [];\n  function gtag(){dataLayer.push(arguments);}\n"
            f"  gtag('js', new Date());\n\n  gtag('config', '{gid}');\n</script>\n")
-    return s.replace("</head>", tag + "</head>", 1)
+    return s.replace("</head>", tag + "</head>", 1).replace("</body>", GA_EVENTS + "</body>", 1)
+
+
+# Counts call and email taps, and finished form sends (on the thank-you page), as Google Analytics events.
+# Nothing visible changes. Event names: call_click, email_click, lead_<form name> (e.g. lead_home_value).
+GA_EVENTS = ("<script>(function(){if(typeof gtag!=='function')return;"
+             "document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href^=\"tel:\"],a[href^=\"mailto:\"]');"
+             "if(!a)return;gtag('event',a.getAttribute('href').indexOf('tel:')===0?'call_click':'email_click',{link_page:location.pathname});});"
+             "document.addEventListener('submit',function(e){var n=e.target&&e.target.querySelector&&e.target.querySelector('input[name=\"form-name\"]');"
+             "if(n&&!e.defaultPrevented){try{sessionStorage.setItem('gc_form',n.value)}catch(x){}}});"
+             "if(/\\/thanks\\/?$/.test(location.pathname)){try{var f=sessionStorage.getItem('gc_form');"
+             "if(f){sessionStorage.removeItem('gc_form');gtag('event','lead_'+f.replace(/[^a-z0-9]+/gi,'_').toLowerCase());}}catch(x){}}"
+             "})();</script>\n")
 
 
 def write(path, s):
