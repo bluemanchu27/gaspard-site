@@ -1101,6 +1101,62 @@ def buyer_fact():
             f'<p class="src">{short_source(m)}</p></div>')
 
 
+
+QUIZ_CSS = ('<style>.qz{margin-top:16px;border:1.5px solid var(--navy);border-radius:12px;padding:16px}'
+            '.qz .k{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--red)}'
+            '.qz .qq{font-size:17px;font-weight:600;color:var(--ink);line-height:1.35;margin:4px 0 12px}'
+            '.qz button{display:block;width:100%;font:inherit;font-size:16px;font-weight:600;color:var(--navy);background:#fff;border:1.5px solid #CFD5E2;border-radius:9px;padding:12px;margin-top:8px;cursor:pointer;text-align:left}'
+            '.qz button.ok{background:var(--navy);border-color:var(--navy);color:#fff}.qz button.no{border-color:var(--red);color:var(--red);text-decoration:line-through}'
+            '.qz .res{font-size:15px;font-weight:700;margin-top:12px}.qz .fact{border:0;padding:0;margin-top:6px}</style>')
+
+
+def quiz(question, choices, answer, fact_html):
+    """One-guess quiz from the board's public numbers. Tap a choice, see the answer and the fact."""
+    btns = "".join(f'<button type="button" data-a="{1 if c == answer else 0}">{esc(c)}</button>' for c in choices)
+    return (QUIZ_CSS + f'<div class="qz" id="qz"><div class="k">Quick guess</div><div class="qq">{question}</div>{btns}'
+            f'<div class="res" id="qz-r" hidden></div><div id="qz-f" hidden>{fact_html}</div></div>'
+            '<script>(function(){var q=document.getElementById("qz"),bs=q.querySelectorAll("button"),done=false;'
+            'function pick(b){if(done)return;done=true;var right=b.getAttribute("data-a")==="1";'
+            'bs.forEach(function(x){x.disabled=true;if(x.getAttribute("data-a")==="1")x.className="ok";else if(x===b)x.className="no"});'
+            'var r=document.getElementById("qz-r");r.textContent=right?"You got it!":"Good guess. Here\'s the answer:";r.style.color=right?"var(--navy)":"var(--red)";r.hidden=false;'
+            'document.getElementById("qz-f").hidden=false}'
+            'bs.forEach(function(b){b.addEventListener("click",function(){pick(b)})});'
+            'if(location.hash==="#guessed")pick(bs[0]);})();</script>')
+
+
+def round5k(v):
+    return int(round(v / 5000.0) * 5000)
+
+
+def seller_quiz():
+    if not MARKET:
+        return ""
+    m = MARKET[0]
+    st = stat(m, "Median sale price")
+    try:
+        v = int(st["value"].replace("$", "").replace(",", ""))
+    except (TypeError, ValueError, AttributeError):
+        return seller_fact()
+    ans = f"About ${int(round(v / 1000.0)) * 1000:,}"
+    choices = [f"About ${round5k(v * 0.86):,}", ans, f"About ${round5k(v * 1.15):,}"]
+    month = esc(m["label"].split()[0])
+    return quiz(f"What did the typical home in Greater Baton Rouge sell for in {month}?", choices, ans,
+                seller_fact().replace('<div class="fact">', '<div class="fact">', 1))
+
+
+def buyer_quiz():
+    if not MARKET:
+        return ""
+    m = MARKET[0]
+    ms = stat(m, "Months of supply")
+    try:
+        mo = float(ms["value"])
+    except (TypeError, ValueError):
+        return buyer_fact()
+    ans = "A seller's market" if mo < 4 else ("A balanced market" if mo <= 6 else "A buyer's market")
+    return quiz("Right now in Greater Baton Rouge, is it a buyer's market or a seller's market?",
+                ["A seller's market", "A balanced market", "A buyer's market"], ans, buyer_fact())
+
 def sign_form(side):
     p = side
     if side == "seller":
@@ -1153,7 +1209,7 @@ def sell_page():
     s = sign_head(f"Selling a home in 2027? Start here. | {COMPANY}", "Free monthly report for your subdivision: what sold, for how much, and how fast.")
     s += sign_bar() + '<main>'
     s += ('<div class="eb">For homeowners · free, no obligation</div>'
-          '<h1>Selling a home in 2027?<br><em>Start here.</em></h1>' + seller_fact())
+          '<h1>Selling a home in 2027?<br><em>Start here.</em></h1>' + seller_quiz())
     s += ('<h2>Get this for your neighborhood</h2>'
           '<p class="m">What sold in your subdivision, for how much, and how fast. Free, by email, now and once a month.</p>'
           f'<div class="pk"><img src="{img("/img/report-example-seller.jpg")}" alt="Example of the neighborhood report email" width="900" height="978" loading="lazy"></div>'
@@ -1167,7 +1223,7 @@ def buy_page():
     s = sign_head(f"Buying a home in 2027? Start here. | {COMPANY}", "What your budget buys in Greater Baton Rouge, plus a plain-English buyer guide. Free, by email.")
     s += sign_bar() + '<main>'
     s += ('<div class="eb">For buyers · updated monthly</div>'
-          '<h1>Buying a home in 2027?<br><em>Start here.</em></h1>' + buyer_fact())
+          '<h1>Buying a home in 2027?<br><em>Start here.</em></h1>' + buyer_quiz())
     s += ('<h2>Get this for your price range</h2>'
           '<p class="m">What your budget really buys: size, age, where, and how fast homes go. Plus our plain-English buyer guide. Free, by email.</p>'
           f'<div class="pk"><img src="{img("/img/report-example-buyer.jpg")}" alt="Example of the price range report email" width="900" height="1254" loading="lazy"></div>'
