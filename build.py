@@ -1229,7 +1229,7 @@ def drawing_page():
           '<h3>Who can enter</h3><p>Louisiana residents 18 and older. Our agents, staff and their households can\'t enter.</p>'
           '<h3>How to enter</h3><p>Sign up for our free monthly market email at gaspardandcorealestate.com/sell or /buy (or scan the QR code on our sign). Everyone on our email list when a drawing is held is entered, so you stay in every monthly drawing for as long as you stay subscribed. One entry per person per drawing.</p>'
           '<h3>Prize</h3><p>One $25 Cafe Verdino gift card each month. No cash value.</p>'
-          '<h3>Winner</h3><p>Drawings run monthly through December 2027. We draw one winner at random within 10 days after each month ends and tell them by email. Odds depend on how many people enter. If the winner doesn\'t reply within 14 days, we draw again.</p>'
+          '<h3>Winner</h3><p>Drawings run monthly through December 2027. We draw one winner at random within 5 days after each month ends and tell them by email. Odds depend on how many people enter. If the winner doesn\'t reply within 14 days, we draw again.</p>'
           '<p class="m" style="margin-top:18px">Void where prohibited. Last updated: DRAFT, December 2026.</p>')
     s += '</main>' + sign_footer()
     return s + "</body>\n</html>\n"
