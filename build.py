@@ -212,8 +212,16 @@ def portal_live():
     return bool(PORTAL) and (PREVIEW or bool(PORTAL_LOGINS))
 
 
+# Remembers which ad or link brought a visitor (utm_source / utm_campaign / utm_content) for this visit,
+# and copies it into every hidden "source" field, so each form submission shows where it came from.
+SOURCE_JS = ('<script>(function(){try{var q=new URLSearchParams(location.search),k="gc_src",'
+             'v=["utm_source","utm_campaign","utm_content"].map(function(n){return q.get(n)}).filter(Boolean).join(" ");'
+             'if(v)sessionStorage.setItem(k,v);else v=sessionStorage.getItem(k)||"";'
+             'if(v)document.querySelectorAll(\'input[name="source"]\').forEach(function(i){i.value=v})}catch(e){}})();</script>\n')
+
+
 def tail():
-    return "</body>\n</html>\n"
+    return SOURCE_JS + "</body>\n</html>\n"
 
 
 def card(a, sub=""):
@@ -432,6 +440,7 @@ def about_page():
           '<p class="lede" style="font-size:17px">Tell us what you need and the right agent will get back to you.</p>'
           f'<form class="cform" id="cc" name="company-contact" method="POST" action="{page_url("thanks")}" data-netlify="true" netlify-honeypot="company" novalidate>'
           '<input type="hidden" name="form-name" value="company-contact">'
+          '<input type="hidden" name="source" value="">'
           '<label class="hp">Leave this empty<input name="company" tabindex="-1" autocomplete="off"></label>'
           '<label for="cc-name">Name<input id="cc-name" name="name" autocomplete="name"></label>'
           '<label for="cc-phone">Phone<input id="cc-phone" name="phone" type="tel" autocomplete="tel"></label>'
@@ -538,8 +547,6 @@ def signup_box(form_name, sender):
             f'<p class="mr-fine">You\'ll get one market email a month from {sender}. Unsubscribe anytime.</p>'
             '</form></div></div></section>'
             '<script>(function(){var p="' + p + '",f=document.getElementById(p),s=document.getElementById(p+"-sub"),l=document.getElementById(p+"-list"),done=false;'
-            # remember which ad or link brought the visitor (utm_campaign / utm_source)
-            'try{var q=new URLSearchParams(location.search);document.getElementById(p+"-src").value=[q.get("utm_source"),q.get("utm_campaign")].filter(Boolean).join(" ")}catch(e){}'
             # load subdivision suggestions only when the box is used
             's.addEventListener("focus",function(){if(done)return;done=true;fetch("' + img("/subdivisions.json") + '").then(function(r){return r.json()}).then(function(a){'
             'l.innerHTML=a.map(function(n){var o=document.createElement("option");o.value=n;return o.outerHTML}).join("")}).catch(function(){})});'
@@ -643,6 +650,7 @@ def landing_page():
         "{{LEGAL}}": esc(SITE["legal_name"]),
         "{{LICENSE}}": esc(SITE["brokerage_license"]),
         "{{HOME}}": page_url(""),
+        "{{SOURCEJS}}": SOURCE_JS,
         "{{HEADEXTRA}}": ("" if PREVIEW else f'<link rel="canonical" href="{BASE}/gaspard-team/">\n') + team_ld(team),
     }
     for k, v in rep.items():

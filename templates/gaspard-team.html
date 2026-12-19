@@ -150,6 +150,7 @@ footer.site .wrap{padding-block:32px 40px;display:flex;flex-direction:column;gap
     <div class="grid">
       <form id="value" name="home-value" method="POST" action="{{THANKS}}" data-netlify="true" netlify-honeypot="company" novalidate>
         <input type="hidden" name="form-name" value="home-value">
+        <input type="hidden" name="source" value="">
         <label class="hp">Leave this empty<input name="company" tabindex="-1" autocomplete="off"></label>
         <h3>What's my home worth?</h3>
         <p class="sub">Get a free price estimate from a local agent, not an online guess.</p>
@@ -161,6 +162,7 @@ footer.site .wrap{padding-block:32px 40px;display:flex;flex-direction:column;gap
       </form>
       <form id="contact" name="gaspard-team-contact" method="POST" action="{{THANKS}}" data-netlify="true" netlify-honeypot="company" novalidate>
         <input type="hidden" name="form-name" value="gaspard-team-contact">
+        <input type="hidden" name="source" value="">
         <label class="hp">Leave this empty<input name="company" tabindex="-1" autocomplete="off"></label>
         <h3>Send us a note</h3>
         <p class="sub">We'll call or text you back.</p>
@@ -196,5 +198,5 @@ function check(formId, fields, errId){
 check('contact', ['c-name','c-phone'], 'c-err');
 check('value', ['v-addr','v-name','v-phone'], 'v-err');
 </script>
-</body>
+{{SOURCEJS}}</body>
 </html>
