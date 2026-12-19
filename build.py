@@ -1024,7 +1024,7 @@ SIGN_CSS = ('<style>'
             '.ends{text-align:center;font-size:13px;color:var(--muted);margin-top:12px}.pill{display:inline-block;background:var(--red);color:#fff;font-weight:700;font-size:13px;border-radius:999px;padding:9px 15px;margin-top:6px}'
             '.sf{margin-top:18px;display:flex;flex-direction:column;gap:10px}'
             '.sf label.t{font-size:13px;font-weight:600;color:var(--ink);display:flex;flex-direction:column;gap:6px}'
-            '.sf input[type=email],.sf input[type=text],.sf select,.sf textarea{font:inherit;font-weight:400;font-size:16px;color:var(--ink);background:#fff;border:1.5px solid #CFD5E2;border-radius:9px;padding:12px;width:100%}'
+            '.sf input[type=email],.sf input[type=text],.sf input[type=tel],.sf select,.sf textarea{font:inherit;font-weight:400;font-size:16px;color:var(--ink);background:#fff;border:1.5px solid #CFD5E2;border-radius:9px;padding:12px;width:100%}'
             '.sf select{border-color:var(--navy)}'
             '.sf .ck{display:flex;gap:10px;font-size:13px;line-height:1.4;color:var(--ink);align-items:flex-start}.sf .ck input{width:20px;height:20px;flex:none;margin:1px 0 0;accent-color:var(--navy)}'
             '.win{text-align:center;margin-top:6px}.win .a{font-size:15px;font-weight:600;color:var(--ink)}.win .b{font-size:19px;font-weight:800;color:var(--red)}'
@@ -1145,10 +1145,10 @@ def sign_js(side, consent):
             'if(!b.consent&&!b.drawing)return bad("Check the box for the report, the drawing, or both.");'
             'b.hp=f.querySelector("input[name=hp]").value;btn.disabled=true;'
             'fetch("' + FARM_URL + '",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b)})'
-            '.then(function(r){return r.json()}).then(function(r){if(!r||!r.ok)throw 0;f.hidden=true;'
+            '.then(function(r){return r.json()}).then(function(r){if(!r||!r.ok)throw (r&&r.error)||0;f.hidden=true;'
             'document.getElementById("sg-done-t").textContent=(b.consent?"Your report is on its way to "+m+". Check your inbox in a few minutes.":"Thanks.")+(b.drawing?" You\'re entered in this month\'s gift card drawing.":"");'
             'document.getElementById("sg-done").hidden=false})'
-            '.catch(function(){btn.disabled=false;bad("Something went wrong. Please try again, or call us at ' + OFFICE + '.")})})})();</script>')
+            '.catch(function(x){btn.disabled=false;bad(typeof x==="string"&&x?x:"Something went wrong. Please try again, or call us at ' + OFFICE + '.")})})})();</script>')
 
 
 def sell_page():
@@ -1187,8 +1187,8 @@ def token_js(action, fields_js, ok_text):
             'if(!t){f.hidden=true;e.textContent="This link is missing its code. Please use the button in your email, or call us at ' + OFFICE + '.";e.hidden=false;return}'
             'f.addEventListener("submit",function(ev){ev.preventDefault();e.hidden=true;var b={action:"' + action + '",t:t};' + fields_js +
             'btn.disabled=true;fetch("' + FARM_URL + '",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b)})'
-            '.then(function(r){return r.json()}).then(function(r){if(!r||!r.ok)throw 0;f.hidden=true;document.getElementById("sg-done").hidden=false})'
-            '.catch(function(){btn.disabled=false;e.textContent="Something went wrong. Please try again, or call us at ' + OFFICE + '.";e.hidden=false})})})();</script>')
+            '.then(function(r){return r.json()}).then(function(r){if(!r||!r.ok)throw (r&&r.error)||0;f.hidden=true;document.getElementById("sg-done").hidden=false})'
+            '.catch(function(x){btn.disabled=false;e.textContent=typeof x==="string"&&x?x:"Something went wrong. Please try again, or call us at ' + OFFICE + '.";e.hidden=false})})})();</script>')
 
 
 def ask_page():
@@ -1198,12 +1198,13 @@ def ask_page():
           '<p>Tell us a little and a local agent will get back to you, usually the same day. No obligation.</p>'
           '<form class="sf" id="tk-f" novalidate>'
           '<label class="t" for="tk-ad">Your home\'s address (for a value)<input type="text" id="tk-ad" autocomplete="street-address"></label>'
+          '<label class="t" for="tk-ph">Best number to reach you (optional)<input type="tel" id="tk-ph" autocomplete="tel" inputmode="tel"></label>'
           '<label class="t" for="tk-no">Anything else? (optional)<textarea id="tk-no" rows="3" placeholder="For example: the kind of home you want, or your timing"></textarea></label>'
           '<span class="err" id="sg-err" role="alert" hidden></span><button type="submit" id="sg-btn">Send</button>'
-          '<p class="sm">A value from us is a licensed agent\'s opinion of market value, not an appraisal. We won\'t text you from this form.</p></form>'
+          '<p class="sm">A value from us is a licensed agent\'s opinion of market value, not an appraisal.</p></form>'
           f'<div class="done" id="sg-done" hidden><h3>Got it. Thank you.</h3><p>We\'ll be in touch soon. Need us now? Call <a href="tel:{digits(SITE["office_phone"])}">{OFFICE}</a>.</p></div>')
     s += token_js("ask", 'var a=document.getElementById("tk-ad").value.trim(),n=document.getElementById("tk-no").value.trim();'
-                         'if(!a&&!n){e.textContent="Add your address or a short note.";e.hidden=false;return}if(a)b.address=a;if(n)b.note=n;', "")
+                         'if(!a&&!n){e.textContent="Add your address or a short note.";e.hidden=false;return}if(a)b.address=a;if(n)b.note=n;var ph=document.getElementById("tk-ph").value.trim();if(ph)b.phone=ph;', "")
     s += '</main>' + sign_footer()
     return s + "</body>\n</html>\n"
 
