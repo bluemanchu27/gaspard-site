@@ -42,6 +42,9 @@ The forms on the Gaspard Team page (contact and home value) use Netlify Forms. S
 | `/search/` | Home search (coming soon until IDX is added) |
 | `/thanks/` | Shown after a form is sent |
 | `/agent-portal/` | Agents only: company forms behind a login (not in the menu) |
+| `/sell/`, `/buy/` | Café sign QR pages (not in the menu or sitemap). Sign-ups go to the company CRM, not Netlify Forms |
+| `/ask/`, `/unsubscribe/` | Opened from the button and footer links in the report emails |
+| `/drawing/` | Official rules for the monthly gift card drawing |
 
 ## Agent portal (agents only)
 
