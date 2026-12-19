@@ -1118,7 +1118,7 @@ def sign_form(side):
             '<div class="win"><div class="a">Sign up for a chance to win a</div><div class="b">$25 Cafe Verdino gift card</div></div>'
             '<span class="err" id="sg-err" role="alert" hidden></span>'
             f'<button type="submit" id="sg-btn">{button}</button>'
-            '<p class="sm">No purchase necessary. Signing up enters you in that month\'s drawing. Not tied to buying, selling or referring. '
+            '<p class="sm">No purchase necessary. Signing up enters you in our monthly drawings. Not tied to buying, selling or referring. '
             f'<a href="{page_url("drawing")}">Official rules</a></p></form>'
             '<div class="done" id="sg-done" hidden><h3>You\'re all set.</h3><p id="sg-done-t"></p>'
             f'<p class="m">Questions? Call us at <a href="tel:{digits(SITE["office_phone"])}">{OFFICE}</a>.</p></div>'
@@ -1227,9 +1227,9 @@ def drawing_page():
           '<p><b>No purchase necessary. Not tied to buying, selling or referring real estate.</b></p>'
           f'<h3>Who runs it</h3><p>{esc(SITE["legal_name"])}, {esc(FULL_ADDRESS)}, {OFFICE}. Cafe Verdino is not a sponsor.</p>'
           '<h3>Who can enter</h3><p>Louisiana residents 18 and older. Our agents, staff and their households can\'t enter.</p>'
-          '<h3>How to enter</h3><p>Sign up for our free monthly market email at gaspardandcorealestate.com/sell or /buy (or scan the QR code on our sign). Each sign-up enters you in that month\'s drawing. One entry per person per month.</p>'
+          '<h3>How to enter</h3><p>Sign up for our free monthly market email at gaspardandcorealestate.com/sell or /buy (or scan the QR code on our sign). Everyone on our email list when a drawing is held is entered, so you stay in every monthly drawing for as long as you stay subscribed. One entry per person per drawing.</p>'
           '<h3>Prize</h3><p>One $25 Cafe Verdino gift card each month. No cash value.</p>'
-          '<h3>Winner</h3><p>We draw one winner at random within 10 days after each month ends and tell them by email. Odds depend on how many people enter. If the winner doesn\'t reply within 14 days, we draw again.</p>'
+          '<h3>Winner</h3><p>Drawings run monthly through December 2027. We draw one winner at random within 10 days after each month ends and tell them by email. Odds depend on how many people enter. If the winner doesn\'t reply within 14 days, we draw again.</p>'
           '<p class="m" style="margin-top:18px">Void where prohibited. Last updated: DRAFT, December 2026.</p>')
     s += '</main>' + sign_footer()
     return s + "</body>\n</html>\n"
