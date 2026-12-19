@@ -998,7 +998,6 @@ SELL_CONSENT = ("Yes, email me my neighborhood report now and once a month from 
                 "Unsubscribe anytime. We won't text you from this form.")
 BUY_CONSENT = ("Yes, email me the buyer guide and a report for my price range now and once a month from Gaspard & Co Real Estate. "
                "Unsubscribe anytime. We won't text you from this form.")
-DRAWING_LINE = "Enter me in this month's drawing for a $25 Cafe Verdino gift card."
 
 SIGN_CSS = ('<style>'
             'body.sg{background:#fff;padding-top:78px}'
@@ -1116,11 +1115,10 @@ def sign_form(side):
             '<label class="t" for="sg-em">Email<input type="email" id="sg-em" name="email" autocomplete="email" inputmode="email"></label>'
             '<label class="hp">Leave this empty<input name="hp" tabindex="-1" autocomplete="off"></label>'
             f'<label class="ck"><input type="checkbox" id="sg-ok" name="consent"><span>{esc(consent)}</span></label>'
-            f'<label class="ck"><input type="checkbox" id="sg-dr" name="drawing"><span>{esc(DRAWING_LINE)}</span></label>'
             '<div class="win"><div class="a">Sign up for a chance to win a</div><div class="b">$25 Cafe Verdino gift card</div></div>'
             '<span class="err" id="sg-err" role="alert" hidden></span>'
             f'<button type="submit" id="sg-btn">{button}</button>'
-            '<p class="sm">No purchase necessary. One drawing a month among everyone who entered. Not tied to buying, selling or referring. '
+            '<p class="sm">No purchase necessary. Signing up enters you in that month\'s drawing. Not tied to buying, selling or referring. '
             f'<a href="{page_url("drawing")}">Official rules</a></p></form>'
             '<div class="done" id="sg-done" hidden><h3>You\'re all set.</h3><p id="sg-done-t"></p>'
             f'<p class="m">Questions? Call us at <a href="tel:{digits(SITE["office_phone"])}">{OFFICE}</a>.</p></div>'
@@ -1141,12 +1139,12 @@ def sign_js(side, consent):
             'var b={action:"signup",side:"' + side + '",source:"coffee-sign",page:location.pathname.replace(/\\/$/,""),consent_text:' + json.dumps(consent) + '};'
             + pick +
             'var m=document.getElementById("sg-em").value.trim();if(!/^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$/.test(m))return bad("Enter a valid email.");b.email=m;'
-            'b.consent=document.getElementById("sg-ok").checked;b.drawing=document.getElementById("sg-dr").checked;'
-            'if(!b.consent&&!b.drawing)return bad("Check the box for the report, the drawing, or both.");'
+            'b.consent=document.getElementById("sg-ok").checked;b.drawing=b.consent;'
+            'if(!b.consent)return bad("Check the box to get your report and enter the drawing.");'
             'b.hp=f.querySelector("input[name=hp]").value;btn.disabled=true;'
             'fetch("' + FARM_URL + '",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b)})'
             '.then(function(r){return r.json()}).then(function(r){if(!r||!r.ok)throw (r&&r.error)||0;f.hidden=true;'
-            'document.getElementById("sg-done-t").textContent=(b.consent?"Your report is on its way to "+m+". Check your inbox in a few minutes.":"Thanks.")+(b.drawing?" You\'re entered in this month\'s gift card drawing.":"");'
+            'document.getElementById("sg-done-t").textContent="Your report is on its way to "+m+". Check your inbox in a few minutes. You\'re entered in this month\'s gift card drawing.";'
             'document.getElementById("sg-done").hidden=false})'
             '.catch(function(x){btn.disabled=false;bad(typeof x==="string"&&x?x:"Something went wrong. Please try again, or call us at ' + OFFICE + '.")})})})();</script>')
 
@@ -1226,17 +1224,13 @@ def drawing_page():
     s = sign_head(f"Gift card drawing: official rules | {COMPANY}", "Official rules for the monthly Cafe Verdino gift card drawing.")
     s += sign_bar() + '<main class="rules">'
     s += (f'<div class="eb">Official rules</div><h1>Monthly gift card drawing</h1>'
-          '<p><b>NO PURCHASE OR TRANSACTION NECESSARY. Buying, selling or referring real estate, or using our services, does not improve your chances of winning.</b></p>'
-          f'<h3>1. Sponsor</h3><p>{esc(SITE["legal_name"])} ("Gaspard &amp; Co Real Estate"), {esc(FULL_ADDRESS)}, {OFFICE}. Cafe Verdino is not a sponsor of this drawing.</p>'
-          '<h3>2. Who can enter</h3><p>Legal residents of Louisiana who are 18 or older. Agents, employees and staff of Gaspard &amp; Co Real Estate, and the people who live in their households, cannot enter or win.</p>'
-          '<h3>3. When</h3><p>Each calendar month is its own entry period, from the first day of the month at 12:00 a.m. to the last day at 11:59 p.m. Central Time. The drawing runs every month until we post an end date on this page.</p>'
-          f'<h3>4. How to enter</h3><p>Scan the QR code on our sign, or go to gaspardandcorealestate.com/sell or /buy, and check the drawing box on the form. You do not have to sign up for emails to enter. You can also enter by stopping by our office during business hours, or by calling {OFFICE}, and giving us your name and email. Limit one entry per person per month, however you enter.</p>'
-          '<h3>5. Prize</h3><p>One $25 Cafe Verdino gift card each month (approximate retail value $25). No cash or other substitute, except that we may substitute a prize of equal or greater value if the gift card is unavailable.</p>'
-          '<h3>6. Drawing and odds</h3><p>We draw one winner at random from all eligible entries for the month within 10 days after the month ends. Odds of winning depend on the number of eligible entries received that month.</p>'
-          '<h3>7. Winner</h3><p>We notify the winner by email. The winner has 14 days to reply and pick up the card at our office or have it mailed. If we cannot reach the winner or the winner is not eligible, we draw another winner. We may share the winner\'s first name and last initial on request, as the law allows.</p>'
-          '<h3>8. Your information</h3><p>We use your entry only to run the drawing and, if you checked the box for it, to send you the report you asked for. We do not sell your information. You can unsubscribe from emails at any time.</p>'
-          '<h3>9. General</h3><p>Void where prohibited. By entering, you agree to these rules and to the Sponsor\'s decisions, which are final. The Sponsor is not responsible for lost, late or incomplete entries or technical problems. Louisiana law governs.</p>'
-          '<p class="m" style="margin-top:18px">Last updated: DRAFT, December 2026.</p>')
+          '<p><b>No purchase necessary. Not tied to buying, selling or referring real estate.</b></p>'
+          f'<h3>Who runs it</h3><p>{esc(SITE["legal_name"])}, {esc(FULL_ADDRESS)}, {OFFICE}. Cafe Verdino is not a sponsor.</p>'
+          '<h3>Who can enter</h3><p>Louisiana residents 18 and older. Our agents, staff and their households can\'t enter.</p>'
+          '<h3>How to enter</h3><p>Sign up for our free monthly market email at gaspardandcorealestate.com/sell or /buy (or scan the QR code on our sign). Each sign-up enters you in that month\'s drawing. One entry per person per month.</p>'
+          '<h3>Prize</h3><p>One $25 Cafe Verdino gift card each month. No cash value.</p>'
+          '<h3>Winner</h3><p>We draw one winner at random within 10 days after each month ends and tell them by email. Odds depend on how many people enter. If the winner doesn\'t reply within 14 days, we draw again.</p>'
+          '<p class="m" style="margin-top:18px">Void where prohibited. Last updated: DRAFT, December 2026.</p>')
     s += '</main>' + sign_footer()
     return s + "</body>\n</html>\n"
 
