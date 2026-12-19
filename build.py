@@ -1224,7 +1224,7 @@ def drawing_page():
     s = sign_head(f"Gift card drawing: official rules | {COMPANY}", "Official rules for the monthly Cafe Verdino gift card drawing.")
     s += sign_bar() + '<main class="rules">'
     s += (f'<div class="eb">Official rules</div><h1>Monthly gift card drawing</h1>'
-          '<p><b>No purchase necessary. Not tied to buying, selling or referring real estate.</b></p>'
+          '<p><b>No purchase necessary.</b></p>'
           f'<h3>Who runs it</h3><p>{esc(SITE["legal_name"])}, {esc(FULL_ADDRESS)}, {OFFICE}. Cafe Verdino is not a sponsor.</p>'
           '<h3>Who can enter</h3><p>Louisiana residents 18 and older. Our agents, staff and their households can\'t enter.</p>'
           '<h3>How to enter</h3><p>Sign up for our free monthly market email at gaspardandcorealestate.com/sell or /buy (or scan the QR code on our sign). Everyone on our email list when a drawing is held is entered, so you stay in every monthly drawing for as long as you stay subscribed. One entry per person per drawing.</p>'
