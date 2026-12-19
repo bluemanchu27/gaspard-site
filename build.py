@@ -995,9 +995,9 @@ PRICE_RANGES = [("0-200", "Under $200,000"), ("200-250", "$200,000 to $250,000")
                 ("300-350", "$300,000 to $350,000"), ("350-450", "$350,000 to $450,000"), ("450-600", "$450,000 to $600,000"),
                 ("600-up", "$600,000 and up")]
 SELL_CONSENT = ("Yes, email me my neighborhood report now and once a month from Gaspard & Co Real Estate. "
-                "Unsubscribe anytime. We won't text you from this form.")
+                "Unsubscribe anytime.")
 BUY_CONSENT = ("Yes, email me the buyer guide and a report for my price range now and once a month from Gaspard & Co Real Estate. "
-               "Unsubscribe anytime. We won't text you from this form.")
+               "Unsubscribe anytime.")
 
 SIGN_CSS = ('<style>'
             'body.sg{background:#fff;padding-top:78px}'
@@ -1190,19 +1190,29 @@ def token_js(action, fields_js, ok_text):
 
 
 def ask_page():
-    s = sign_head(f"Ask us | {COMPANY}", "Ask a Gaspard & Co Real Estate agent about your home or the homes you want.")
+    """Opened from the red button in a report email: /ask/?t=TOKEN&s=seller|buyer. Sellers give an address for a value; buyers don't."""
+    s = sign_head(f"How can we help? | {COMPANY}", "Send Gaspard & Co Real Estate a question about your home or the homes you want.")
     s += sign_bar() + '<main>'
-    s += ('<div class="eb">From your report</div><h1>Ask us.</h1>'
-          '<p>Tell us a little and a local agent will get back to you, usually the same day. No obligation.</p>'
+    s += ('<div class="eb">From your report</div><h1>How can we help?</h1>'
+          '<p>Send us your question and one of our agents will get back to you, usually the same day. No cost, no obligation.</p>'
           '<form class="sf" id="tk-f" novalidate>'
-          '<label class="t" for="tk-ad">Your home\'s address (for a value)<input type="text" id="tk-ad" autocomplete="street-address"></label>'
+          '<label class="t" for="tk-ad" id="tk-adl">Your home\'s address<input type="text" id="tk-ad" autocomplete="street-address">'
+          '<span class="m" style="font-weight:400;font-size:12.5px;margin-top:-2px">So we can tell you what it\'s worth.</span></label>'
           '<label class="t" for="tk-ph">Best number to reach you (optional)<input type="tel" id="tk-ph" autocomplete="tel" inputmode="tel"></label>'
-          '<label class="t" for="tk-no">Anything else? (optional)<textarea id="tk-no" rows="3" placeholder="For example: the kind of home you want, or your timing"></textarea></label>'
-          '<span class="err" id="sg-err" role="alert" hidden></span><button type="submit" id="sg-btn">Send</button>'
-          '<p class="sm">A value from us is a licensed agent\'s opinion of market value, not an appraisal.</p></form>'
-          f'<div class="done" id="sg-done" hidden><h3>Got it. Thank you.</h3><p>We\'ll be in touch soon. Need us now? Call <a href="tel:{digits(SITE["office_phone"])}">{OFFICE}</a>.</p></div>')
-    s += token_js("ask", 'var a=document.getElementById("tk-ad").value.trim(),n=document.getElementById("tk-no").value.trim();'
-                         'if(!a&&!n){e.textContent="Add your address or a short note.";e.hidden=false;return}if(a)b.address=a;if(n)b.note=n;var ph=document.getElementById("tk-ph").value.trim();if(ph)b.phone=ph;', "")
+          '<label class="t" for="tk-no">Your question, or anything we should know (optional)<textarea id="tk-no" rows="3"></textarea></label>'
+          '<span class="err" id="sg-err" role="alert" hidden></span><button type="submit" id="sg-btn">Send my request</button>'
+          '<p class="sm" id="tk-fine">Our answer on value is a licensed agent\'s opinion of market value, not an appraisal.</p></form>'
+          f'<div class="done" id="sg-done" hidden><h3>Got it. Thank you.</h3><p>One of our agents will be in touch soon. Need us now? Call <a href="tel:{digits(SITE["office_phone"])}">{OFFICE}</a>.</p></div>'
+          '<script>(function(){var s=new URLSearchParams(location.search).get("s"),no=document.getElementById("tk-no");'
+          'if(s==="buyer"){document.getElementById("tk-adl").style.display="none";document.getElementById("tk-fine").style.display="none";'
+          'document.querySelector("label[for=tk-no]").firstChild.textContent="What are you looking for? (optional)";'
+          'no.placeholder="For example: 3 bedrooms near my work, moving by summer"}'
+          'else{no.placeholder="For example: thinking about selling in the spring"}})();</script>')
+    s += token_js("ask", 'var buyer=new URLSearchParams(location.search).get("s")==="buyer";'
+                         'var a=buyer?"":document.getElementById("tk-ad").value.trim(),n=document.getElementById("tk-no").value.trim(),ph=document.getElementById("tk-ph").value.trim();'
+                         'if(!buyer&&!a){e.textContent="Add your home\'s address so we can tell you what it\'s worth.";e.hidden=false;return}'
+                         'if(buyer&&!n&&!ph){e.textContent="Tell us what you\'re looking for, or leave a number to reach you.";e.hidden=false;return}'
+                         'if(a)b.address=a;if(n)b.note=n;if(ph)b.phone=ph;', "")
     s += '</main>' + sign_footer()
     return s + "</body>\n</html>\n"
 
