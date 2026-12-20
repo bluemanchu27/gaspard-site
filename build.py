@@ -1107,21 +1107,39 @@ QUIZ_CSS = ('<style>.qz{margin-top:16px;border:1.5px solid var(--navy);border-ra
             '.qz .qq{font-size:17px;font-weight:600;color:var(--ink);line-height:1.35;margin:4px 0 12px}'
             '.qz button{display:block;width:100%;font:inherit;font-size:16px;font-weight:600;color:var(--navy);background:#fff;border:1.5px solid #CFD5E2;border-radius:9px;padding:12px;margin-top:8px;cursor:pointer;text-align:left}'
             '.qz button.ok{background:var(--navy);border-color:var(--navy);color:#fff}.qz button.no{border-color:var(--red);color:var(--red);text-decoration:line-through}'
-            '.qz .res{font-size:15px;font-weight:700;margin-top:12px}.qz .fact{border:0;padding:0;margin-top:6px}</style>')
+            '.qz .res{font-size:15px;font-weight:700;margin-top:12px;line-height:1.45}.qz .fact{border:0;padding:0;margin-top:6px}'
+            '.qz .k{display:flex;justify-content:space-between;align-items:center}.qz .dots i{display:inline-block;width:8px;height:8px;border-radius:50%;background:#CFD5E2;margin-left:4px}.qz .dots i.on{background:var(--navy)}'
+            '.qz .skip{display:block;text-align:right;font-size:13px;color:var(--muted);margin-top:12px}'
+            '.qz button.nx{background:var(--navy);color:#fff;border-color:var(--navy);text-align:center;margin-top:14px}'
+            '.qz .score{display:block;border-top:1px solid var(--line);margin-top:14px;padding-top:12px;font-size:16px;font-weight:700;color:var(--navy);text-decoration:none}'
+            '.qz [hidden]{display:none!important}</style>')
 
 
-def quiz(question, choices, answer, fact_html):
-    """One-guess quiz from the board's public numbers. Tap a choice, see the answer and the fact."""
-    btns = "".join(f'<button type="button" data-a="{1 if c == answer else 0}">{esc(c)}</button>' for c in choices)
-    return (QUIZ_CSS + f'<div class="qz" id="qz"><div class="k">Quick guess</div><div class="qq">{question}</div>{btns}'
-            f'<div class="res" id="qz-r" hidden></div><div id="qz-f" hidden>{fact_html}</div></div>'
-            '<script>(function(){var q=document.getElementById("qz"),bs=q.querySelectorAll("button"),done=false;'
-            'function pick(b){if(done)return;done=true;var right=b.getAttribute("data-a")==="1";'
+def quiz(question, choices, answer, fact_html, q2, choices2, answer2, right2, wrong2, score_line):
+    """Two-question quiz (Scott, Dec 19). Q1 is from the board's public numbers; Q2 is about what we offer free.
+    Skip link on both steps jumps to the sign-up form. #guessed answers Q1, #q2 also answers Q2 (for screenshots)."""
+    def btns(cs, ans):
+        return "".join(f'<button type="button" data-a="{1 if c == ans else 0}">{esc(c)}</button>' for c in cs)
+    skip = '<a class="skip" href="#sg-f">Skip to sign-up ↓</a>'
+    return (QUIZ_CSS + '<div class="qz" id="qz">'
+            f'<div class="st" id="qz1"><div class="k">Quick quiz · 1 of 2<span class="dots"><i class="on"></i><i></i></span></div><div class="qq">{question}</div>{btns(choices, answer)}'
+            f'<div class="res" hidden></div><div class="ff" hidden>{fact_html}<button type="button" class="nx" id="qz-next">Next question →</button></div>{skip}</div>'
+            f'<div class="st" id="qz2" hidden><div class="k">Quick quiz · 2 of 2<span class="dots"><i class="on"></i><i class="on"></i></span></div><div class="qq">{q2}</div>{btns(choices2, answer2)}'
+            f'<div class="res" hidden data-right="{esc(right2)}" data-wrong="{esc(wrong2)}"></div>'
+            f'<a class="score" id="qz-s" href="#sg-f" hidden data-t="{esc(score_line)}"></a>{skip}</div></div>'
+            '<script>(function(){var score=0;'
+            'function setup(id,cb){var st=document.getElementById(id),bs=st.querySelectorAll("button[data-a]"),done=false;'
+            'function pick(b){if(done)return;done=true;var right=b.getAttribute("data-a")==="1";if(right)score++;'
             'bs.forEach(function(x){x.disabled=true;if(x.getAttribute("data-a")==="1")x.className="ok";else if(x===b)x.className="no"});'
-            'var r=document.getElementById("qz-r");r.textContent=right?"You got it!":"Good guess. Here\'s the answer:";r.style.color=right?"var(--navy)":"var(--red)";r.hidden=false;'
-            'document.getElementById("qz-f").hidden=false}'
-            'bs.forEach(function(b){b.addEventListener("click",function(){pick(b)})});'
-            'if(location.hash==="#guessed")pick(bs[0]);})();</script>')
+            'var sk=st.querySelector(".skip");if(sk)sk.hidden=true;cb(st,right)}'
+            'bs.forEach(function(b){b.addEventListener("click",function(){pick(b)})});return function(){pick(bs[0])}}'
+            'var a1=setup("qz1",function(st,right){var r=st.querySelector(".res");r.textContent=right?"You got it!":"Good guess. Here\'s the answer:";r.style.color=right?"var(--navy)":"var(--red)";r.hidden=false;st.querySelector(".ff").hidden=false});'
+            'var a2=setup("qz2",function(st,right){var r=st.querySelector(".res");r.textContent=right?r.getAttribute("data-right"):r.getAttribute("data-wrong");r.style.color="var(--navy)";r.hidden=false;'
+            'var s=document.getElementById("qz-s");s.textContent="You got "+score+" of 2. "+s.getAttribute("data-t")+" ↓";s.hidden=false});'
+            'function next(){document.getElementById("qz1").hidden=true;document.getElementById("qz2").hidden=false}'
+            'document.getElementById("qz-next").addEventListener("click",next);'
+            'if(location.hash==="#guessed"||location.hash==="#q2")a1();'
+            'if(location.hash==="#q2"){next();var bs=document.querySelectorAll("#qz2 button[data-a]");bs[bs.length-1].click()}})();</script>')
 
 
 def round5k(v):
@@ -1140,8 +1158,11 @@ def seller_quiz():
     ans = f"About ${int(round(v / 1000.0)) * 1000:,}"
     choices = [f"About ${round5k(v * 0.86):,}", ans, f"About ${round5k(v * 1.15):,}"]
     month = esc(m["label"].split()[0])
-    return quiz(f"What did the typical home in Greater Baton Rouge sell for in {month}?", choices, ans,
-                seller_fact().replace('<div class="fact">', '<div class="fact">', 1))
+    return quiz(f"What did the typical home in Greater Baton Rouge sell for in {month}?", choices, ans, seller_fact(),
+                "What does it cost to get a professional value opinion on your home?", ["About $150", "About $400", "Nothing"], "Nothing",
+                "You got it! It's free. Ask for one from your report and one of our agents will get back to you, usually the same day. No obligation.",
+                "It's actually free. Ask for one from your report and one of our agents will get back to you, usually the same day. No obligation.",
+                "Want the numbers for your own neighborhood?")
 
 
 def buyer_quiz():
@@ -1155,7 +1176,11 @@ def buyer_quiz():
         return buyer_fact()
     ans = "A seller's market" if mo < 4 else ("A balanced market" if mo <= 6 else "A buyer's market")
     return quiz("Right now in Greater Baton Rouge, is it a buyer's market or a seller's market?",
-                ["A seller's market", "A balanced market", "A buyer's market"], ans, buyer_fact())
+                ["A seller's market", "A balanced market", "A buyer's market"], ans, buyer_fact(),
+                "What does it cost to get a buyer's guide to real estate?", ["About $20", "About $50", "Nothing"], "Nothing",
+                "You got it! It's free. Sign up below and we'll email it to you, with no obligation.",
+                "It's actually free. Sign up below and we'll email it to you, with no obligation.",
+                "Want to see what your budget buys?")
 
 def sign_form(side):
     p = side
