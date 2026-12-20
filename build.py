@@ -1199,7 +1199,7 @@ def sign_form(side):
             '<div class="win"><div class="a">Sign up for a chance to win a</div><div class="b">$25 Cafe Verdino gift card</div></div>'
             '<span class="err" id="sg-err" role="alert" hidden></span>'
             f'<button type="submit" id="sg-btn">{button}</button>'
-            '<p class="sm">No purchase necessary. Signing up enters you in our monthly drawings. Not tied to buying, selling or referring. '
+            '<p class="sm">No purchase necessary. Signing up and confirming your email enters you in our monthly drawings. Not tied to buying, selling or referring. '
             f'<a href="{page_url("drawing")}">Official rules</a></p></form>'
             '<div class="done" id="sg-done" hidden><h3>You\'re all set.</h3><p id="sg-done-t"></p>'
             f'<p class="m">Questions? Call us at <a href="tel:{digits(SITE["office_phone"])}">{OFFICE}</a>.</p></div>'
@@ -1225,7 +1225,7 @@ def sign_js(side, consent):
             'b.hp=f.querySelector("input[name=hp]").value;btn.disabled=true;'
             'fetch("' + FARM_URL + '",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b)})'
             '.then(function(r){return r.json()}).then(function(r){if(!r||!r.ok)throw (r&&r.error)||0;f.hidden=true;'
-            'document.getElementById("sg-done-t").textContent="Your report is on its way to "+m+". Check your inbox in a few minutes. You\'re entered in this month\'s gift card drawing.";'
+            'document.getElementById("sg-done-t").textContent="Your report is on its way to "+m+". In that email, tap \u201cYes, keep me on the list\u201d to get it every month and stay in the gift card drawing.";'
             'document.getElementById("sg-done").hidden=false})'
             '.catch(function(x){btn.disabled=false;bad(typeof x==="string"&&x?x:"Something went wrong. Please try again, or call us at ' + OFFICE + '.")})})})();</script>')
 
@@ -1261,7 +1261,7 @@ def buy_page():
 
 
 def token_js(action, fields_js, ok_text):
-    """Shared script for /ask and /unsubscribe: reads ?t= from the link in the email and posts it to the farm function."""
+    """Shared script for /ask, /unsubscribe and /confirm: reads ?t= from the link in the email and posts it to the farm function."""
     return ('<script>(function(){var t=new URLSearchParams(location.search).get("t")||"",f=document.getElementById("tk-f"),e=document.getElementById("sg-err"),btn=document.getElementById("sg-btn");'
             'if(!t){f.hidden=true;e.textContent="This link is missing its code. Please use the button in your email, or call us at ' + OFFICE + '.";e.hidden=false;return}'
             'f.addEventListener("submit",function(ev){ev.preventDefault();e.hidden=true;var b={action:"' + action + '",t:t};' + fields_js +
@@ -1313,6 +1313,21 @@ def unsubscribe_page():
     return s + "</body>\n</html>\n"
 
 
+def confirm_page():
+    """From the "Yes, keep me on the list" link in the first report email: /confirm/?t=TOKEN.
+    A button (not an automatic confirm on load) so email link scanners can't confirm for someone."""
+    s = sign_head(f"Confirm your email | {COMPANY}", "Confirm your monthly report email.")
+    s += sign_bar() + '<main>'
+    s += ('<div class="eb">Email settings</div><h1>Keep me on the list</h1>'
+          '<p>One tap and you\'ll get your report every month and stay in our monthly gift card drawing. Unsubscribe anytime.</p>'
+          '<form class="sf" id="tk-f" novalidate><span class="err" id="sg-err" role="alert" hidden></span>'
+          '<button type="submit" id="sg-btn">Yes, keep me on the list</button></form>'
+          '<div class="done" id="sg-done" hidden><h3>You\'re on the list.</h3><p>Your report comes once a month, and you\'re in every monthly drawing while you\'re subscribed. <a href="/drawing/">Official rules</a></p></div>')
+    s += token_js("confirm", "", "")
+    s += '</main>' + sign_footer()
+    return s + "</body>\n</html>\n"
+
+
 def drawing_page():
     s = sign_head(f"Gift card drawing: official rules | {COMPANY}", "Official rules for the monthly Cafe Verdino gift card drawing.")
     s += sign_bar() + '<main class="rules">'
@@ -1320,7 +1335,7 @@ def drawing_page():
           '<p><b>No purchase necessary.</b></p>'
           f'<h3>Who runs it</h3><p>{esc(SITE["legal_name"])}, {esc(FULL_ADDRESS)}, {OFFICE}. Cafe Verdino is not a sponsor.</p>'
           '<h3>Who can enter</h3><p>Louisiana residents 18 and older. Our agents, staff and their households can\'t enter.</p>'
-          '<h3>How to enter</h3><p>Sign up for our free monthly market email at gaspardandcorealestate.com/sell or /buy (or scan the QR code on our sign). Everyone on our email list when a drawing is held is entered, so you stay in every monthly drawing for as long as you stay subscribed. One entry per person per drawing.</p>'
+          '<h3>How to enter</h3><p>Sign up for our free monthly market email at gaspardandcorealestate.com/sell or /buy (or scan the QR code on our sign), then confirm with the link in the first email we send you. Everyone on our confirmed email list when a drawing is held is entered, so you stay in every monthly drawing for as long as you stay subscribed. One entry per person per drawing.</p>'
           '<h3>Prize</h3><p>One $25 Cafe Verdino gift card each month. No cash value.</p>'
           '<h3>Winner</h3><p>Drawings run monthly through December 2027. We draw one winner at random within 5 days after each month ends and tell them by email. Odds depend on how many people enter. If the winner doesn\'t reply within 5 days, we draw again.</p>'
           '<p class="m" style="margin-top:18px">Void where prohibited. Last updated: DRAFT, December 2026.</p>')
@@ -1345,6 +1360,7 @@ def main():
     write("buy/index.html", buy_page())
     write("ask/index.html", ask_page())
     write("unsubscribe/index.html", unsubscribe_page())
+    write("confirm/index.html", confirm_page())
     write("drawing/index.html", drawing_page())
     if MARKET:
         write("market/index.html", market_index())
