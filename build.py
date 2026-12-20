@@ -1212,9 +1212,9 @@ def sell_page():
           '<h1>Selling a home in 2027?<br><em>Start here.</em></h1>' + seller_quiz())
     s += ('<h2>Get this for your neighborhood</h2>'
           '<p class="m">What sold in your subdivision, for how much, and how fast. Free, by email, now and once a month.</p>'
-          f'<div class="pk"><img src="{img("/img/report-example-seller.jpg")}" alt="Example of the neighborhood report email" width="900" height="978" loading="lazy"></div>'
+          f'<div class="pk"><img src="{img("/img/report-example-seller.jpg")}" alt="Example of the neighborhood report email" width="900" height="1344" loading="lazy"></div>'
           '<div class="pkc">Example report with sample numbers. Yours will show your subdivision.</div>'
-          '<div class="ends">Every report ends with<br><span class="pill">Want to know what your house is worth? Ask us</span></div>')
+          '<div class="ends">Every report ends with<br><span class="pill">Want to know what your house is worth? Just&nbsp;ask</span></div>')
     s += sign_form("seller") + '</main>' + sign_footer()
     return s + "</body>\n</html>\n"
 
@@ -1226,9 +1226,9 @@ def buy_page():
           '<h1>Buying a home in 2027?<br><em>Start here.</em></h1>' + buyer_quiz())
     s += ('<h2>Get this for your price range</h2>'
           '<p class="m">What your budget really buys: size, age, where, and how fast homes go. Plus our plain-English buyer guide. Free, by email.</p>'
-          f'<div class="pk"><img src="{img("/img/report-example-buyer.jpg")}" alt="Example of the price range report email" width="900" height="1254" loading="lazy"></div>'
+          f'<div class="pk"><img src="{img("/img/report-example-buyer.jpg")}" alt="Example of the price range report email" width="900" height="1359" loading="lazy"></div>'
           '<div class="pkc">Example report with sample numbers. Yours will show your price range.</div>'
-          '<div class="ends">Every report ends with<br><span class="pill">Want to see homes like these? Ask us</span></div>')
+          '<div class="ends">Every report ends with<br><span class="pill">Want to see homes like these? Just&nbsp;ask</span></div>')
     s += sign_form("buyer")
     s += '<p class="sm" style="margin-top:14px;font-size:12px">Need a lender? Ask us and we\'ll share a few we trust.</p>'
     s += '</main>' + sign_footer()
