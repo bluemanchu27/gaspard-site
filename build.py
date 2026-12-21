@@ -999,7 +999,7 @@ SELL_CONSENT = ("Yes, email me my neighborhood report now and once a month from 
 BUY_CONSENT = ("Yes, email me the buyer guide and a report for my price range now and once a month from Gaspard & Co Real Estate. "
                "Unsubscribe anytime.")
 
-SIGN_CSS = ('<style>'
+SIGN_CSS = ('<style>.sg [hidden]{display:none!important}'
             'body.sg{background:#fff;padding-top:78px}'
             '.sg-bar{position:fixed;top:0;left:0;right:0;z-index:20;height:78px;background:#fff;border-bottom:1.5px solid var(--navy);box-shadow:0 4px 14px rgba(1,30,96,.08)}'
             '.sg-bar .in{max-width:560px;margin:0 auto;height:100%;display:flex;align-items:center;justify-content:space-between;padding:0 16px}'
