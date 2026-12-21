@@ -159,6 +159,7 @@ footer.site .wrap{padding-block:32px 40px;display:flex;flex-direction:column;gap
         <label for="v-phone">Phone<input id="v-phone" name="phone" type="tel" autocomplete="tel" placeholder="225-555-0123"></label>
         <span class="err" id="v-err" hidden>Enter the address, your name and your phone number.</span>
         <button type="submit">Get my home value</button>
+        <p class="fine" style="margin:10px 0 0"><a href="{{PRIVACY}}" style="color:inherit">Privacy</a></p>
       </form>
       <form id="contact" name="gaspard-team-contact" method="POST" action="{{THANKS}}" data-netlify="true" netlify-honeypot="company" novalidate>
         <input type="hidden" name="form-name" value="gaspard-team-contact">
@@ -172,6 +173,7 @@ footer.site .wrap{padding-block:32px 40px;display:flex;flex-direction:column;gap
         <label for="c-msg">Anything we should know?<textarea id="c-msg" name="message" placeholder="Timing, neighborhood, questions"></textarea></label>
         <span class="err" id="c-err" hidden>Enter your name and phone number so we can reach you.</span>
         <button type="submit">Send</button>
+        <p class="fine" style="margin:10px 0 0"><a href="{{PRIVACY}}" style="color:inherit">Privacy</a></p>
       </form>
     </div>
   </div>
@@ -182,7 +184,7 @@ footer.site .wrap{padding-block:32px 40px;display:flex;flex-direction:column;gap
 <footer class="site"><div class="wrap">
   <img src="{{IMG}}/bench.jpg" alt="Gaspard &amp; Co Real Estate: Robin Gaspard, Linda Gaspard and Scott Gaspard. Office {{OFFICE}}" width="1400" height="467" loading="lazy" style="width:100%;height:auto;max-width:900px">
   <div>Gaspard &amp; Co Real Estate · {{ADDRESS}} · Office {{OFFICE}}</div>
-  <div class="fine">{{LEGAL}}. Licensed by the Louisiana Real Estate Commission, brokerage license {{LICENSE}}. Equal Housing Opportunity.</div>
+  <div class="fine">{{LEGAL}}. Licensed by the Louisiana Real Estate Commission, brokerage license {{LICENSE}}. Equal Housing Opportunity. <a href="{{PRIVACY}}" style="color:inherit">Privacy</a></div>
 </div></footer>
 
 <script>
