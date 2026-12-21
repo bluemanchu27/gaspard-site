@@ -202,7 +202,7 @@ def footer():
             f'<div><strong style="font-weight:600;color:var(--ink)">Address</strong><span>{esc(FULL_ADDRESS)}</span></div></div>'
             + (f'<p class="fine" style="color:var(--body)">Serving {esc(parishes_sentence())} parishes, Louisiana.</p>' if SITE.get("service_areas") else '')
             + f'<p class="fine">{esc(SITE["legal_name"])}. Licensed by the Louisiana Real Estate Commission, brokerage license {esc(SITE["brokerage_license"])}. '
-            'Equal Housing Opportunity.</p>'
+            f'Equal Housing Opportunity. <a href="{page_url("privacy")}" style="color:inherit">Privacy</a></p>'
             + (f'<p class="fine"><a href="{page_url("agent-portal")}" rel="nofollow">Agent login</a></p>' if portal_live() else '')
             + '</div></footer>\n')
 
@@ -448,7 +448,7 @@ def about_page():
           '<label for="cc-need">I\'m looking to<select id="cc-need" name="need"><option>Sell</option><option>Buy</option><option>Buy and sell</option><option>Talk about joining Gaspard &amp; Co Real Estate</option><option>Something else</option></select></label>'
           '<label for="cc-msg">Message<textarea id="cc-msg" name="message"></textarea></label>'
           '<p class="err" id="cc-err" hidden>Please add your name and phone number.</p>'
-          '<button type="submit">Send message</button></form>'
+          '<button type="submit">Send message</button></form>' + '<p style="font-size:12px;color:var(--muted);margin:10px 0 0"><a href="' + page_url("privacy") + '" style="color:inherit">Privacy</a></p>'
           '<script>(function(){var f=document.getElementById("cc");f.addEventListener("submit",function(e){var ok=["cc-name","cc-phone"].every(function(i){return document.getElementById(i).value.trim()!==""});document.getElementById("cc-err").hidden=ok;if(!ok)e.preventDefault();});})();</script>'
           '</section></div>' + org_ld() + '</main>\n')
     return s + footer() + tail()
@@ -503,6 +503,22 @@ def portal_page():
     return s + footer() + tail()
 
 
+def privacy_page():
+    s = head(f"Privacy | {COMPANY}", "How Gaspard & Co Real Estate uses information from this website.")
+    s += header("")
+    s += ('<main><div class="wrap"><section class="block" style="max-width:640px">'
+          '<h1 style="font-size:clamp(34px,5vw,48px)">Privacy</h1>'
+          f'<p>{COMPANY} uses Google Analytics to understand how people find and use this website, such as which pages are visited '
+          'and whether someone taps a phone number. Google Analytics uses cookies and collects information like your general location, '
+          'device and the pages you view. It does not give us your name. You can learn more or opt out at '
+          '<a href="https://tools.google.com/dlpage/gaoptout" rel="nofollow">tools.google.com/dlpage/gaoptout</a>.</p>'
+          '<p>When you send us a form, we receive the name, phone, email and message you enter, and use them only to reply to you. '
+          'We do not sell your information.</p>'
+          f'<p>Questions? Call the office at <a href="tel:{digits(SITE["office_phone"])}">{OFFICE}</a>.</p>'
+          '</section></div></main>\n')
+    return s + footer() + tail()
+
+
 def thanks_page():
     s = head(f"Thank you | {COMPANY}", "Thanks for reaching out.")
     s += header("")
@@ -543,7 +559,7 @@ def signup_box(form_name, sender):
             f'<datalist id="{p}-list"></datalist>'
             '<span class="mr-hint">Not sure? Leave it blank and we\'ll send the area report.</span>'
             f'<span class="mr-err" id="{p}-err" hidden>Enter your name and email.</span>'
-            '<button type="submit">Send me the report</button>'
+            '<button type="submit">Send me the report</button>' + '<p style="font-size:12px;color:var(--muted);margin:10px 0 0"><a href="' + page_url("privacy") + '" style="color:inherit">Privacy</a></p>'
             f'<p class="mr-fine">You\'ll get one market email a month from {sender}. Unsubscribe anytime.</p>'
             '</form></div></div></section>'
             '<script>(function(){var p="' + p + '",f=document.getElementById(p),s=document.getElementById(p+"-sub"),l=document.getElementById(p+"-list"),done=false;'
@@ -645,6 +661,7 @@ def landing_page():
         "{{PEOPLE}}": people,
         "{{IMG}}": img("/img/").rstrip("/"),
         "{{THANKS}}": page_url("thanks"),
+        "{{PRIVACY}}": page_url("privacy"),
         "{{OFFICE}}": OFFICE,
         "{{ADDRESS}}": esc(FULL_ADDRESS),
         "{{LEGAL}}": esc(SITE["legal_name"]),
@@ -996,6 +1013,7 @@ def main():
     write("agents/index.html", agents_page())
     write("about/index.html", about_page())
     write("search/index.html", search_page())
+    write("privacy/index.html", privacy_page())
     write("thanks/index.html", thanks_page())
     write("thanks-report/index.html", thanks_report_page())
     write("gaspard-team/index.html", landing_page())
