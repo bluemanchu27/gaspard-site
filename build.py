@@ -1313,6 +1313,28 @@ def unsubscribe_page():
     return s + "</body>\n</html>\n"
 
 
+def start_page():
+    """One QR code for both sign faces (Scott, Dec 21 idea; DRAFT): the person picks buying or selling here."""
+    s = sign_head(f"Buying or selling a home in 2027? Start here. | {COMPANY}", "Free monthly market reports for buyers and sellers.")
+    s += sign_bar() + '<main>'
+    s += ('<style>.ch{display:block;margin-top:14px;padding:18px 18px 16px;border:2px solid var(--navy);border-radius:14px;text-decoration:none;color:var(--ink)}'
+          '.ch b{display:flex;justify-content:space-between;align-items:center;font-size:22px;font-weight:800;color:var(--navy)}.ch b span{color:var(--red);font-size:24px}'
+          '.ch i{display:block;font-style:normal;font-size:15px;color:var(--muted);margin-top:4px;line-height:1.4}'
+          '.ch.sel{background:var(--navy)}.ch.sel b{color:#fff}.ch.sel b span{color:#fff}.ch.sel i{color:#D6DBE8}'
+          '.sg p.both{font-size:14px;color:var(--muted);text-align:center;margin-top:14px}'
+          '.gw{margin-top:26px;text-align:center;border-top:1px solid var(--line);padding-top:18px}.gw .w1{font-size:16px;font-weight:600}.gw .w2{font-size:21px;font-weight:800;color:var(--red)}</style>'
+          '<div class="eb">Buyers &amp; sellers · free, no obligation</div>'
+          '<h1>Buying or selling a home in 2027?<br><em>Start here.</em></h1>'
+          '<p class="m" style="margin-top:6px">Which one are you?</p>'
+          '<a class="ch sel" href="/sell/"><b>I\'m selling <span>→</span></b><i>Your neighborhood report: what sold, for how much, and how fast.</i></a>'
+          '<a class="ch sel" href="/buy/"><b>I\'m buying <span>→</span></b><i>What your budget buys, plus our one-page buyer guide.</i></a>'
+          '<p class="both">Doing both? Start with selling. We\'ll help with the rest.</p>'
+          '<div class="gw"><div class="w1">Either way, sign up for a chance to win a</div><div class="w2">$25 Cafe Verdino gift card</div>'
+          '<p class="sm" style="font-size:12px;margin-top:6px">No purchase necessary. <a href="/drawing/">Official rules</a></p></div>')
+    s += '</main>' + sign_footer()
+    return s + "</body>\n</html>\n"
+
+
 def confirm_page():
     """From the "Yes, keep me on the list" link in the first report email: /confirm/?t=TOKEN.
     A button (not an automatic confirm on load) so email link scanners can't confirm for someone."""
@@ -1361,6 +1383,7 @@ def main():
     write("ask/index.html", ask_page())
     write("unsubscribe/index.html", unsubscribe_page())
     write("confirm/index.html", confirm_page())
+    write("start/index.html", start_page())
     write("drawing/index.html", drawing_page())
     if MARKET:
         write("market/index.html", market_index())
