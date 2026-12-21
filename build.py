@@ -1052,7 +1052,7 @@ def sign_bar():
 def sign_footer():
     return (f'<footer class="sg-ft"><img src="{img("/img/logo.svg")}" alt="{COMPANY}" width="75" height="46" loading="lazy">'
             f'<div class="n">{COMPANY}</div><div class="p"><a href="tel:{digits(SITE["office_phone"])}" style="color:inherit;text-decoration:none">{OFFICE}</a></div>'
-            '<div class="d">Our office is right next door to Cafe Verdino. Come say hi.</div>'
+            '<div class="d">We\'re right next door to Cafe Verdino if you\'d like to talk.</div>'
             f'<div class="e">{esc(FULL_ADDRESS)} · Licensed in Louisiana as {esc(SITE["legal_name"])}<br>REALTOR® · Equal Housing Opportunity</div></footer>\n')
 
 
@@ -1196,7 +1196,7 @@ def sign_form(side):
             '<label class="t" for="sg-em">Email<input type="email" id="sg-em" name="email" autocomplete="email" inputmode="email"></label>'
             '<label class="hp">Leave this empty<input name="hp" tabindex="-1" autocomplete="off"></label>'
             f'<label class="ck"><input type="checkbox" id="sg-ok" name="consent"><span>{esc(consent)}</span></label>'
-            '<div class="win"><div class="a">Sign up for a chance to win a</div><div class="b">$25 Cafe Verdino gift card</div></div>'
+            '<div class="win"><div class="a">Sign up for the free monthly email and you\'re entered to win a</div><div class="b">$25 Cafe Verdino gift card</div></div>'
             '<span class="err" id="sg-err" role="alert" hidden></span>'
             f'<button type="submit" id="sg-btn">{button}</button>'
             '<p class="sm">No purchase necessary. Signing up and confirming your email enters you in our monthly drawings. Not tied to buying, selling or referring. '
@@ -1233,8 +1233,8 @@ def sign_js(side, consent):
 def sell_page():
     s = sign_head(f"Selling a home in 2027? Start here. | {COMPANY}", "Free monthly report for your subdivision: what sold, for how much, and how fast.")
     s += sign_bar() + '<main>'
-    s += ('<div class="eb">For homeowners · free, no obligation</div>'
-          '<h1>Selling a home in 2027?<br><em>Start here.</em></h1>' + seller_quiz())
+    s += ('<div class="eb">For homeowners</div>'
+          '<h1>Selling a home in 2027?<br><em>Start here.</em></h1><p class="m" style="margin-top:6px">Free. No obligation to buy or sell. Unsubscribe any time.</p>' + seller_quiz())
     s += ('<h2>Get this for your neighborhood</h2>'
           '<p class="m">What sold in your subdivision, for how much, and how fast. Free, by email, now and once a month.</p>'
           f'<div class="pk"><img src="{img("/img/report-example-seller.jpg")}" alt="Example of the neighborhood report email" width="900" height="1344" loading="lazy"></div>'
@@ -1248,7 +1248,8 @@ def buy_page():
     s = sign_head(f"Buying a home in 2027? Start here. | {COMPANY}", "What your budget buys in Greater Baton Rouge, plus a plain-English buyer guide. Free, by email.")
     s += sign_bar() + '<main>'
     s += ('<div class="eb">For buyers · updated monthly</div>'
-          '<h1>Buying a home in 2027?<br><em>Start here.</em></h1>' + buyer_quiz())
+          '<h1>Buying a home in 2027?<br><em>Start here.</em></h1>'
+          '<p class="m" style="margin-top:6px">Free. No obligation to buy or sell. Unsubscribe any time.</p>' + buyer_quiz())
     s += ('<h2>Get this for your price range</h2>'
           '<p class="m">What your budget really buys: size, age, where, and how fast homes go. Plus our plain-English buyer guide. Free, by email.</p>'
           f'<div class="pk"><img src="{img("/img/report-example-buyer.jpg")}" alt="Example of the price range report email" width="900" height="1359" loading="lazy"></div>'
@@ -1323,13 +1324,13 @@ def start_page():
           '.ch.sel{background:var(--navy)}.ch.sel b{color:#fff}.ch.sel b span{color:#fff}.ch.sel i{color:#D6DBE8}'
           '.sg p.both{font-size:14px;color:var(--muted);text-align:center;margin-top:14px}'
           '.gw{margin-top:26px;text-align:center;border-top:1px solid var(--line);padding-top:18px}.gw .w1{font-size:16px;font-weight:600}.gw .w2{font-size:21px;font-weight:800;color:var(--red)}</style>'
-          '<div class="eb">Buyers &amp; sellers · free, no obligation</div>'
-          '<h1>Buying or selling a home in 2027?<br><em>Start here.</em></h1>'
+          '<div class="eb">Buyers &amp; sellers</div>'
+          '<h1>Buying or selling a home in 2027?<br><em>Start here.</em></h1><p class="m" style="margin-top:6px">Free. No obligation to buy or sell. Unsubscribe any time.</p>'
           '<p class="m" style="margin-top:6px">Which one are you?</p>'
           '<a class="ch sel" href="/sell/"><b>I\'m selling <span>→</span></b><i>Your neighborhood report: what sold, for how much, and how fast.</i></a>'
           '<a class="ch sel" href="/buy/"><b>I\'m buying <span>→</span></b><i>What your budget buys, plus our one-page buyer guide.</i></a>'
           '<p class="both">Doing both? Start with selling. We\'ll help with the rest.</p>'
-          '<div class="gw"><div class="w1">Either way, sign up for a chance to win a</div><div class="w2">$25 Cafe Verdino gift card</div>'
+          '<div class="gw"><div class="w1">Either way, sign up for the free monthly email and you\'re entered to win a</div><div class="w2">$25 Cafe Verdino gift card</div>'
           '<p class="sm" style="font-size:12px;margin-top:6px">No purchase necessary. <a href="/drawing/">Official rules</a></p></div>')
     s += '</main>' + sign_footer()
     return s + "</body>\n</html>\n"
