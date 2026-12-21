@@ -750,8 +750,14 @@ GA_EVENTS = ("<script>(function(){if(typeof gtag!=='function')return;"
              "})();</script>\n")
 
 
+# Bing Webmaster Tools site ownership check (home page only, invisible).
+BING_VERIFY = '<meta name="msvalidate.01" content="89B83DAA62C91A5C2F8E22A0E898E8DB" />\n'
+
+
 def write(path, s):
     s = use_webp(s)
+    if path == "index.html" and not PREVIEW:
+        s = s.replace("</head>", BING_VERIFY + "</head>", 1)
     s = google_tag(path, s)
     if not PREVIEW:
         s = add_versions(s)
