@@ -1358,9 +1358,9 @@ def drawing_page():
           '<p><b>No purchase necessary.</b></p>'
           f'<h3>Who runs it</h3><p>{esc(SITE["legal_name"])}, {esc(FULL_ADDRESS)}, {OFFICE}. Cafe Verdino is not a sponsor.</p>'
           '<h3>Who can enter</h3><p>Louisiana residents 18 and older. Our agents, staff and their households can\'t enter.</p>'
-          '<h3>How to enter</h3><p>Sign up for our free monthly market email at gaspardandcorealestate.com/sell or /buy (or scan the QR code on our sign), then confirm with the link in the first email we send you. Everyone on our confirmed email list when a drawing is held is entered, so you stay in every monthly drawing for as long as you stay subscribed. One entry per person per drawing.</p>'
+          '<h3>How to enter</h3><p>Sign up for our free monthly market email at gaspardandcorealestate.com/sell or /buy (or scan the QR code on our sign), then confirm with the link in the first email we send you. Everyone on our confirmed email list when a drawing is held is entered, so you stay in every monthly drawing for as long as you stay subscribed. You must be subscribed on the day of the drawing to be entered. If you unsubscribe, you\'re out of later drawings until you sign up again. One entry per person per drawing.</p>'
           '<h3>Prize</h3><p>One $25 Cafe Verdino gift card each month. No cash value.</p>'
-          '<h3>Winner</h3><p>Drawings run monthly through December 2027. We draw one winner at random within 5 days after each month ends and tell them by email. Odds depend on how many people enter. If the winner doesn\'t reply within 5 days, we draw again.</p>'
+          '<h3>Winner</h3><p>Drawings run monthly through December 2027. We draw one winner at random within 5 days after each month ends and tell them by email. Odds depend on how many people enter. If the winner doesn\'t reply within 5 days, we draw again. A winner keeps their prize even if they unsubscribe later.</p>'
           '<p class="m" style="margin-top:18px">Void where prohibited. Last updated: DRAFT, December 2026.</p>')
     s += '</main>' + sign_footer()
     return s + "</body>\n</html>\n"
