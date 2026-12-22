@@ -996,7 +996,7 @@ PRICE_RANGES = [("0-200", "Under $200,000"), ("200-250", "$200,000 to $250,000")
                 ("600-up", "$600,000 and up")]
 SELL_CONSENT = ("Yes, email me my neighborhood report (usually within one business day) and once a month from Gaspard & Co Real Estate. "
                 "Unsubscribe anytime.")
-BUY_CONSENT = ("Yes, email me the buyer guide and a report for my price range, with a buying tip, now and once a month from Gaspard & Co Real Estate. "
+BUY_CONSENT = ("Yes, email me the buyer guide now and a market update with a buying tip once a month from Gaspard & Co Real Estate. "
                "Unsubscribe anytime.")
 
 SIGN_CSS = ('<style>.sg [hidden]{display:none!important}.nm{display:grid;grid-template-columns:1fr 1fr;gap:10px}'
@@ -1160,8 +1160,8 @@ def seller_quiz():
     month = esc(m["label"].split()[0])
     return quiz(f"What did the typical home in Greater Baton Rouge sell for in {month}?", choices, ans, seller_fact(),
                 "What does it cost to get a professional value opinion on your home?", ["About $150", "About $400", "Nothing"], "Nothing",
-                "You got it! It's free. Ask for one from your report and we'll get back to you, usually the same day. No obligation.",
-                "It's actually free. Ask for one from your report and we'll get back to you, usually the same day. No obligation.",
+                "You got it! It's free. Ask for one from your report and we'll get back to you within one business day. No obligation.",
+                "It's actually free. Ask for one from your report and we'll get back to you within one business day. No obligation.",
                 "Want the numbers for your own neighborhood?")
 
 
@@ -1180,7 +1180,7 @@ def buyer_quiz():
                 "What does it cost to get a buyer's guide to real estate?", ["About $20", "About $50", "Nothing"], "Nothing",
                 "You got it! It's free. Sign up below and we'll email it to you, with no obligation.",
                 "It's actually free. Sign up below and we'll email it to you, with no obligation.",
-                "Want to see what your budget buys?")
+                "Want the buyer guide and a monthly market update?")
 
 def sign_form(side):
     p = side
@@ -1191,7 +1191,7 @@ def sign_form(side):
     else:
         pick = ('<label class="t" for="sg-pr">Your price range<select id="sg-pr" name="price_range"><option value="">Pick a price range</option>'
                 + "".join(f'<option value="{k}">{esc(v)}</option>' for k, v in PRICE_RANGES) + '</select></label>')
-        consent, button = BUY_CONSENT, "Email my report and guide"
+        consent, button = BUY_CONSENT, "Email me the buyer guide"
     return (f'<form class="sf" id="sg-f" novalidate>{pick}'
             '<label class="t" for="sg-em">Email<input type="email" id="sg-em" name="email" autocomplete="email" inputmode="email"></label>'
             '<label class="hp">Leave this empty<input name="hp" tabindex="-1" autocomplete="off"></label>'
@@ -1225,7 +1225,7 @@ def sign_js(side, consent):
             'b.hp=f.querySelector("input[name=hp]").value;btn.disabled=true;'
             'fetch("' + FARM_URL + '",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b)})'
             '.then(function(r){return r.json()}).then(function(r){if(!r||!r.ok)throw (r&&r.error)||0;f.hidden=true;'
-            'document.getElementById("sg-done-t").textContent=b.side==="seller"?"Your neighborhood report usually arrives within one business day. We just sent a note to "+m+". In it, tap \u201cConfirm my email and enter the drawing\u201d to get the report every month and enter the gift card drawing.":"Your report is on its way to "+m+". In that email, tap \u201cConfirm my email and enter the drawing\u201d to get it every month and enter the gift card drawing.";'
+            'document.getElementById("sg-done-t").textContent=b.side==="seller"?"Your neighborhood report usually arrives within one business day. We just sent a note to "+m+". In it, tap \u201cConfirm my email and enter the drawing\u201d to get the report every month and enter the gift card drawing.":"Your buyer guide is on its way to "+m+". In that email, tap \u201cConfirm my email and enter the drawing\u201d to get it every month and enter the gift card drawing.";'
             'document.getElementById("sg-done").hidden=false})'
             '.catch(function(x){btn.disabled=false;bad(typeof x==="string"&&x?x:"Something went wrong. Please try again, or call us at ' + OFFICE + '.")})})})();</script>')
 
@@ -1245,16 +1245,16 @@ def sell_page():
 
 
 def buy_page():
-    s = sign_head(f"Buying a home in 2027? Start here. | {COMPANY}", "What your budget buys in Greater Baton Rouge, plus a plain-English buyer guide. Free, by email.")
+    s = sign_head(f"Buying a home in 2027? Start here. | {COMPANY}", "The Greater Baton Rouge market each month, a buying tip, and our one-page buyer guide. Free, by email.")
     s += sign_bar() + '<main>'
     s += ('<div class="eb">For buyers · updated monthly</div>'
           '<h1>Buying a home in 2027?<br><em>Start here.</em></h1>'
           '<p class="m" style="margin-top:6px">Free. No obligation to buy or sell. Unsubscribe any time.</p>' + buyer_quiz())
-    s += ('<h2>Get this for your price range</h2>'
-          '<p class="m">What your budget really buys: size, age, where, and how fast homes go. Plus our one-page buyer guide and a monthly tip on buying a home in today\'s market. Free, by email.</p>'
-          f'<div class="pk"><img src="{img("/img/report-example-buyer.jpg")}" alt="Example of the price range report email" width="900" height="1359" loading="lazy"></div>'
-          '<div class="pkc">Example report with sample numbers. Yours will show your price range.</div>'
-          '<div class="ends">Every report ends with<br><span class="pill">Want to see homes in your price range? Just&nbsp;ask</span></div>')
+    s += ('<h2>Get our free monthly buyer email</h2>'
+          '<p class="m">Where the Greater Baton Rouge market stands each month, a tip on buying a home in today\'s market, and our one-page buyer guide. Free, by email.</p>'
+          f'<div class="pk"><img src="{img("/img/report-example-buyer.jpg")}" alt="Example of the monthly buyer email" width="900" height="1800" loading="lazy"></div>'
+          '<div class="pkc">Example email. The numbers come from public GBRAR market reports and update each month.</div>'
+          '<div class="ends">Every email ends with<br><span class="pill">Want to see homes in your price range? Just&nbsp;ask</span></div>')
     s += sign_form("buyer")
     s += '<p class="sm" style="margin-top:14px;font-size:12px">Need a lender? Ask us and we\'ll share a few we trust.</p>'
     s += '</main>' + sign_footer()
@@ -1276,7 +1276,7 @@ def ask_page():
     s = sign_head(f"Your report: next step | {COMPANY}", "Send Gaspard & Co Real Estate a question about your home or the homes you want.")
     s += sign_bar() + '<main>'
     s += ('<div class="eb">From your report</div><h1 id="tk-h">Find out what your home is worth.</h1>'
-          '<p id="tk-i">Tell us your address and we\'ll get back to you with a value, usually the same day. No cost, no obligation.</p>'
+          '<p id="tk-i">Tell us your address and we\'ll get back to you with a value within one business day. No cost, no obligation.</p>'
           '<form class="sf" id="tk-f" novalidate>'
           '<div class="nm"><label class="t" for="tk-fn">First name<input type="text" id="tk-fn" autocomplete="given-name" required></label>'
           '<label class="t" for="tk-ln">Last name<input type="text" id="tk-ln" autocomplete="family-name" required></label></div>'
@@ -1318,6 +1318,36 @@ def unsubscribe_page():
     return s + "</body>\n</html>\n"
 
 
+def buyer_guide_page():
+    """One-page buyer guide (Scott's Claude Doc, Dec 20). Linked from the buyer report email."""
+    steps = [("Your plan.", "We listen and help you build a plan (your timing, price range, area and more)."),
+             ("Pre-approval.", "We connect you with local lenders we trust, so you can get pre-approved and see your financial picture (out-of-pocket costs, down payment, monthly note)."),
+             ("Buyer Consultation.", "We sit down with you and walk through the A to Z of buying a home (touring, offers, inspections, appraisal, title and closing)."),
+             ("Touring homes.", "We show you homes that fit your plan and help you weigh each one (layout, condition, location, price)."),
+             ("Your offer.", "We help you make a well-informed offer based on what nearby homes have sold for, and negotiate it (price, terms, timing, deposit)."),
+             ("Inspections and due diligence.", "We help guide you through your inspection period (inspection report, repair requests, and homeowners and flood insurance quotes now, so any surprise in the premium shows up while you still have options)."),
+             ("Appraisal and title.", "We help keep things moving with your lender and the title company (appraisal, title work, loan approval)."),
+             ("Closing.", "We help you get ready for the closing table (repair receipts, final walk-through, signing at the title company, your keys).")]
+    quotes = [("\u201c\u2026guided me during initial showings, offers, contract negotiation, inspection and closing. He was always patient and responsive to my many questions and concerns and kept me informed of what to expect next and all those important timelines.\u201d", "Mary N."),
+              ("\u201cShe assisted us in finding exactly what we wanted and was very patient as we changed our minds several times!\u201d", "Donna S.")]
+    s = sign_head(f"Buyer guide: from first call to keys | {COMPANY}", "Buying a home comes down to eight steps. Here they are at a glance.")
+    s += sign_bar() + '<main>'
+    s += ('<div class="eb">Buyer guide</div><h1>From first call<br><em>to keys.</em></h1>'
+          '<p class="m" style="margin-top:6px">Buying a home comes down to eight steps. Here they are at a glance.</p>'
+          '<ol class="bg-steps">' + "".join(f'<li><b>{esc(h)}</b> {esc(t)}</li>' for h, t in steps) + '</ol>'
+          '<h2>What buyers say</h2>'
+          + "".join(f'<blockquote class="bg-q"><p>{esc(q)}</p><footer><b>{esc(n)}</b>, bought with a {COMPANY} agent</footer></blockquote>' for q, n in quotes) +
+          '<h2>Let\u2019s talk it through</h2>'
+          '<p class="m">Every step has details that matter, and the market keeps changing. Book a <b>Buyer Consultation</b> with one of our agents, where we explain the A to Z of buying a home. No cost, no obligation. Bring your questions.</p>'
+          f'<a class="bg-call" href="tel:{digits(SITE["office_phone"])}">Call {OFFICE} to book</a>'
+          '<p class="sm" style="margin-top:18px;font-size:12px"><i>General information, not legal, tax or lending advice.</i></p>'
+          '<style>.bg-steps{margin:18px 0 8px;padding-left:22px;display:grid;gap:12px;font-size:16px;line-height:1.5;color:var(--ink)}.bg-steps b{color:var(--navy,#011E60)}'
+          '.bg-q{margin:14px 0;padding:4px 0 4px 16px;border-left:4px solid var(--navy,#011E60)}.bg-q p{font-family:Georgia,serif;font-size:17px;line-height:1.5;margin:0 0 6px}.bg-q footer{font-size:13px;color:#666}'
+          '.bg-call{display:block;text-align:center;margin-top:14px;background:var(--red,#AD0908);color:#fff;font-weight:700;border-radius:14px;padding:16px;text-decoration:none}</style>')
+    s += '</main>' + sign_footer()
+    return s + "</body>\n</html>\n"
+
+
 def start_page():
     """One QR code for both sign faces (Scott, Dec 21 idea; DRAFT): the person picks buying or selling here."""
     s = sign_head(f"Buying or selling a home in 2027? Start here. | {COMPANY}", "Free monthly market reports for buyers and sellers.")
@@ -1332,7 +1362,7 @@ def start_page():
           '<h1>Buying or selling a home in 2027?<br><em>Start here.</em></h1><p class="m" style="margin-top:6px">Free. No obligation to buy or sell. Unsubscribe any time.</p>'
           '<p class="m" style="margin-top:6px">Which one are you?</p>'
           '<a class="ch sel" href="/sell/"><b>Thinking of selling <span>→</span></b><i>Your neighborhood report: what sold, for how much, and how fast.</i></a>'
-          '<a class="ch sel" href="/buy/"><b>Thinking of buying <span>→</span></b><i>What your budget buys, our buyer guide, and a monthly buying tip.</i></a>'
+          '<a class="ch sel" href="/buy/"><b>Thinking of buying <span>→</span></b><i>The monthly market, our buyer guide, and a buying tip.</i></a>'
           '<p class="both">Thinking of both? Start with selling. We\'ll help with the rest.</p>'
           '<div class="gw"><div class="w1">Either way, sign up for the free monthly email and you\'re entered to win a</div><div class="w2">$25 Cafe Verdino gift card</div>'
           '<p class="sm" style="font-size:12px;margin-top:6px">No purchase necessary. <a href="/drawing/">Official rules</a></p></div>')
@@ -1389,6 +1419,11 @@ def main():
     write("unsubscribe/index.html", unsubscribe_page())
     write("confirm/index.html", confirm_page())
     write("start/index.html", start_page())
+    write("buyer-guide/index.html", buyer_guide_page())
+    if MARKET:  # public GBRAR numbers for the buyer report email (farm-report reads this; no MLS/Warehouse data)
+        m = MARKET[0]
+        os.makedirs(os.path.join(OUT, "market"), exist_ok=True)
+        open(os.path.join(OUT, "market", "latest.json"), "w", encoding="utf-8").write(json.dumps({k: m.get(k) for k in ("month", "label", "stats", "summary", "source", "source_url")}, ensure_ascii=False))
     write("drawing/index.html", drawing_page())
     if MARKET:
         write("market/index.html", market_index())

@@ -1,0 +1,81 @@
+{
+  "month": "2026-11",
+  "label": "November 2026",
+  "compare_label": "November 2025",
+  "published": "2026-12-22",
+  "area": "the Greater Baton Rouge Association of REALTORS® market area",
+  "stats": [
+    {
+      "name": "Median sale price",
+      "value": "$275,000",
+      "change": "Up 7.0% from a year ago"
+    },
+    {
+      "name": "Homes sold",
+      "value": "545",
+      "change": "Down 10.9% from a year ago"
+    },
+    {
+      "name": "Days on market",
+      "value": "74",
+      "change": "76 a year ago"
+    },
+    {
+      "name": "Homes for sale",
+      "value": "3,337",
+      "change": "Down 0.7% from a year ago"
+    },
+    {
+      "name": "Months of supply",
+      "value": "4.6",
+      "change": "4.6 a year ago"
+    }
+  ],
+  "summary": "Prices were 7% higher than a year ago, while 11% fewer homes sold. With 4.6 months of supply, Greater Baton Rouge is a balanced market. Under 4 months favors sellers, 4 to 6 months is balanced, and over 6 months favors buyers.",
+  "source": "Source: Greater Baton Rouge Association of REALTORS® MLS data via ShowingTime Plus. November 2026 vs. one year earlier; charts show the last 12 months. Medians do not account for seller concessions. Information deemed reliable but not guaranteed.",
+  "source_url": "https://gbrar-public.stats.showingtime.com/docs/mmi/x/report",
+  "series": {
+    "months": [
+      "Dec 2025",
+      "Jan 2026",
+      "Feb",
+      "Mar",
+      "Apr",
+      "May",
+      "Jun",
+      "Jul",
+      "Aug",
+      "Sep",
+      "Oct",
+      "Nov"
+    ],
+    "median_price": [
+      265000,
+      261000,
+      275000,
+      266000,
+      274950,
+      285000,
+      284650,
+      278225,
+      275000,
+      269000,
+      272950,
+      275000
+    ],
+    "homes_sold": [
+      699,
+      521,
+      626,
+      803,
+      806,
+      877,
+      941,
+      843,
+      774,
+      715,
+      606,
+      545
+    ]
+  }
+}
