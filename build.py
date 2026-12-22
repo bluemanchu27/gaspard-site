@@ -994,7 +994,7 @@ FARM_URL = "https://dghhshflvogqxwjkrkev.supabase.co/functions/v1/farm"
 PRICE_RANGES = [("0-200", "Under $200,000"), ("200-250", "$200,000 to $250,000"), ("250-300", "$250,000 to $300,000"),
                 ("300-350", "$300,000 to $350,000"), ("350-450", "$350,000 to $450,000"), ("450-600", "$450,000 to $600,000"),
                 ("600-up", "$600,000 and up")]
-SELL_CONSENT = ("Yes, email me my neighborhood report now and once a month from Gaspard & Co Real Estate. "
+SELL_CONSENT = ("Yes, email me my neighborhood report (usually within one business day) and once a month from Gaspard & Co Real Estate. "
                 "Unsubscribe anytime.")
 BUY_CONSENT = ("Yes, email me the buyer guide and a report for my price range, with a buying tip, now and once a month from Gaspard & Co Real Estate. "
                "Unsubscribe anytime.")
@@ -1225,7 +1225,7 @@ def sign_js(side, consent):
             'b.hp=f.querySelector("input[name=hp]").value;btn.disabled=true;'
             'fetch("' + FARM_URL + '",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b)})'
             '.then(function(r){return r.json()}).then(function(r){if(!r||!r.ok)throw (r&&r.error)||0;f.hidden=true;'
-            'document.getElementById("sg-done-t").textContent="Your report is on its way to "+m+". In that email, tap \u201cYes, keep me on the list\u201d to get it every month and stay in the gift card drawing.";'
+            'document.getElementById("sg-done-t").textContent=b.side==="seller"?"Thanks! We\u2019re putting your neighborhood report together. It usually arrives within one business day. We just sent a note to "+m+". In it, tap \u201cYes, keep me on the list\u201d to get the report every month and stay in the gift card drawing.":"Your report is on its way to "+m+". In that email, tap \u201cYes, keep me on the list\u201d to get it every month and stay in the gift card drawing.";'
             'document.getElementById("sg-done").hidden=false})'
             '.catch(function(x){btn.disabled=false;bad(typeof x==="string"&&x?x:"Something went wrong. Please try again, or call us at ' + OFFICE + '.")})})})();</script>')
 
@@ -1236,7 +1236,7 @@ def sell_page():
     s += ('<div class="eb">For homeowners</div>'
           '<h1>Selling a home in 2027?<br><em>Start here.</em></h1><p class="m" style="margin-top:6px">Free. No obligation to buy or sell. Unsubscribe any time.</p>' + seller_quiz())
     s += ('<h2>Get this for your neighborhood</h2>'
-          '<p class="m">What sold in your subdivision, for how much, and how fast. Free, by email, now and once a month.</p>'
+          '<p class="m">What sold in your subdivision, for how much, and how fast. Free, by email, usually within one business day, then once a month.</p>'
           f'<div class="pk"><img src="{img("/img/report-example-seller.jpg")}" alt="Example of the neighborhood report email" width="900" height="1344" loading="lazy"></div>'
           '<div class="pkc">Example report with sample numbers. Yours will show your subdivision.</div>'
           '<div class="ends">Every report ends with<br><span class="pill">Want to know what your house is worth? Just&nbsp;ask</span></div>')
