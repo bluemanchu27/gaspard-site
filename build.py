@@ -999,7 +999,7 @@ SELL_CONSENT = ("Yes, email me my neighborhood report now and once a month from 
 BUY_CONSENT = ("Yes, email me the buyer guide and a report for my price range, with a buying tip, now and once a month from Gaspard & Co Real Estate. "
                "Unsubscribe anytime.")
 
-SIGN_CSS = ('<style>.sg [hidden]{display:none!important}'
+SIGN_CSS = ('<style>.sg [hidden]{display:none!important}.nm{display:grid;grid-template-columns:1fr 1fr;gap:10px}'
             'body.sg{background:#fff;padding-top:78px}'
             '.sg-bar{position:fixed;top:0;left:0;right:0;z-index:20;height:78px;background:#fff;border-bottom:1.5px solid var(--navy);box-shadow:0 4px 14px rgba(1,30,96,.08)}'
             '.sg-bar .in{max-width:560px;margin:0 auto;height:100%;display:flex;align-items:center;justify-content:space-between;padding:0 16px}'
@@ -1278,24 +1278,25 @@ def ask_page():
     s += ('<div class="eb">From your report</div><h1 id="tk-h">Find out what your home is worth.</h1>'
           '<p id="tk-i">Tell us your address and one of our agents will get back to you with a value, usually the same day. No cost, no obligation.</p>'
           '<form class="sf" id="tk-f" novalidate>'
+          '<div class="nm"><label class="t" for="tk-fn">First name<input type="text" id="tk-fn" autocomplete="given-name" required></label>'
+          '<label class="t" for="tk-ln">Last name<input type="text" id="tk-ln" autocomplete="family-name" required></label></div>'
           '<label class="t" for="tk-ad" id="tk-adl">Your home\'s address<input type="text" id="tk-ad" autocomplete="street-address">'
           '</label>'
-          '<label class="t" for="tk-ph">Best number to reach you (optional)<input type="tel" id="tk-ph" autocomplete="tel" inputmode="tel"></label>'
+          '<label class="t" for="tk-ph"><span id="tk-phl">Best number to reach you (optional)</span><input type="tel" id="tk-ph" autocomplete="tel" inputmode="tel"></label>'
           '<label class="t" for="tk-no">Your question, or anything we should know (optional)<textarea id="tk-no" rows="3"></textarea></label>'
-          '<label class="ck" id="tk-gl" style="display:none"><input type="checkbox" id="tk-g" checked><span>Send me the buyer guide.</span></label>'
-          '<span class="err" id="sg-err" role="alert" hidden></span><button type="submit" id="sg-btn">Send my request</button>'
+                    '<span class="err" id="sg-err" role="alert" hidden></span><button type="submit" id="sg-btn">Send my request</button>'
           '<p class="sm" id="tk-fine">Our answer on value is a licensed agent\'s opinion of market value, not an appraisal.</p></form>'
           f'<div class="done" id="sg-done" hidden><h3>Got it. Thank you.</h3><p>One of our agents will be in touch soon. Need us now? Call <a href="tel:{digits(SITE["office_phone"])}">{OFFICE}</a>.</p></div>'
           '<script>(function(){var s=new URLSearchParams(location.search).get("s"),no=document.getElementById("tk-no");'
-          'if(s==="buyer"){document.getElementById("tk-adl").style.display="none";document.getElementById("tk-fine").style.display="none";document.getElementById("tk-gl").style.display="flex";document.getElementById("tk-h").textContent="Get your buyer guide.";document.getElementById("tk-i").textContent="We\'ll email you our buyer guide, and one of our agents can help you find homes like the ones in your report. No cost, no obligation.";'
+          'if(s==="buyer"){document.getElementById("tk-adl").style.display="none";document.getElementById("tk-fine").style.display="none";document.getElementById("tk-h").textContent="See homes in your price range.";document.getElementById("tk-i").textContent="Tell us who you are and what you\'re looking for. One of our agents will reach out to set up your home search, so you see new homes in your price range as they come on the market. No obligation.";document.getElementById("tk-phl").textContent="Best number to reach you (so we can set up your home search)";'
           'document.querySelector("label[for=tk-no]").firstChild.textContent="What are you looking for? (optional)";'
           'no.placeholder="For example: 3 bedrooms near my work, moving by summer"}'
           'else{no.placeholder="For example: thinking about selling in the spring"}})();</script>')
     s += token_js("ask", 'var buyer=new URLSearchParams(location.search).get("s")==="buyer";'
                          'var a=buyer?"":document.getElementById("tk-ad").value.trim(),n=document.getElementById("tk-no").value.trim(),ph=document.getElementById("tk-ph").value.trim();'
                          'if(!buyer&&!a){e.textContent="Add your home\'s address so we can tell you what it\'s worth.";e.hidden=false;return}'
-                         'var g=buyer&&document.getElementById("tk-g").checked;if(g)n=("Wants the buyer guide. "+n).trim();'
-                         'if(buyer&&!n&&!ph){e.textContent="Tell us what you\'re looking for, or leave a number to reach you.";e.hidden=false;return}'
+                         'var fn=document.getElementById("tk-fn").value.trim(),ln=document.getElementById("tk-ln").value.trim();'
+                         'if(!fn||!ln){e.textContent="Add your first and last name so we know who to reach.";e.hidden=false;return}b.first_name=fn;b.last_name=ln;'
                          'if(a)b.address=a;if(n)b.note=n;if(ph)b.phone=ph;', "")
     s += '</main>' + sign_footer()
     return s + "</body>\n</html>\n"
