@@ -1185,7 +1185,7 @@ def buyer_quiz():
 def sign_form(side):
     p = side
     if side == "seller":
-        pick = ('<label class="t" for="sg-sub">Your subdivision<input type="text" id="sg-sub" name="subdivision" list="sg-list" autocomplete="off" placeholder="Start typing your subdivision"></label>'
+        pick = ('<label class="t" for="sg-sub">Your subdivision<input type="text" id="sg-sub" name="subdivision" list="sg-list" autocomplete="off"></label>'
                 '<datalist id="sg-list"></datalist>')
         consent, button = SELL_CONSENT, "Email my report"
     else:
