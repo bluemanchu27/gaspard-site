@@ -996,7 +996,7 @@ PRICE_RANGES = [("0-200", "Under $200,000"), ("200-250", "$200,000 to $250,000")
                 ("600-up", "$600,000 and up")]
 SELL_CONSENT = ("Yes, email me my neighborhood report now and once a month from Gaspard & Co Real Estate. "
                 "Unsubscribe anytime.")
-BUY_CONSENT = ("Yes, email me the buyer guide and a report for my price range now and once a month from Gaspard & Co Real Estate. "
+BUY_CONSENT = ("Yes, email me the buyer guide and a report for my price range, with a buying tip, now and once a month from Gaspard & Co Real Estate. "
                "Unsubscribe anytime.")
 
 SIGN_CSS = ('<style>.sg [hidden]{display:none!important}'
@@ -1251,10 +1251,10 @@ def buy_page():
           '<h1>Buying a home in 2027?<br><em>Start here.</em></h1>'
           '<p class="m" style="margin-top:6px">Free. No obligation to buy or sell. Unsubscribe any time.</p>' + buyer_quiz())
     s += ('<h2>Get this for your price range</h2>'
-          '<p class="m">What your budget really buys: size, age, where, and how fast homes go. Plus our plain-English buyer guide. Free, by email.</p>'
+          '<p class="m">What your budget really buys: size, age, where, and how fast homes go. Plus our one-page buyer guide and a monthly tip on buying a home in today\'s market. Free, by email.</p>'
           f'<div class="pk"><img src="{img("/img/report-example-buyer.jpg")}" alt="Example of the price range report email" width="900" height="1359" loading="lazy"></div>'
           '<div class="pkc">Example report with sample numbers. Yours will show your price range.</div>'
-          '<div class="ends">Every report ends with<br><span class="pill">Want to see homes like these? Just&nbsp;ask</span></div>')
+          '<div class="ends">Every report ends with<br><span class="pill">Want to see homes in your price range? Just&nbsp;ask</span></div>')
     s += sign_form("buyer")
     s += '<p class="sm" style="margin-top:14px;font-size:12px">Need a lender? Ask us and we\'ll share a few we trust.</p>'
     s += '</main>' + sign_footer()
@@ -1328,7 +1328,7 @@ def start_page():
           '<h1>Buying or selling a home in 2027?<br><em>Start here.</em></h1><p class="m" style="margin-top:6px">Free. No obligation to buy or sell. Unsubscribe any time.</p>'
           '<p class="m" style="margin-top:6px">Which one are you?</p>'
           '<a class="ch sel" href="/sell/"><b>Thinking of selling <span>→</span></b><i>Your neighborhood report: what sold, for how much, and how fast.</i></a>'
-          '<a class="ch sel" href="/buy/"><b>Thinking of buying <span>→</span></b><i>What your budget buys, plus our one-page buyer guide.</i></a>'
+          '<a class="ch sel" href="/buy/"><b>Thinking of buying <span>→</span></b><i>What your budget buys, our buyer guide, and a monthly buying tip.</i></a>'
           '<p class="both">Thinking of both? Start with selling. We\'ll help with the rest.</p>'
           '<div class="gw"><div class="w1">Either way, sign up for the free monthly email and you\'re entered to win a</div><div class="w2">$25 Cafe Verdino gift card</div>'
           '<p class="sm" style="font-size:12px;margin-top:6px">No purchase necessary. <a href="/drawing/">Official rules</a></p></div>')
