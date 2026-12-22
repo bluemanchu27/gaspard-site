@@ -1327,9 +1327,9 @@ def start_page():
           '<div class="eb">Buyers &amp; sellers</div>'
           '<h1>Buying or selling a home in 2027?<br><em>Start here.</em></h1><p class="m" style="margin-top:6px">Free. No obligation to buy or sell. Unsubscribe any time.</p>'
           '<p class="m" style="margin-top:6px">Which one are you?</p>'
-          '<a class="ch sel" href="/sell/"><b>I\'m selling <span>→</span></b><i>Your neighborhood report: what sold, for how much, and how fast.</i></a>'
-          '<a class="ch sel" href="/buy/"><b>I\'m buying <span>→</span></b><i>What your budget buys, plus our one-page buyer guide.</i></a>'
-          '<p class="both">Doing both? Start with selling. We\'ll help with the rest.</p>'
+          '<a class="ch sel" href="/sell/"><b>Thinking of selling <span>→</span></b><i>Your neighborhood report: what sold, for how much, and how fast.</i></a>'
+          '<a class="ch sel" href="/buy/"><b>Thinking of buying <span>→</span></b><i>What your budget buys, plus our one-page buyer guide.</i></a>'
+          '<p class="both">Thinking of both? Start with selling. We\'ll help with the rest.</p>'
           '<div class="gw"><div class="w1">Either way, sign up for the free monthly email and you\'re entered to win a</div><div class="w2">$25 Cafe Verdino gift card</div>'
           '<p class="sm" style="font-size:12px;margin-top:6px">No purchase necessary. <a href="/drawing/">Official rules</a></p></div>')
     s += '</main>' + sign_footer()
