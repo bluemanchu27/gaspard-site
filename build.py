@@ -1160,8 +1160,8 @@ def seller_quiz():
     month = esc(m["label"].split()[0])
     return quiz(f"What did the typical home in Greater Baton Rouge sell for in {month}?", choices, ans, seller_fact(),
                 "What does it cost to get a professional value opinion on your home?", ["About $150", "About $400", "Nothing"], "Nothing",
-                "You got it! It's free. Ask for one from your report and one of our agents will get back to you, usually the same day. No obligation.",
-                "It's actually free. Ask for one from your report and one of our agents will get back to you, usually the same day. No obligation.",
+                "You got it! It's free. Ask for one from your report and we'll get back to you, usually the same day. No obligation.",
+                "It's actually free. Ask for one from your report and we'll get back to you, usually the same day. No obligation.",
                 "Want the numbers for your own neighborhood?")
 
 
@@ -1225,7 +1225,7 @@ def sign_js(side, consent):
             'b.hp=f.querySelector("input[name=hp]").value;btn.disabled=true;'
             'fetch("' + FARM_URL + '",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b)})'
             '.then(function(r){return r.json()}).then(function(r){if(!r||!r.ok)throw (r&&r.error)||0;f.hidden=true;'
-            'document.getElementById("sg-done-t").textContent=b.side==="seller"?"Thanks! We\u2019re putting your neighborhood report together. It usually arrives within one business day. We just sent a note to "+m+". In it, tap \u201cYes, keep me on the list\u201d to get the report every month and stay in the gift card drawing.":"Your report is on its way to "+m+". In that email, tap \u201cYes, keep me on the list\u201d to get it every month and stay in the gift card drawing.";'
+            'document.getElementById("sg-done-t").textContent=b.side==="seller"?"Your neighborhood report usually arrives within one business day. We just sent a note to "+m+". In it, tap \u201cYes, keep me on the list\u201d to get the report every month and stay in the gift card drawing.":"Your report is on its way to "+m+". In that email, tap \u201cYes, keep me on the list\u201d to get it every month and stay in the gift card drawing.";'
             'document.getElementById("sg-done").hidden=false})'
             '.catch(function(x){btn.disabled=false;bad(typeof x==="string"&&x?x:"Something went wrong. Please try again, or call us at ' + OFFICE + '.")})})})();</script>')
 
@@ -1276,7 +1276,7 @@ def ask_page():
     s = sign_head(f"Your report: next step | {COMPANY}", "Send Gaspard & Co Real Estate a question about your home or the homes you want.")
     s += sign_bar() + '<main>'
     s += ('<div class="eb">From your report</div><h1 id="tk-h">Find out what your home is worth.</h1>'
-          '<p id="tk-i">Tell us your address and one of our agents will get back to you with a value, usually the same day. No cost, no obligation.</p>'
+          '<p id="tk-i">Tell us your address and we\'ll get back to you with a value, usually the same day. No cost, no obligation.</p>'
           '<form class="sf" id="tk-f" novalidate>'
           '<div class="nm"><label class="t" for="tk-fn">First name<input type="text" id="tk-fn" autocomplete="given-name" required></label>'
           '<label class="t" for="tk-ln">Last name<input type="text" id="tk-ln" autocomplete="family-name" required></label></div>'
@@ -1286,9 +1286,9 @@ def ask_page():
           '<label class="t" for="tk-no">Your question, or anything we should know (optional)<textarea id="tk-no" rows="3"></textarea></label>'
                     '<span class="err" id="sg-err" role="alert" hidden></span><button type="submit" id="sg-btn">Send my request</button>'
           '<p class="sm" id="tk-fine">Our answer on value is a licensed agent\'s opinion of market value, not an appraisal.</p></form>'
-          f'<div class="done" id="sg-done" hidden><h3>Got it. Thank you.</h3><p>One of our agents will be in touch soon. Need us now? Call <a href="tel:{digits(SITE["office_phone"])}">{OFFICE}</a>.</p></div>'
+          f'<div class="done" id="sg-done" hidden><h3>Got it. Thank you.</h3><p>We\'ll be in touch soon. Need us now? Call <a href="tel:{digits(SITE["office_phone"])}">{OFFICE}</a>.</p></div>'
           '<script>(function(){var s=new URLSearchParams(location.search).get("s"),no=document.getElementById("tk-no");'
-          'if(s==="buyer"){document.getElementById("tk-adl").style.display="none";document.getElementById("tk-fine").style.display="none";document.getElementById("tk-h").textContent="See homes in your price range.";document.getElementById("tk-i").textContent="Tell us who you are and what you\'re looking for. One of our agents will reach out to set up your home search, so you see new homes in your price range as they come on the market. No obligation.";document.getElementById("tk-phl").textContent="Best number to reach you (so we can set up your home search)";'
+          'if(s==="buyer"){document.getElementById("tk-adl").style.display="none";document.getElementById("tk-fine").style.display="none";document.getElementById("tk-h").textContent="See homes in your price range.";document.getElementById("tk-i").textContent="Tell us who you are and what you\'re looking for. We\'ll reach out to set up your home search, so you see new homes in your price range as they come on the market. No obligation.";document.getElementById("tk-phl").textContent="Best number to reach you (so we can set up your home search)";'
           'document.querySelector("label[for=tk-no]").firstChild.textContent="What are you looking for? (optional)";'
           'no.placeholder="For example: 3 bedrooms near my work, moving by summer"}'
           'else{no.placeholder="For example: thinking about selling in the spring"}})();</script>')
@@ -1305,11 +1305,14 @@ def ask_page():
 def unsubscribe_page():
     s = sign_head(f"Unsubscribe | {COMPANY}", "Stop the monthly report emails.")
     s += sign_bar() + '<main>'
-    s += ('<div class="eb">Email settings</div><h1>Unsubscribe</h1>'
-          '<p>Press the button to stop all market report emails from Gaspard &amp; Co Real Estate.</p>'
+    s += ('<div class="eb">Email settings</div><h1>Are you sure?</h1>'
+          '<p>If you unsubscribe, you\'ll stop getting our monthly report emails and you\'ll be out of the monthly $25 Cafe Verdino gift card drawing.</p>'
           '<form class="sf" id="tk-f" novalidate><span class="err" id="sg-err" role="alert" hidden></span>'
-          '<button type="submit" id="sg-btn">Unsubscribe me</button></form>'
-          '<div class="done" id="sg-done" hidden><h3>You\'re unsubscribed.</h3><p>You won\'t get any more report emails from us. Sorry to see you go.</p></div>')
+          '<button type="button" id="uk-keep" style="background:var(--navy,#011E60)">Keep me on the list</button>'
+          '<button type="submit" id="sg-btn" style="background:#fff;color:var(--navy,#011E60);border:2px solid var(--navy,#011E60)">Unsubscribe</button></form>'
+          '<div class="done" id="uk-done" hidden><h3>Great, you\'re still on the list.</h3><p>You\'ll keep getting your monthly report, and you\'re still in the gift card drawing.</p></div>'
+          '<div class="done" id="sg-done" hidden><h3>You\'re unsubscribed.</h3><p>You won\'t get any more report emails from us, and you\'re out of later drawings. You can sign up again any time.</p></div>'
+          '<script>document.getElementById("uk-keep").addEventListener("click",function(){document.getElementById("tk-f").hidden=true;document.getElementById("uk-done").hidden=false});</script>')
     s += token_js("unsubscribe", "", "")
     s += '</main>' + sign_footer()
     return s + "</body>\n</html>\n"
