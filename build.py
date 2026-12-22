@@ -174,11 +174,21 @@ def agent_ld(a):
     return ld_script(p)
 
 
-def head(title, desc, canonical=""):
+def head(title, desc, canonical="", noindex=False):
+    """Page head. Live site adds canonical, social preview (Open Graph) tags and, for private pages, noindex."""
+    meta = ""
+    if not PREVIEW:
+        if noindex:
+            meta += '<meta name="robots" content="noindex">\n'
+        if canonical:
+            meta += f'<link rel="canonical" href="{canonical}">\n'
+        og_url = f'<meta property="og:url" content="{canonical}">\n' if canonical else ""
+        meta += (f'<meta property="og:type" content="website">\n<meta property="og:site_name" content="{COMPANY}">\n'
+                 f'<meta property="og:title" content="{title}">\n<meta property="og:description" content="{desc}">\n{og_url}'
+                 f'<meta property="og:image" content="{BASE}/img/office-sketch.jpg">\n<meta name="twitter:card" content="summary_large_image">\n')
     return ('<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n'
             '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'
-            f'<title>{title}</title>\n<meta name="description" content="{desc}">\n'
-            + (f'<link rel="canonical" href="{canonical}">\n' if canonical and not PREVIEW else '') +
+            f'<title>{title}</title>\n<meta name="description" content="{desc}">\n' + meta +
             f'<link rel="icon" href="{img("/img/logo.svg")}">\n{FONTS}\n'
             f'<link rel="stylesheet" href="{url("style.css")}">\n</head>\n<body>\n')
 
@@ -202,7 +212,7 @@ def footer():
             f'<div><strong style="font-weight:600;color:var(--ink)">Address</strong><span>{esc(FULL_ADDRESS)}</span></div></div>'
             + (f'<p class="fine" style="color:var(--body)">Serving {esc(parishes_sentence())} parishes, Louisiana.</p>' if SITE.get("service_areas") else '')
             + f'<p class="fine">{esc(SITE["legal_name"])}. Licensed by the Louisiana Real Estate Commission, brokerage license {esc(SITE["brokerage_license"])}. '
-            'Equal Housing Opportunity.</p>'
+            f'Equal Housing Opportunity. <a href="{page_url("privacy")}" style="color:inherit">Privacy</a></p>'
             + (f'<p class="fine"><a href="{page_url("agent-portal")}" rel="nofollow">Agent login</a></p>' if portal_live() else '')
             + '</div></footer>\n')
 
@@ -286,7 +296,7 @@ def faq_html():
 def home():
     # All agents, A-Z (Scott, 20 Oct 2026: nobody left out). Set "home_preview" in site.json to show a hand-picked list instead.
     preview = AGENTS if SITE.get("home_show_all", True) else [BY_SLUG[x] for x in SITE.get("home_preview", []) if x in BY_SLUG]
-    s = head(f"{COMPANY} | Baton Rouge Real Estate Agents", f"{COMPANY}, local real estate agents serving Greater Baton Rouge. Founded in 2026.")
+    s = head(f"{COMPANY} | Baton Rouge Real Estate Agents", f"{COMPANY}, local real estate agents serving Greater Baton Rouge. Founded in 2026.", f"{BASE}/")
     s += header("home")
     s += ('<main><div class="wrap"><section class="hero">'
           '<div class="sketch-wrap"><script>try{if(sessionStorage.getItem("signSeen"))document.documentElement.classList.add("sign-seen");else sessionStorage.setItem("signSeen","1")}catch(e){}</script>'
@@ -339,7 +349,7 @@ def home_areas_band():
 
 
 def agents_page():
-    s = head(f"Baton Rouge Real Estate Agents | {COMPANY}", f"Meet the local REALTORS® of {COMPANY}, serving buyers and sellers across Greater Baton Rouge.")
+    s = head(f"Baton Rouge Real Estate Agents | {COMPANY}", f"Meet the local REALTORS® of {COMPANY}, serving buyers and sellers across Greater Baton Rouge.", f"{BASE}/agents/")
     s += header("agents")
     s += ('<main><div class="wrap"><section class="block"><span class="eyebrow">Our agents</span>'
           '<h1 style="font-size:clamp(40px,6vw,60px);margin-top:12px">Meet our agents</h1>'
@@ -414,7 +424,7 @@ def agent_page(a):
         rows += f'<div><span>Email</span><span style="overflow-wrap:anywhere"><a href="mailto:{e}">{e}</a></span></div>'
     rows += f'<div><span>Office</span><span>{OFFICE}</span></div>'
     callnum = mobile or SITE["office_phone"]
-    s = head(f"{name}, REALTOR® in Baton Rouge | {COMPANY}", f"{name}, REALTOR® with {COMPANY}, helping buyers and sellers across Greater Baton Rouge.")
+    s = head(f"{name}, REALTOR® in Baton Rouge | {COMPANY}", f"{name}, REALTOR® with {COMPANY}, helping buyers and sellers across Greater Baton Rouge.", f"{BASE}/agents/{a['slug']}/")
     s += header("agents")
     s += (f'<main><div class="wrap"><p class="back"><a class="arrow" href="{page_url("agents")}" style="font-size:14px">All agents</a></p>'
           f'<article class="agent"><div class="photo"><img src="{img(photo)}" alt="{name}"></div>'
@@ -425,7 +435,7 @@ def agent_page(a):
 
 
 def about_page():
-    s = head(f"About | {COMPANY}", f"About {COMPANY}, a Baton Rouge real estate company at 6624 Jones Creek Rd.")
+    s = head(f"About | {COMPANY}", f"About {COMPANY}, a Baton Rouge real estate company at 6624 Jones Creek Rd.", f"{BASE}/about/")
     s += header("about")
     s += ('<main><div class="wrap"><section class="block" style="max-width:720px"><span class="eyebrow">About the company</span>'
           f'<h1 style="font-size:clamp(40px,6vw,60px);margin-top:12px">{COMPANY}</h1>'
@@ -448,7 +458,7 @@ def about_page():
           '<label for="cc-need">I\'m looking to<select id="cc-need" name="need"><option>Sell</option><option>Buy</option><option>Buy and sell</option><option>Talk about joining Gaspard &amp; Co Real Estate</option><option>Something else</option></select></label>'
           '<label for="cc-msg">Message<textarea id="cc-msg" name="message"></textarea></label>'
           '<p class="err" id="cc-err" hidden>Please add your name and phone number.</p>'
-          '<button type="submit">Send message</button></form>'
+          '<button type="submit">Send message</button></form>' + '<p style="font-size:12px;color:var(--muted);margin:10px 0 0"><a href="' + page_url("privacy") + '" style="color:inherit">Privacy</a></p>'
           '<script>(function(){var f=document.getElementById("cc");f.addEventListener("submit",function(e){var ok=["cc-name","cc-phone"].every(function(i){return document.getElementById(i).value.trim()!==""});document.getElementById("cc-err").hidden=ok;if(!ok)e.preventDefault();});})();</script>'
           '</section></div>' + org_ld() + '</main>\n')
     return s + footer() + tail()
@@ -482,7 +492,7 @@ PORTAL_LOGINS = " ".join(os.environ.get("AGENT_PORTAL_LOGINS", "").split())
 
 def portal_page():
     p = PORTAL
-    s = head(f"Agent Portal | {COMPANY}", "Members only.")
+    s = head(f"Agent Portal | {COMPANY}", "Members only.", noindex=True)
     s = s.replace("</head>", '<meta name="robots" content="noindex, nofollow">\n</head>', 1)
     s += header("")
     s += ('<main><div class="wrap"><section class="block" style="max-width:820px"><span class="eyebrow">Agents only</span>'
@@ -503,8 +513,24 @@ def portal_page():
     return s + footer() + tail()
 
 
+def privacy_page():
+    s = head(f"Privacy | {COMPANY}", "How Gaspard & Co Real Estate uses information from this website.")
+    s += header("")
+    s += ('<main><div class="wrap"><section class="block" style="max-width:640px">'
+          '<h1 style="font-size:clamp(34px,5vw,48px)">Privacy</h1>'
+          f'<p>{COMPANY} uses Google Analytics to understand how people find and use this website, such as which pages are visited '
+          'and whether someone taps a phone number. Google Analytics uses cookies and collects information like your general location, '
+          'device and the pages you view. It does not give us your name. You can learn more or opt out at '
+          '<a href="https://tools.google.com/dlpage/gaoptout" rel="nofollow">tools.google.com/dlpage/gaoptout</a>.</p>'
+          '<p>When you send us a form, we receive the name, phone, email and message you enter, and use them only to reply to you. '
+          'We do not sell your information.</p>'
+          f'<p>Questions? Call the office at <a href="tel:{digits(SITE["office_phone"])}">{OFFICE}</a>.</p>'
+          '</section></div></main>\n')
+    return s + footer() + tail()
+
+
 def thanks_page():
-    s = head(f"Thank you | {COMPANY}", "Thanks for reaching out.")
+    s = head(f"Thank you | {COMPANY}", "Thanks for reaching out.", noindex=True)
     s += header("")
     s += ('<main><div class="wrap"><section class="block" style="max-width:640px"><span class="eyebrow">Message received</span>'
           '<h1 style="font-size:clamp(40px,6vw,60px);margin-top:12px">Thank you.</h1>'
@@ -543,7 +569,7 @@ def signup_box(form_name, sender):
             f'<datalist id="{p}-list"></datalist>'
             '<span class="mr-hint">Not sure? Leave it blank and we\'ll send the area report.</span>'
             f'<span class="mr-err" id="{p}-err" hidden>Enter your name and email.</span>'
-            '<button type="submit">Send me the report</button>'
+            '<button type="submit">Send me the report</button>' + '<p style="font-size:12px;color:var(--muted);margin:10px 0 0"><a href="' + page_url("privacy") + '" style="color:inherit">Privacy</a></p>'
             f'<p class="mr-fine">You\'ll get one market email a month from {sender}. Unsubscribe anytime.</p>'
             '</form></div></div></section>'
             '<script>(function(){var p="' + p + '",f=document.getElementById(p),s=document.getElementById(p+"-sub"),l=document.getElementById(p+"-list"),done=false;'
@@ -555,7 +581,7 @@ def signup_box(form_name, sender):
 
 
 def thanks_report_page():
-    s = head(f"You're signed up | {COMPANY}", "Thanks for signing up for the monthly market report.")
+    s = head(f"You're signed up | {COMPANY}", "Thanks for signing up for the monthly market report.", noindex=True)
     s += header("")
     s += ('<main><div class="wrap"><section class="block" style="max-width:640px"><span class="eyebrow">Monthly market report</span>'
           '<h1 style="font-size:clamp(40px,6vw,60px);margin-top:12px">You\'re signed up.</h1>'
@@ -645,6 +671,7 @@ def landing_page():
         "{{PEOPLE}}": people,
         "{{IMG}}": img("/img/").rstrip("/"),
         "{{THANKS}}": page_url("thanks"),
+        "{{PRIVACY}}": page_url("privacy"),
         "{{OFFICE}}": OFFICE,
         "{{ADDRESS}}": esc(FULL_ADDRESS),
         "{{LEGAL}}": esc(SITE["legal_name"]),
@@ -708,11 +735,29 @@ def google_tag(path, s):
     tag = (f'<!-- Google tag (gtag.js) -->\n<script async src="https://www.googletagmanager.com/gtag/js?id={gid}"></script>\n'
            "<script>\n  window.dataLayer = window.dataLayer || [];\n  function gtag(){dataLayer.push(arguments);}\n"
            f"  gtag('js', new Date());\n\n  gtag('config', '{gid}');\n</script>\n")
-    return s.replace("</head>", tag + "</head>", 1)
+    return s.replace("</head>", tag + "</head>", 1).replace("</body>", GA_EVENTS + "</body>", 1)
+
+
+# Counts call and email taps, and finished form sends (on the thank-you page), as Google Analytics events.
+# Nothing visible changes. Event names: call_click, email_click, lead_<form name> (e.g. lead_home_value).
+GA_EVENTS = ("<script>(function(){if(typeof gtag!=='function')return;"
+             "document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href^=\"tel:\"],a[href^=\"mailto:\"]');"
+             "if(!a)return;gtag('event',a.getAttribute('href').indexOf('tel:')===0?'call_click':'email_click',{link_page:location.pathname});});"
+             "document.addEventListener('submit',function(e){var n=e.target&&e.target.querySelector&&e.target.querySelector('input[name=\"form-name\"]');"
+             "if(n&&!e.defaultPrevented){try{sessionStorage.setItem('gc_form',n.value)}catch(x){}}});"
+             "if(/\\/thanks\\/?$/.test(location.pathname)){try{var f=sessionStorage.getItem('gc_form');"
+             "if(f){sessionStorage.removeItem('gc_form');gtag('event','lead_'+f.replace(/[^a-z0-9]+/gi,'_').toLowerCase());}}catch(x){}}"
+             "})();</script>\n")
+
+
+# Bing Webmaster Tools site ownership check (home page only, invisible).
+BING_VERIFY = '<meta name="msvalidate.01" content="89B83DAA62C91A5C2F8E22A0E898E8DB" />\n'
 
 
 def write(path, s):
     s = use_webp(s)
+    if path == "index.html" and not PREVIEW:
+        s = s.replace("</head>", BING_VERIFY + "</head>", 1)
     s = google_tag(path, s)
     if not PREVIEW:
         s = add_versions(s)
@@ -1410,6 +1455,7 @@ def main():
     write("agents/index.html", agents_page())
     write("about/index.html", about_page())
     write("search/index.html", search_page())
+    write("privacy/index.html", privacy_page())
     write("thanks/index.html", thanks_page())
     write("thanks-report/index.html", thanks_report_page())
     write("gaspard-team/index.html", landing_page())
@@ -1456,16 +1502,38 @@ def main():
         base = SITE.get("site_url", "https://gaspardandcorealestate.com").rstrip("/")
         paths = ["", "agents/", "about/"] + (["search/"] if SITE.get("idx_embed", "").strip() else []) + ["gaspard-team/"] + ((["market/"] + [f"market/{m['month']}/" for m in MARKET]) if MARKET else []) + ((["areas/"] + [f"areas/{x['slug']}/" for x in AREAS]) if AREAS else []) + [f"teams/{t['slug']}/" for t in TEAMS if t["slug"] != LANDING_TEAM] + [f"agents/{a['slug']}/" for a in AGENTS]
         sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-        sm += "".join(f"  <url><loc>{base}/{p}</loc></url>\n" for p in paths) + "</urlset>\n"
+        latest = MARKET[0]["published"] if MARKET else ""
+        mod = {f"market/{m['month']}/": m["published"] for m in MARKET}
+        mod.update({"": latest, "market/": latest, "areas/": latest, **{f"areas/{x['slug']}/": latest for x in AREAS}})
+        sm += "".join(f"  <url><loc>{base}/{p}</loc>" + (f"<lastmod>{mod[p]}</lastmod>" if mod.get(p) else "") + "</url>\n" for p in paths) + "</urlset>\n"
         open(os.path.join(OUT, "sitemap.xml"), "w", encoding="utf-8").write(sm)
         open(os.path.join(OUT, "robots.txt"), "w", encoding="utf-8").write(f"User-agent: *\nAllow: /\nDisallow: /agent-portal/\nSitemap: {base}/sitemap.xml\n")
         open(os.path.join(OUT, "llms.txt"), "w", encoding="utf-8").write(llms_txt(base))
+        if os.environ.get("CONTEXT") == "production":  # tell Bing (which feeds ChatGPT and Copilot) and others about updated pages
+            indexnow(base, paths)
     if PREVIEW:  # artifact entry page: body only
         s = open(os.path.join(OUT, "index.html"), encoding="utf-8").read()
         s = re.sub(r"^<!doctype html>.*?<head>\s*<meta charset=\"utf-8\">\s*<meta name=\"viewport\"[^>]*>\s*", "", s, flags=re.S)
         s = s.replace("</head>\n<body>\n", "").replace("</body>\n</html>\n", "")
         open(os.path.join(OUT, "_artifact_index.html"), "w", encoding="utf-8").write(s)
     print(f"Built {len(AGENTS)} agents, {len(TEAMS)} teams into {OUT}")
+
+
+INDEXNOW_KEY = "7315a52c0c5142eab39be7c155f16725"  # public by design: the same key is served at /7315a52c0c5142eab39be7c155f16725.txt
+
+
+def indexnow(base, paths):
+    """Ping IndexNow after a live deploy. Never fails the build."""
+    import json as _j, urllib.request
+    host = base.split("//", 1)[1]
+    body = _j.dumps({"host": host, "key": INDEXNOW_KEY, "keyLocation": f"{base}/{INDEXNOW_KEY}.txt",
+                     "urlList": [f"{base}/{p}" for p in paths]}).encode()
+    try:
+        req = urllib.request.Request("https://api.indexnow.org/indexnow", data=body, headers={"Content-Type": "application/json; charset=utf-8"})
+        with urllib.request.urlopen(req, timeout=10) as r:
+            print(f"IndexNow: {r.status} for {len(paths)} pages")
+    except Exception as e:
+        print(f"IndexNow skipped: {e}")
 
 
 if __name__ == "__main__":
