@@ -1373,8 +1373,8 @@ def buyer_guide_page():
              ("Inspections and due diligence.", "We help guide you through your inspection period (inspection report, repair requests, and homeowners and flood insurance quotes now, so any surprise in the premium shows up while you still have options)."),
              ("Appraisal and title.", "We help keep things moving with your lender and the title company (appraisal, title work, loan approval)."),
              ("Closing.", "We help you get ready for the closing table (repair receipts, final walk-through, signing at the title company, your keys).")]
-    quotes = [("\u201c\u2026guided me during initial showings, offers, contract negotiation, inspection and closing. He was always patient and responsive to my many questions and concerns and kept me informed of what to expect next and all those important timelines.\u201d", "Mary N."),
-              ("\u201cShe assisted us in finding exactly what we wanted and was very patient as we changed our minds several times!\u201d", "Donna S.")]
+    # Dec 22 (Scott): Joie D. replaces Mary N. + Donna S. (her sale closed through the company; she OK'd use on the site).
+    quotes = [("\u201cEverything was seamless and they treated us like family. We are so grateful. They went above and beyond to help us every step of the way.\u201d", "Joie D.")]
     s = sign_head(f"Buyer guide: from first call to keys | {COMPANY}", "Buying a home comes down to eight steps. Here they are at a glance.")
     s += sign_bar() + '<main>'
     s += ('<div class="eb">Buyer guide</div><h1>From first call<br><em>to keys.</em></h1>'
