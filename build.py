@@ -1031,6 +1031,420 @@ def llms_txt(base):
     L.append("")
     return "\n".join(L) + "\n"
 
+# ---------------------------------------------------------------- café sign pages (/sell, /buy, /ask, /unsubscribe, /drawing)
+# The A-frame sign next to Cafe Verdino has two QR codes: the selling side opens /sell, the buying side opens /buy.
+# Each page has one short form. Sign-ups go to the company's CRM through the "farm" function (not Netlify Forms),
+# and the report email is sent from there. These pages are left out of the sitemap and are not indexed.
+FARM_URL = "https://dghhshflvogqxwjkrkev.supabase.co/functions/v1/farm"
+PRICE_RANGES = [("0-200", "Under $200,000"), ("200-250", "$200,000 to $250,000"), ("250-300", "$250,000 to $300,000"),
+                ("300-350", "$300,000 to $350,000"), ("350-450", "$350,000 to $450,000"), ("450-600", "$450,000 to $600,000"),
+                ("600-up", "$600,000 and up")]
+SELL_CONSENT = ("Yes, email me my neighborhood report (usually within one business day) and once a month from Gaspard & Co Real Estate. "
+                "Unsubscribe anytime.")
+BUY_CONSENT = ("Yes, email me the buyer guide now and a market update with a buying tip once a month from Gaspard & Co Real Estate. "
+               "Unsubscribe anytime.")
+
+SIGN_CSS = ('<style>.sg [hidden]{display:none!important}.nm{display:grid;grid-template-columns:1fr 1fr;gap:10px}'
+            'body.sg{background:#fff;padding-top:78px}'
+            '.sg-bar{position:fixed;top:0;left:0;right:0;z-index:20;height:78px;background:#fff;border-bottom:1.5px solid var(--navy);box-shadow:0 4px 14px rgba(1,30,96,.08)}'
+            '.sg-bar .in{max-width:560px;margin:0 auto;height:100%;display:flex;align-items:center;justify-content:space-between;padding:0 16px}'
+            '.sg-bar img{height:62px;width:auto}'
+            '.sg-bar a.sg-call{border:2px solid var(--navy);color:var(--navy);font-weight:800;font-size:15px;border-radius:999px;padding:8px 13px;text-decoration:none;white-space:nowrap}'
+            '.sg main{max-width:560px;margin:0 auto;padding:22px 22px 30px}'
+            '.sg .eb{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--navy)}'
+            '.sg h1{font-weight:700;color:var(--navy);font-size:clamp(27px,7.4vw,40px);line-height:1.08;margin:6px 0 4px}.sg h1 em{font-style:normal;color:var(--red)}'
+            '.sg h2{font-weight:700;color:var(--navy);font-size:22px;line-height:1.15;margin:28px 0 6px;padding-top:20px;border-top:1px solid var(--line)}'
+            '.sg p{font-size:15px;line-height:1.5;margin:0 0 8px;color:var(--body)}.sg .m{color:var(--muted)}'
+            '.fact{margin-top:16px;border:1.5px solid var(--line);border-radius:12px;padding:16px}'
+            '.fact .q{font-size:16px;line-height:1.4;color:var(--ink);font-weight:500;margin:0}.fact .q b{color:var(--navy);font-weight:700}'
+            '.spark{display:flex;align-items:flex-end;gap:4px;height:70px;margin-top:14px}.spark i{flex:1;background:#D6DBE8;border-radius:3px 3px 0 0}.spark i.on{background:var(--navy)}'
+            '.spk{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:4px}'
+            '.gauge{position:relative;height:12px;border-radius:6px;margin:22px 0 6px;background:linear-gradient(90deg,#F3D0CF 0 50%,#D6DBE8 50% 75%,#CFE3D3 75%)}'
+            '.gauge b{position:absolute;top:-7px;width:4px;height:26px;background:var(--navy);border-radius:2px}'
+            '.gk{display:flex;font-size:11px;color:var(--muted)}.gk span{flex:4}.gk span+span{flex:2;text-align:center}.gk span:last-child{flex:2;text-align:right}'
+            '.sg p.src{font-size:11px;color:var(--muted);margin-top:10px;line-height:1.4}'
+            '.pk{margin-top:12px;border:1px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:0 4px 14px rgba(1,30,96,.10)}.pk img{width:100%;height:auto}'
+            '.pkc{font-size:12px;color:var(--muted);text-align:center;margin-top:6px}'
+            '.ends{text-align:center;font-size:13px;color:var(--muted);margin-top:12px}.pill{display:inline-block;background:var(--red);color:#fff;font-weight:700;font-size:13px;border-radius:999px;padding:9px 15px;margin-top:6px}'
+            '.sf{margin-top:18px;display:flex;flex-direction:column;gap:10px}'
+            '.sf label.t{font-size:13px;font-weight:600;color:var(--ink);display:flex;flex-direction:column;gap:6px}'
+            '.sf input[type=email],.sf input[type=text],.sf input[type=tel],.sf select,.sf textarea{font:inherit;font-weight:400;font-size:16px;color:var(--ink);background:#fff;border:1.5px solid #CFD5E2;border-radius:9px;padding:12px;width:100%}'
+            '.sf select{border-color:var(--navy)}'
+            '.sf .ck{display:flex;gap:10px;font-size:13px;line-height:1.4;color:var(--ink);align-items:flex-start}.sf .ck input{width:20px;height:20px;flex:none;margin:1px 0 0;accent-color:var(--navy)}'
+            '.win{text-align:center;margin-top:6px}.win .a{font-size:15px;font-weight:600;color:var(--ink)}.win .b{font-size:19px;font-weight:800;color:var(--red)}'
+            '.sf button{font:inherit;font-weight:700;font-size:16px;background:var(--red);color:#fff;border:0;border-radius:9px;min-height:52px;cursor:pointer}'
+            '.sf button[disabled]{opacity:.6}'
+            '.sf .err{font-size:13px;color:var(--red)}.sf .hp{position:absolute;left:-9999px}'
+            '.sg p.sm{font-size:11px;color:var(--muted);line-height:1.4;margin-top:4px}.sm a{color:var(--muted)}'
+            '.done{border:1.5px solid var(--navy);border-radius:12px;padding:18px;margin-top:18px}.done h3{font-family:var(--serif);font-weight:700;color:var(--navy);font-size:22px;margin:0 0 6px}'
+            '.sg-ft{border-top:1.5px solid var(--navy);margin-top:30px;padding-top:18px;text-align:center}.sg-ft img{height:46px;width:auto;margin:0 auto 8px}'
+            '.sg-ft .n{font-weight:700;color:var(--navy);font-size:14px}.sg-ft .p{font-weight:800;color:var(--navy);font-size:16px}.sg-ft .d{font-size:12px;color:var(--ink)}'
+            '.sg-ft .e{font-size:10.5px;color:var(--muted);margin-top:6px;line-height:1.5}'
+            '.rules h3{font-family:var(--sans);font-size:15px;font-weight:700;color:var(--ink);margin:18px 0 4px}.rules p,.rules li{font-size:14px}'
+            '</style>')
+
+
+def sign_head(title, desc):
+    s = head(title, desc)
+    return s.replace("</head>", '<meta name="robots" content="noindex">\n' + SIGN_CSS + "</head>", 1).replace("<body>", '<body class="sg">', 1)
+
+
+def sign_bar():
+    return (f'<header class="sg-bar"><div class="in"><img src="{img("/img/logo.svg")}" alt="{COMPANY}" width="100" height="62">'
+            f'<a class="sg-call" href="tel:{digits(SITE["office_phone"])}">&#9742; {OFFICE}</a></div></header>\n')
+
+
+def sign_footer():
+    return (f'<footer class="sg-ft"><img src="{img("/img/logo.svg")}" alt="{COMPANY}" width="75" height="46" loading="lazy">'
+            f'<div class="n">{COMPANY}</div><div class="p"><a href="tel:{digits(SITE["office_phone"])}" style="color:inherit;text-decoration:none">{OFFICE}</a></div>'
+            '<div class="d">We\'re right next door to Cafe Verdino if you\'d like to talk.</div>'
+            f'<div class="e">{esc(FULL_ADDRESS)} · Licensed in Louisiana as {esc(SITE["legal_name"])}<br>REALTOR® · Equal Housing Opportunity</div></footer>\n')
+
+
+def stat(m, name):
+    return next((x for x in m.get("stats", []) if x["name"] == name), None)
+
+
+def short_source(m):
+    return f'Source: Greater Baton Rouge Association of REALTORS® public monthly market report, {esc(m["label"])}.'
+
+
+def seller_fact():
+    """One plain fact from the board's public report, newest month, with the last 12 months as small bars."""
+    if not MARKET:
+        return ""
+    m = MARKET[0]
+    st = stat(m, "Median sale price")
+    vals = m.get("series", {}).get("median_price", [])
+    months = m.get("series", {}).get("months", [])
+    bars = ""
+    if vals:
+        lo, hi = min(vals), max(vals)
+        bars = '<div class="spark" aria-hidden="true">' + "".join(
+            f'<i class="{"on" if i == len(vals) - 1 else ""}" style="height:{35 + 65 * (v - lo) / ((hi - lo) or 1):.0f}%"></i>' for i, v in enumerate(vals)) + '</div>'
+        bars += f'<div class="spk"><span>{esc(months[0])}</span><span>{esc(m["label"].split()[0])}</span></div>'
+    change = esc(st["change"]).replace("Up ", "up ").replace("Down ", "down ") if st else ""
+    return (f'<div class="fact"><p class="q">The typical home in Greater Baton Rouge sold for <b>{esc(st["value"])}</b> in {esc(m["label"])}, {change}.</p>'
+            f'{bars}<p class="src">Median sale price, last 12 months. {short_source(m)}</p></div>')
+
+
+def buyer_fact():
+    if not MARKET:
+        return ""
+    m = MARKET[0]
+    fs, ms = stat(m, "Homes for sale"), stat(m, "Months of supply")
+    try:
+        mo = float(ms["value"])
+    except (TypeError, ValueError):
+        return ""
+    kind = "a seller's market" if mo < 4 else ("a balanced market" if mo <= 6 else "a buyer's market")
+    pos = max(0, min(100, mo / 8 * 100))
+    return (f'<div class="fact"><p class="q"><b>{esc(fs["value"])} homes for sale</b> in Greater Baton Rouge in {esc(m["label"])}. '
+            f'That\'s {esc(ms["value"])} months of supply: {kind}.</p>'
+            f'<div class="gauge" aria-hidden="true"><b style="left:calc({pos:.0f}% - 2px)"></b></div>'
+            '<div class="gk"><span>Favors sellers (under 4)</span><span>Balanced</span><span>Favors buyers</span></div>'
+            f'<p class="src">{short_source(m)}</p></div>')
+
+
+
+QUIZ_CSS = ('<style>.qz{margin-top:16px;border:1.5px solid var(--navy);border-radius:12px;padding:16px}'
+            '.qz .k{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--red)}'
+            '.qz .qq{font-size:17px;font-weight:600;color:var(--ink);line-height:1.35;margin:4px 0 12px}'
+            '.qz button{display:block;width:100%;font:inherit;font-size:16px;font-weight:600;color:var(--navy);background:#fff;border:1.5px solid #CFD5E2;border-radius:9px;padding:12px;margin-top:8px;cursor:pointer;text-align:left}'
+            '.qz button.ok{background:var(--navy);border-color:var(--navy);color:#fff}.qz button.no{border-color:var(--red);color:var(--red);text-decoration:line-through}'
+            '.qz .res{font-size:15px;font-weight:700;margin-top:12px;line-height:1.45}.qz .fact{border:0;padding:0;margin-top:6px}'
+            '.qz .k{display:flex;justify-content:space-between;align-items:center}.qz .dots i{display:inline-block;width:8px;height:8px;border-radius:50%;background:#CFD5E2;margin-left:4px}.qz .dots i.on{background:var(--navy)}'
+            '.qz .skip{display:block;text-align:right;font-size:13px;color:var(--muted);margin-top:12px}'
+            '.qz button.nx{background:var(--navy);color:#fff;border-color:var(--navy);text-align:center;margin-top:14px}'
+            '.qz .score{display:block;border-top:1px solid var(--line);margin-top:14px;padding-top:12px;font-size:16px;font-weight:700;color:var(--navy);text-decoration:none}'
+            '.qz [hidden]{display:none!important}</style>')
+
+
+def quiz(question, choices, answer, fact_html, q2, choices2, answer2, right2, wrong2, score_line):
+    """Two-question quiz (Scott, Dec 19). Q1 is from the board's public numbers; Q2 is about what we offer free.
+    Skip link on both steps jumps to the sign-up form. #guessed answers Q1, #q2 also answers Q2 (for screenshots)."""
+    def btns(cs, ans):
+        return "".join(f'<button type="button" data-a="{1 if c == ans else 0}">{esc(c)}</button>' for c in cs)
+    skip = '<a class="skip" href="#sg-f">Skip to sign-up ↓</a>'
+    return (QUIZ_CSS + '<div class="qz" id="qz">'
+            f'<div class="st" id="qz1"><div class="k">Quick quiz · 1 of 2<span class="dots"><i class="on"></i><i></i></span></div><div class="qq">{question}</div>{btns(choices, answer)}'
+            f'<div class="res" hidden></div><div class="ff" hidden>{fact_html}<button type="button" class="nx" id="qz-next">Next question →</button></div>{skip}</div>'
+            f'<div class="st" id="qz2" hidden><div class="k">Quick quiz · 2 of 2<span class="dots"><i class="on"></i><i class="on"></i></span></div><div class="qq">{q2}</div>{btns(choices2, answer2)}'
+            f'<div class="res" hidden data-right="{esc(right2)}" data-wrong="{esc(wrong2)}"></div>'
+            f'<a class="score" id="qz-s" href="#sg-f" hidden data-t="{esc(score_line)}"></a>{skip}</div></div>'
+            '<script>(function(){var score=0;'
+            'function setup(id,cb){var st=document.getElementById(id),bs=st.querySelectorAll("button[data-a]"),done=false;'
+            'function pick(b){if(done)return;done=true;var right=b.getAttribute("data-a")==="1";if(right)score++;'
+            'bs.forEach(function(x){x.disabled=true;if(x.getAttribute("data-a")==="1")x.className="ok";else if(x===b)x.className="no"});'
+            'var sk=st.querySelector(".skip");if(sk)sk.hidden=true;cb(st,right)}'
+            'bs.forEach(function(b){b.addEventListener("click",function(){pick(b)})});return function(){pick(bs[0])}}'
+            'var a1=setup("qz1",function(st,right){var r=st.querySelector(".res");r.textContent=right?"You got it!":"Good guess. Here\'s the answer:";r.style.color=right?"var(--navy)":"var(--red)";r.hidden=false;st.querySelector(".ff").hidden=false});'
+            'var a2=setup("qz2",function(st,right){var r=st.querySelector(".res");r.textContent=right?r.getAttribute("data-right"):r.getAttribute("data-wrong");r.style.color="var(--navy)";r.hidden=false;'
+            'var s=document.getElementById("qz-s");s.textContent="You got "+score+" of 2. "+s.getAttribute("data-t")+" ↓";s.hidden=false});'
+            'function next(){document.getElementById("qz1").hidden=true;document.getElementById("qz2").hidden=false}'
+            'document.getElementById("qz-next").addEventListener("click",next);'
+            'if(location.hash==="#guessed"||location.hash==="#q2")a1();'
+            'if(location.hash==="#q2"){next();var bs=document.querySelectorAll("#qz2 button[data-a]");bs[bs.length-1].click()}})();</script>')
+
+
+def round5k(v):
+    return int(round(v / 5000.0) * 5000)
+
+
+def seller_quiz():
+    if not MARKET:
+        return ""
+    m = MARKET[0]
+    st = stat(m, "Median sale price")
+    try:
+        v = int(st["value"].replace("$", "").replace(",", ""))
+    except (TypeError, ValueError, AttributeError):
+        return seller_fact()
+    ans = f"About ${int(round(v / 1000.0)) * 1000:,}"
+    choices = [f"About ${round5k(v * 0.86):,}", ans, f"About ${round5k(v * 1.15):,}"]
+    month = esc(m["label"].split()[0])
+    return quiz(f"What did the typical home in Greater Baton Rouge sell for in {month}?", choices, ans, seller_fact(),
+                "What does it cost to get a professional value opinion on your home?", ["About $150", "About $400", "Nothing"], "Nothing",
+                "You got it! It's free. Ask for one from your report and we'll get back to you within one business day. No obligation.",
+                "It's actually free. Ask for one from your report and we'll get back to you within one business day. No obligation.",
+                "Want the numbers for your own neighborhood?")
+
+
+def buyer_quiz():
+    if not MARKET:
+        return ""
+    m = MARKET[0]
+    ms = stat(m, "Months of supply")
+    try:
+        mo = float(ms["value"])
+    except (TypeError, ValueError):
+        return buyer_fact()
+    ans = "A seller's market" if mo < 4 else ("A balanced market" if mo <= 6 else "A buyer's market")
+    return quiz("Right now in Greater Baton Rouge, is it a buyer's market or a seller's market?",
+                ["A seller's market", "A balanced market", "A buyer's market"], ans, buyer_fact(),
+                "What does it cost to get a buyer's guide to real estate?", ["About $20", "About $50", "Nothing"], "Nothing",
+                "You got it! It's free. Sign up below and we'll email it to you, with no obligation.",
+                "It's actually free. Sign up below and we'll email it to you, with no obligation.",
+                "Want the buyer guide and a monthly market update?")
+
+def sign_form(side):
+    p = side
+    if side == "seller":
+        pick = ('<label class="t" for="sg-sub">Your subdivision<input type="text" id="sg-sub" name="subdivision" list="sg-list" autocomplete="off"></label>'
+                '<datalist id="sg-list"></datalist>')
+        consent, button = SELL_CONSENT, "Email my report"
+    else:
+        pick = ('<label class="t" for="sg-pr">Your price range<select id="sg-pr" name="price_range"><option value="">Pick a price range</option>'
+                + "".join(f'<option value="{k}">{esc(v)}</option>' for k, v in PRICE_RANGES) + '</select></label>')
+        consent, button = BUY_CONSENT, "Email me the buyer guide"
+    return (f'<form class="sf" id="sg-f" novalidate>{pick}'
+            '<label class="t" for="sg-em">Email<input type="email" id="sg-em" name="email" autocomplete="email" inputmode="email"></label>'
+            '<label class="hp">Leave this empty<input name="hp" tabindex="-1" autocomplete="off"></label>'
+            f'<label class="ck"><input type="checkbox" id="sg-ok" name="consent"><span>{esc(consent)}</span></label>'
+            '<div class="win"><div class="a">Sign up for the free monthly email and you\'re entered to win a</div><div class="b">$25 Cafe Verdino gift card</div></div>'
+            '<span class="err" id="sg-err" role="alert" hidden></span>'
+            f'<button type="submit" id="sg-btn">{button}</button>'
+            '<p class="sm">No purchase necessary. Signing up and confirming your email enters you in our monthly drawings. Not tied to buying, selling or referring. '
+            f'<a href="{page_url("drawing")}">Official rules</a></p></form>'
+            '<div class="done" id="sg-done" hidden><h3>You\'re all set.</h3><p id="sg-done-t"></p>'
+            f'<p class="m">Questions? Call us at <a href="tel:{digits(SITE["office_phone"])}">{OFFICE}</a>.</p></div>'
+            + sign_js(side, consent))
+
+
+def sign_js(side, consent):
+    pick = ('var v=document.getElementById("sg-sub").value.trim();if(!v)return bad("Type your subdivision.");b.subdivision=v;'
+            if side == "seller" else
+            'var v=document.getElementById("sg-pr").value;if(!v)return bad("Pick a price range.");b.price_range=v;')
+    sub_js = ('var s=document.getElementById("sg-sub"),l=document.getElementById("sg-list"),ld=false;'
+              's.addEventListener("focus",function(){if(ld)return;ld=true;fetch("' + img("/subdivisions.json") + '").then(function(r){return r.json()}).then(function(a){'
+              'l.innerHTML=a.map(function(n){var o=document.createElement("option");o.value=n;return o.outerHTML}).join("")}).catch(function(){})});'
+              if side == "seller" else "")
+    return ('<script>(function(){var f=document.getElementById("sg-f"),e=document.getElementById("sg-err"),btn=document.getElementById("sg-btn");' + sub_js +
+            'function bad(t){e.textContent=t;e.hidden=false;return false}'
+            'f.addEventListener("submit",function(ev){ev.preventDefault();e.hidden=true;'
+            'var b={action:"signup",side:"' + side + '",source:"coffee-sign",page:location.pathname.replace(/\\/$/,""),consent_text:' + json.dumps(consent) + '};'
+            + pick +
+            'var m=document.getElementById("sg-em").value.trim();if(!/^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$/.test(m))return bad("Enter a valid email.");b.email=m;'
+            'b.consent=document.getElementById("sg-ok").checked;b.drawing=b.consent;'
+            'if(!b.consent)return bad("Check the box to get your report and enter the drawing.");'
+            'b.hp=f.querySelector("input[name=hp]").value;btn.disabled=true;'
+            'fetch("' + FARM_URL + '",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b)})'
+            '.then(function(r){return r.json()}).then(function(r){if(!r||!r.ok)throw (r&&r.error)||0;f.hidden=true;'
+            'document.getElementById("sg-done-t").textContent=b.side==="seller"?"Your neighborhood report usually arrives within one business day. We just sent a note to "+m+". In it, tap \u201cConfirm my email and enter the drawing\u201d to get the report every month and enter the gift card drawing.":"Your buyer guide is on its way to "+m+". In that email, tap \u201cConfirm my email and enter the drawing\u201d to get it every month and enter the gift card drawing.";'
+            'document.getElementById("sg-done").hidden=false})'
+            '.catch(function(x){btn.disabled=false;bad(typeof x==="string"&&x?x:"Something went wrong. Please try again, or call us at ' + OFFICE + '.")})})})();</script>')
+
+
+def sell_page():
+    s = sign_head(f"Selling a home in 2027? Start here. | {COMPANY}", "Free monthly report for your subdivision: what sold, for how much, and how fast.")
+    s += sign_bar() + '<main>'
+    s += ('<div class="eb">For homeowners</div>'
+          '<h1>Selling a home in 2027?<br><em>Start here.</em></h1><p class="m" style="margin-top:6px">Free. No obligation to buy or sell. Unsubscribe any time.</p>' + seller_quiz())
+    s += ('<h2>Get this for your neighborhood</h2>'
+          '<p class="m">What sold in your subdivision, for how much, and how fast. Free, by email, usually within one business day, then once a month.</p>'
+          f'<div class="pk"><img src="{img("/img/report-example-seller.jpg")}" alt="Example of the neighborhood report email" width="900" height="1344" loading="lazy"></div>'
+          '<div class="pkc">Example report with sample numbers. Yours will show your subdivision.</div>'
+          '<div class="ends">Every report ends with<br><span class="pill">Want to know what your house is worth? Just&nbsp;ask</span></div>')
+    s += sign_form("seller") + '</main>' + sign_footer()
+    return s + "</body>\n</html>\n"
+
+
+def buy_page():
+    s = sign_head(f"Buying a home in 2027? Start here. | {COMPANY}", "The Greater Baton Rouge market each month, a buying tip, and our one-page buyer guide. Free, by email.")
+    s += sign_bar() + '<main>'
+    s += ('<div class="eb">For buyers · updated monthly</div>'
+          '<h1>Buying a home in 2027?<br><em>Start here.</em></h1>'
+          '<p class="m" style="margin-top:6px">Free. No obligation to buy or sell. Unsubscribe any time.</p>' + buyer_quiz())
+    s += ('<h2>Get our free monthly buyer email</h2>'
+          '<p class="m">Where the Greater Baton Rouge market stands each month, a tip on buying a home in today\'s market, and our one-page buyer guide. Free, by email.</p>'
+          f'<div class="pk"><img src="{img("/img/report-example-buyer.jpg")}" alt="Example of the monthly buyer email" width="900" height="1800" loading="lazy"></div>'
+          '<div class="pkc">Example email. The numbers come from public GBRAR market reports and update each month.</div>'
+          '<div class="ends">Every email ends with<br><span class="pill">Want to see homes in your price range? Just&nbsp;ask</span></div>')
+    s += sign_form("buyer")
+    s += '<p class="sm" style="margin-top:14px;font-size:12px">Need a lender? Ask us and we\'ll share a few we trust.</p>'
+    s += '</main>' + sign_footer()
+    return s + "</body>\n</html>\n"
+
+
+def token_js(action, fields_js, ok_text):
+    """Shared script for /ask, /unsubscribe and /confirm: reads ?t= from the link in the email and posts it to the farm function."""
+    return ('<script>(function(){var t=new URLSearchParams(location.search).get("t")||"",f=document.getElementById("tk-f"),e=document.getElementById("sg-err"),btn=document.getElementById("sg-btn");'
+            'if(!t){f.hidden=true;e.textContent="This link is missing its code. Please use the button in your email, or call us at ' + OFFICE + '.";e.hidden=false;return}'
+            'f.addEventListener("submit",function(ev){ev.preventDefault();e.hidden=true;var b={action:"' + action + '",t:t};' + fields_js +
+            'btn.disabled=true;fetch("' + FARM_URL + '",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b)})'
+            '.then(function(r){return r.json()}).then(function(r){if(!r||!r.ok)throw (r&&r.error)||0;f.hidden=true;document.getElementById("sg-done").hidden=false})'
+            '.catch(function(x){btn.disabled=false;e.textContent=typeof x==="string"&&x?x:"Something went wrong. Please try again, or call us at ' + OFFICE + '.";e.hidden=false})})})();</script>')
+
+
+def ask_page():
+    """Opened from the red button in a report email: /ask/?t=TOKEN&s=seller|buyer. Sellers give an address for a value; buyers don't."""
+    s = sign_head(f"Your report: next step | {COMPANY}", "Send Gaspard & Co Real Estate a question about your home or the homes you want.")
+    s += sign_bar() + '<main>'
+    s += ('<div class="eb">From your report</div><h1 id="tk-h">Find out what your home is worth.</h1>'
+          '<p id="tk-i">Tell us your address and we\'ll get back to you with a value within one business day. No cost, no obligation.</p>'
+          '<form class="sf" id="tk-f" novalidate>'
+          '<div class="nm"><label class="t" for="tk-fn">First name<input type="text" id="tk-fn" autocomplete="given-name" required></label>'
+          '<label class="t" for="tk-ln">Last name<input type="text" id="tk-ln" autocomplete="family-name" required></label></div>'
+          '<label class="t" for="tk-ad" id="tk-adl">Your home\'s address<input type="text" id="tk-ad" autocomplete="street-address">'
+          '</label>'
+          '<label class="t" for="tk-ph"><span id="tk-phl">Best number to reach you (optional)</span><input type="tel" id="tk-ph" autocomplete="tel" inputmode="tel"></label>'
+          '<label class="t" for="tk-no">Your question, or anything we should know (optional)<textarea id="tk-no" rows="3"></textarea></label>'
+                    '<span class="err" id="sg-err" role="alert" hidden></span><button type="submit" id="sg-btn">Send my request</button>'
+          '<p class="sm" id="tk-fine">Our answer on value is a licensed agent\'s opinion of market value, not an appraisal.</p></form>'
+          f'<div class="done" id="sg-done" hidden><h3>Got it. Thank you.</h3><p>We\'ll be in touch soon. Need us now? Call <a href="tel:{digits(SITE["office_phone"])}">{OFFICE}</a>.</p></div>'
+          '<script>(function(){var s=new URLSearchParams(location.search).get("s"),no=document.getElementById("tk-no");'
+          'if(s==="buyer"){document.getElementById("tk-adl").style.display="none";document.getElementById("tk-fine").style.display="none";document.getElementById("tk-h").textContent="See homes in your price range.";document.getElementById("tk-i").textContent="Tell us who you are and what you\'re looking for. We\'ll reach out to set up your home search, so you see new homes in your price range as they come on the market. No obligation.";document.getElementById("tk-phl").textContent="Best number to reach you (so we can set up your home search)";'
+          'document.querySelector("label[for=tk-no]").firstChild.textContent="What are you looking for? (optional)";'
+          'no.placeholder="For example: 3 bedrooms near my work, moving by summer"}'
+          'else{no.placeholder="For example: thinking about selling in the spring"}})();</script>')
+    s += token_js("ask", 'var buyer=new URLSearchParams(location.search).get("s")==="buyer";'
+                         'var a=buyer?"":document.getElementById("tk-ad").value.trim(),n=document.getElementById("tk-no").value.trim(),ph=document.getElementById("tk-ph").value.trim();'
+                         'if(!buyer&&!a){e.textContent="Add your home\'s address so we can tell you what it\'s worth.";e.hidden=false;return}'
+                         'var fn=document.getElementById("tk-fn").value.trim(),ln=document.getElementById("tk-ln").value.trim();'
+                         'if(!fn||!ln){e.textContent="Add your first and last name so we know who to reach.";e.hidden=false;return}b.first_name=fn;b.last_name=ln;'
+                         'if(a)b.address=a;if(n)b.note=n;if(ph)b.phone=ph;', "")
+    s += '</main>' + sign_footer()
+    return s + "</body>\n</html>\n"
+
+
+def unsubscribe_page():
+    s = sign_head(f"Unsubscribe | {COMPANY}", "Stop the monthly report emails.")
+    s += sign_bar() + '<main>'
+    s += ('<div class="eb">Email settings</div><h1>Are you sure?</h1>'
+          '<p>If you unsubscribe, you\'ll stop getting our monthly report emails and you\'ll be out of the monthly $25 Cafe Verdino gift card drawing.</p>'
+          '<form class="sf" id="tk-f" novalidate><span class="err" id="sg-err" role="alert" hidden></span>'
+          '<button type="button" id="uk-keep" style="background:var(--navy,#011E60)">Keep me on the list</button>'
+          '<button type="submit" id="sg-btn" style="background:#fff;color:var(--navy,#011E60);border:2px solid var(--navy,#011E60)">Unsubscribe</button></form>'
+          '<div class="done" id="uk-done" hidden><h3>Great, you\'re still on the list.</h3><p>You\'ll keep getting your monthly report, and you\'re still in the gift card drawing.</p></div>'
+          '<div class="done" id="sg-done" hidden><h3>You\'re unsubscribed.</h3><p>You won\'t get any more report emails from us, and you\'re out of later drawings. You can sign up again any time.</p></div>'
+          '<script>document.getElementById("uk-keep").addEventListener("click",function(){document.getElementById("tk-f").hidden=true;document.getElementById("uk-done").hidden=false});</script>')
+    s += token_js("unsubscribe", "", "")
+    s += '</main>' + sign_footer()
+    return s + "</body>\n</html>\n"
+
+
+def buyer_guide_page():
+    """One-page buyer guide (Scott's Claude Doc, Dec 20). Linked from the buyer report email."""
+    steps = [("Your plan.", "We listen and help you build a plan (your timing, price range, area and more)."),
+             ("Pre-approval.", "We connect you with local lenders we trust, so you can get pre-approved and see your financial picture (out-of-pocket costs, down payment, monthly note)."),
+             ("Buyer Consultation.", "We sit down with you and walk through the A to Z of buying a home (touring, offers, inspections, appraisal, title and closing)."),
+             ("Touring homes.", "We show you homes that fit your plan and help you weigh each one (layout, condition, location, price)."),
+             ("Your offer.", "We help you make a well-informed offer based on what nearby homes have sold for, and negotiate it (price, terms, timing, deposit)."),
+             ("Inspections and due diligence.", "We help guide you through your inspection period (inspection report, repair requests, and homeowners and flood insurance quotes now, so any surprise in the premium shows up while you still have options)."),
+             ("Appraisal and title.", "We help keep things moving with your lender and the title company (appraisal, title work, loan approval)."),
+             ("Closing.", "We help you get ready for the closing table (repair receipts, final walk-through, signing at the title company, your keys).")]
+    quotes = [("\u201c\u2026guided me during initial showings, offers, contract negotiation, inspection and closing. He was always patient and responsive to my many questions and concerns and kept me informed of what to expect next and all those important timelines.\u201d", "Mary N."),
+              ("\u201cShe assisted us in finding exactly what we wanted and was very patient as we changed our minds several times!\u201d", "Donna S.")]
+    s = sign_head(f"Buyer guide: from first call to keys | {COMPANY}", "Buying a home comes down to eight steps. Here they are at a glance.")
+    s += sign_bar() + '<main>'
+    s += ('<div class="eb">Buyer guide</div><h1>From first call<br><em>to keys.</em></h1>'
+          '<p class="m" style="margin-top:6px">Buying a home comes down to eight steps. Here they are at a glance.</p>'
+          '<ol class="bg-steps">' + "".join(f'<li><b>{esc(h)}</b> {esc(t)}</li>' for h, t in steps) + '</ol>'
+          '<h2>What buyers say</h2>'
+          + "".join(f'<blockquote class="bg-q"><p>{esc(q)}</p><footer><b>{esc(n)}</b>, bought with a {COMPANY} agent</footer></blockquote>' for q, n in quotes) +
+          '<h2>Let\u2019s talk it through</h2>'
+          '<p class="m">Every step has details that matter, and the market keeps changing. Book a <b>Buyer Consultation</b> with one of our agents, where we explain the A to Z of buying a home. No cost, no obligation. Bring your questions.</p>'
+          f'<a class="bg-call" href="tel:{digits(SITE["office_phone"])}">Call {OFFICE} to book</a>'
+          '<p class="sm" style="margin-top:18px;font-size:12px"><i>General information, not legal, tax or lending advice.</i></p>'
+          '<style>.bg-steps{margin:18px 0 8px;padding-left:22px;display:grid;gap:12px;font-size:16px;line-height:1.5;color:var(--ink)}.bg-steps b{color:var(--navy,#011E60)}'
+          '.bg-q{margin:14px 0;padding:4px 0 4px 16px;border-left:4px solid var(--navy,#011E60)}.bg-q p{font-family:Georgia,serif;font-size:17px;line-height:1.5;margin:0 0 6px}.bg-q footer{font-size:13px;color:#666}'
+          '.bg-call{display:block;text-align:center;margin-top:14px;background:var(--red,#AD0908);color:#fff;font-weight:700;border-radius:14px;padding:16px;text-decoration:none}</style>')
+    s += '</main>' + sign_footer()
+    return s + "</body>\n</html>\n"
+
+
+def start_page():
+    """One QR code for both sign faces (Scott, Dec 21 idea; DRAFT): the person picks buying or selling here."""
+    s = sign_head(f"Buying or selling a home in 2027? Start here. | {COMPANY}", "Free monthly market reports for buyers and sellers.")
+    s += sign_bar() + '<main>'
+    s += ('<style>.ch{display:block;margin-top:14px;padding:18px 18px 16px;border:2px solid var(--navy);border-radius:14px;text-decoration:none;color:var(--ink)}'
+          '.ch b{display:flex;justify-content:space-between;align-items:center;font-size:22px;font-weight:800;color:var(--navy)}.ch b span{color:var(--red);font-size:24px}'
+          '.ch i{display:block;font-style:normal;font-size:15px;color:var(--muted);margin-top:4px;line-height:1.4}'
+          '.ch.sel{background:var(--navy)}.ch.sel b{color:#fff}.ch.sel b span{color:#fff}.ch.sel i{color:#D6DBE8}'
+          '.sg p.both{font-size:14px;color:var(--muted);text-align:center;margin-top:14px}'
+          '.gw{margin-top:26px;text-align:center;border-top:1px solid var(--line);padding-top:18px}.gw .w1{font-size:16px;font-weight:600}.gw .w2{font-size:21px;font-weight:800;color:var(--red)}</style>'
+          '<div class="eb">Buyers &amp; sellers</div>'
+          '<h1>Buying or selling a home in 2027?<br><em>Start here.</em></h1><p class="m" style="margin-top:6px">Free. No obligation to buy or sell. Unsubscribe any time.</p>'
+          '<p class="m" style="margin-top:6px">Which one are you?</p>'
+          '<a class="ch sel" href="/sell/"><b>Thinking of selling <span>→</span></b><i>Your neighborhood report: what sold, for how much, and how fast.</i></a>'
+          '<a class="ch sel" href="/buy/"><b>Thinking of buying <span>→</span></b><i>The monthly market, our buyer guide, and a buying tip.</i></a>'
+          '<p class="both">Thinking of both? Start with selling. We\'ll help with the rest.</p>'
+          '<div class="gw"><div class="w1">Either way, sign up for the free monthly email and you\'re entered to win a</div><div class="w2">$25 Cafe Verdino gift card</div>'
+          '<p class="sm" style="font-size:12px;margin-top:6px">No purchase necessary. <a href="/drawing/">Official rules</a></p></div>')
+    s += '</main>' + sign_footer()
+    return s + "</body>\n</html>\n"
+
+
+def confirm_page():
+    """From the "Confirm my email and enter the drawing" link in the first report email: /confirm/?t=TOKEN.
+    A button (not an automatic confirm on load) so email link scanners can't confirm for someone."""
+    s = sign_head(f"Confirm your email | {COMPANY}", "Confirm your monthly report email.")
+    s += sign_bar() + '<main>'
+    s += ('<div class="eb">Email settings</div><h1>Confirm your email</h1>'
+          '<p>One tap and you\'ll get your report every month and be entered in our monthly $25 Cafe Verdino gift card drawing. Unsubscribe anytime.</p>'
+          '<form class="sf" id="tk-f" novalidate><span class="err" id="sg-err" role="alert" hidden></span>'
+          '<button type="submit" id="sg-btn">Confirm my email and enter the drawing</button></form>'
+          '<div class="done" id="sg-done" hidden><h3>You\'re confirmed and entered.</h3><p>Your report comes once a month, and you\'re in every monthly drawing while you\'re subscribed. <a href="/drawing/">Official rules</a></p></div>')
+    s += token_js("confirm", "", "")
+    s += '</main>' + sign_footer()
+    return s + "</body>\n</html>\n"
+
+
+def drawing_page():
+    s = sign_head(f"Gift card drawing: official rules | {COMPANY}", "Official rules for the monthly Cafe Verdino gift card drawing.")
+    s += sign_bar() + '<main class="rules">'
+    s += (f'<div class="eb">Official rules</div><h1>Monthly gift card drawing</h1>'
+          '<p><b>No purchase necessary.</b></p>'
+          f'<h3>Who runs it</h3><p>{esc(SITE["legal_name"])}, {esc(FULL_ADDRESS)}, {OFFICE}. Cafe Verdino is not a sponsor.</p>'
+          '<h3>Who can enter</h3><p>Louisiana residents 18 and older. Our agents, staff and their households can\'t enter.</p>'
+          '<h3>How to enter</h3><p>Sign up for our free monthly market email at gaspardandcorealestate.com/start (or scan the QR code on our sign), then tap \u201cConfirm my email and enter the drawing\u201d in the first email we send you. Everyone on our confirmed email list when a drawing is held is entered, so you stay in every monthly drawing for as long as you stay subscribed. You must be subscribed on the day of the drawing to be entered. If you unsubscribe, you\'re out of later drawings until you sign up again. One entry per person per drawing.</p>'
+          '<h3>Prize</h3><p>One $25 Cafe Verdino gift card each month. No cash value.</p>'
+          '<h3>Winner</h3><p>Drawings run monthly through December 2027. We draw one winner at random within 5 days after each month ends and tell them by email. Odds depend on how many people enter. If the winner doesn\'t reply within 5 days, we draw again. A winner keeps their prize even if they unsubscribe later.</p>'
+          '<p class="m" style="margin-top:18px">Void where prohibited. Last updated: DRAFT, December 2026.</p>')
+    s += '</main>' + sign_footer()
+    return s + "</body>\n</html>\n"
+
+
 def main():
     if os.path.exists(OUT):
         shutil.rmtree(OUT)
@@ -1045,6 +1459,18 @@ def main():
     write("thanks/index.html", thanks_page())
     write("thanks-report/index.html", thanks_report_page())
     write("gaspard-team/index.html", landing_page())
+    write("sell/index.html", sell_page())
+    write("buy/index.html", buy_page())
+    write("ask/index.html", ask_page())
+    write("unsubscribe/index.html", unsubscribe_page())
+    write("confirm/index.html", confirm_page())
+    write("start/index.html", start_page())
+    write("buyer-guide/index.html", buyer_guide_page())
+    if MARKET:  # public GBRAR numbers for the buyer report email (farm-report reads this; no MLS/Warehouse data)
+        m = MARKET[0]
+        os.makedirs(os.path.join(OUT, "market"), exist_ok=True)
+        open(os.path.join(OUT, "market", "latest.json"), "w", encoding="utf-8").write(json.dumps({k: m.get(k) for k in ("month", "label", "stats", "summary", "source", "source_url")}, ensure_ascii=False))
+    write("drawing/index.html", drawing_page())
     if MARKET:
         write("market/index.html", market_index())
         for m in MARKET:
