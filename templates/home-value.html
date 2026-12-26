@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>What's your home worth today? | The Gaspard Team</title>
+<meta name="description" content="Tell us about your home and we'll send you a price range based on what homes near you have sold for.">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="strict-origin">
+<script>/* the private code from the email link: keep it in memory and take it off the address bar before Google Analytics loads */
+(function(){try{var u=new URL(location.href);window.hvT=u.searchParams.get('t')||'';if(window.hvT){u.searchParams.delete('t');history.replaceState(null,'',u.pathname+u.search+u.hash)}}catch(e){window.hvT=''}})();</script>
+<link rel="icon" href="{{LOGO}}">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Charis+SIL&amp;family=Inter:wght@400;600&amp;display=swap">
+<style>
+/* Home value page (Scott, Dec 25 2026), opened from the monthly Worth Knowing email. Sends to the CRM function "home-value". */
+:root{color-scheme:light;--navy:#011E60;--red:#AD0908;--ink:#141414;--mute:#5b6070;--line:#d5d9e3;--serif:"Charis SIL",Charter,Georgia,serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:var(--serif);font-weight:400;line-height:1.06;margin:0;color:var(--navy);text-wrap:balance}
+h1{font-size:clamp(34px,4.1vw,56px)}h2{font-size:clamp(29px,3.2vw,42px)}
+p{margin:0}a{color:var(--navy)}
+button,input{font:inherit;color:inherit}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid #7fa6ff;outline-offset:2px}
+i.amp{font-style:normal;color:var(--red)}
+.test{background:#fff3c4;padding:8px 20px;text-align:center;font-size:14px}
+.hp{position:absolute;left:-9999px}.go[disabled]{opacity:.6}
+.wait .step{visibility:hidden}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px max(5vw,20px);border-bottom:1px solid var(--line)}
+header img{height:56px;display:block}
+header a{font-weight:600;text-decoration:none;min-height:44px;display:flex;align-items:center;white-space:nowrap}
+.hero{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);min-height:min(740px,calc(100vh - 78px))}
+.pic{position:relative;overflow:hidden;background:linear-gradient(#01133f,#0a2f80 62%,#1c4a9f)}
+.pic svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.ask{display:flex;flex-direction:column;justify-content:center;padding:44px max(5vw,20px) 44px clamp(24px,4.4vw,72px)}
+.ask>*{width:100%;max-width:520px}
+.bar{display:flex;gap:6px;margin-bottom:22px}
+.bar b{flex:1;height:4px;border-radius:4px;background:#dfe3ec;overflow:hidden}
+.bar b::after{content:"";display:block;height:100%;width:0;background:var(--navy);transition:width .5s}
+.bar b.on::after{width:100%}
+.step{display:grid;gap:18px;animation:in .45s ease both}
+.step>p{font-size:17px;color:#3a3f4d}
+@keyframes in{from{opacity:0;transform:translateX(18px)}}
+label.f{display:grid;gap:6px;font-weight:600;font-size:15px}
+label.f span{font-weight:400;color:var(--mute)}
+label.f input{height:56px;border:1.5px solid #aeb5c5;border-radius:12px;padding:0 16px;font-weight:400;font-size:17px;width:100%;background:#fff;transition:border-color .2s,box-shadow .2s}
+label.f textarea{border:1.5px solid #aeb5c5;border-radius:12px;padding:12px 16px;font:400 17px/1.45 Inter,sans-serif;width:100%;resize:vertical;color:inherit}.eg{font-size:14px}.vh{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}label.f textarea:focus,label.f input:focus{outline:0;border-color:var(--navy);box-shadow:0 0 0 4px #011e601f}
+.go{min-height:58px;border:0;border-radius:12px;background:var(--red);color:#fff;font-weight:600;font-size:17px;padding:0 24px;cursor:pointer;transition:background .2s}
+.go:hover{background:#8e0706}
+.alt{min-height:44px;border:0;background:none;color:var(--navy);text-decoration:underline;text-underline-offset:4px;cursor:pointer;padding:0 8px}
+.row{display:flex;justify-content:space-between;gap:10px;margin-top:-8px}
+fieldset{border:0;margin:0;padding:0}legend{font-weight:600;font-size:15px;padding:0;margin-bottom:8px}legend span{font-weight:400;color:var(--mute)}
+.ch{display:flex;flex-wrap:wrap;gap:8px}
+.ch label{position:relative;cursor:pointer}
+.ch input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.ch span{display:flex;align-items:center;min-height:44px;padding:0 16px;border:1.5px solid #aeb5c5;border-radius:99px;font-size:15px;transition:.15s}
+.ch input:checked+span{background:var(--navy);border-color:var(--navy);color:#fff}
+.ch input:focus-visible+span{outline:3px solid #7fa6ff;outline-offset:2px}
+.home{border:1.5px solid var(--navy);border-radius:14px;padding:18px 20px;font-size:19px;font-family:var(--serif);color:var(--navy);display:flex;gap:14px;align-items:center}
+.home svg{flex:none}
+.err{color:var(--red);font-weight:600;font-size:15px}
+.fine{font-size:13.5px!important;color:var(--mute)!important;line-height:1.5}
+.how{padding:clamp(48px,6vw,88px) max(5vw,20px);max-width:1360px;margin:auto}
+.how ul{list-style:none;margin:34px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(24px,4vw,56px)}
+.how li{border-top:1.5px solid var(--navy);padding-top:18px}
+.how h3{font:600 19px/1.3 Inter,sans-serif;margin:0 0 6px;color:var(--navy)}
+.who{background:#f3f5f9}
+.who>div{max-width:1360px;margin:auto;padding:clamp(40px,5vw,72px) max(5vw,20px);display:grid;grid-template-columns:auto minmax(0,1.3fr) minmax(0,1fr);gap:clamp(24px,4vw,60px);align-items:center}
+.who img{width:150px;aspect-ratio:4/5;object-fit:cover;border-radius:16px;background:#fff;display:block}
+.who blockquote{margin:0;font:400 clamp(23px,2.4vw,32px)/1.25 var(--serif);color:var(--navy)}
+.who cite{display:block;font:400 15px/1.5 Inter,sans-serif;color:var(--mute);margin-top:12px}
+.num{display:grid;gap:18px}.num b{display:block;font:400 clamp(34px,3.6vw,48px)/1 var(--serif);color:var(--navy);margin-bottom:4px}
+footer{padding:36px max(5vw,20px) 48px;font-size:13.5px;color:var(--mute);display:grid;gap:10px;max-width:1360px;margin:auto}
+footer strong{color:var(--ink);font-weight:600;font-size:15px}
+/* the drawing */
+.ln *{fill:none;stroke:#a9c5ff;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.gr{stroke:#fff;stroke-opacity:.07}
+.a,.b,.c{opacity:0;transition:opacity 1s ease}
+.s1 .a,.s2 .a,.s2 .b,.s3 .a,.s3 .b,.s3 .c{opacity:1}
+.ln{transition:opacity 1s}.s3 .ln{opacity:.22}.num b span{font-family:Inter,sans-serif;font-size:.8em;margin-left:2px}a[href^=tel],.nw{white-space:nowrap}
+@media(max-width:820px){
+ header{padding-block:7px}header img{height:46px}
+ .hero{display:block;min-height:0}.pic{height:clamp(190px,52vw,340px)}
+ .ask{padding:24px 20px 36px;align-items:center}
+ .bar{margin-bottom:16px}.step{gap:15px}
+ .how ul{grid-template-columns:minmax(0,1fr);gap:24px;margin-top:26px}
+ .who>div{grid-template-columns:auto minmax(0,1fr)}.num{grid-column:1/-1;grid-template-columns:repeat(2,minmax(0,1fr))}
+
+}
+@media(max-width:480px){.who>div{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<div class="test" id="test" hidden>Test link with sample details. Nothing you send here is saved.</div>
+<header><img src="{{LOGO}}" alt="Gaspard &amp; Co Real Estate"><a href="tel:{{CELL}}">{{CELLSHOW}}</a></header>
+<main>
+<section class="hero">
+<div class="pic" aria-hidden="true"><svg id="art" viewBox="0 0 800 640" preserveAspectRatio="xMidYMid slice">
+<defs><pattern id="g" width="40" height="40" patternUnits="userSpaceOnUse"><path class="gr" d="M40 0H0V40" fill="none"/></pattern>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b2a6e"/><stop offset=".55" stop-color="#5d6fb0"/><stop offset="1" stop-color="#f3b48c"/></linearGradient>
+<linearGradient id="lit" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe7a8"/><stop offset="1" stop-color="#ffc56b"/></linearGradient>
+<radialGradient id="glow"><stop offset="0" stop-color="#ffd890" stop-opacity=".55"/><stop offset="1" stop-color="#ffd890" stop-opacity="0"/></radialGradient></defs>
+<rect x="-900" y="-400" width="2600" height="1500" fill="url(#g)"/>
+<g class="c"><rect x="-900" y="-400" width="2600" height="880" fill="url(#sky)"/><circle cx="640" cy="120" r="24" fill="#fff3d6"/></g>
+<g class="b"><rect x="-900" y="478" width="2600" height="700" fill="#24523f"/><path d="M-900 478H1700V492H-900Z" fill="#2f6a50"/>
+<path d="M372 490H444L520 760H296Z" fill="#cfc6b8"/>
+<path d="M88 480V330H104V480Z" fill="#4a3a33"/><path d="M96 170c52 0 78 34 74 72 26 18 22 74-20 84-26 24-82 24-108 0-42-10-46-66-20-84-4-38 22-72 74-72Z" fill="#2c6349"/><path d="M96 170c-52 0-78 34-74 72-26 18-22 74 20 84 14 12 34 18 54 18Z" fill="#3b7c5c"/></g>
+<g class="a"><path d="M180 330H640V480H180Z" fill="#efe6da"/><path d="M560 330H640V480H560Z" fill="#dccfbe"/>
+<path d="M150 334 236 214H590L670 334Z" fill="#48516a"/><path d="M590 214 670 334H560L520 214Z" fill="#3a4259"/>
+<path d="M300 334 408 196 516 334Z" fill="#5a647f"/><path d="M322 334 408 224 494 334Z" fill="#f7f0e6"/>
+<path d="M548 170H578V232H548Z" fill="#a5604c"/>
+<path d="M300 334H516V348H300Z" fill="#fff"/><path d="M310 348h12v132h-12ZM368 348h10v132h-10ZM438 348h10v132h-10ZM494 348h12v132h-12Z" fill="#fff"/>
+<path d="M292 480H524V492H292Z" fill="#c9bfb0"/><g fill="#8fb0dc"><path d="M208 368h64v72h-64ZM548 368h64v72h-64Z"/><path d="M330 372h28v64h-28ZM458 372h28v64h-28Z"/><circle cx="408" cy="284" r="19"/></g></g>
+<g class="b"><path d="M385 372h46v108h-46Z" fill="#6b3a34"/></g>
+<g class="c"><ellipse cx="408" cy="430" rx="330" ry="120" fill="url(#glow)"/><g fill="url(#lit)"><path d="M208 368h64v72h-64ZM548 368h64v72h-64Z"/><path d="M330 372h28v64h-28ZM458 372h28v64h-28Z"/><circle cx="408" cy="284" r="19"/></g><path d="M385 372h46v108h-46Z" fill="#AD0908"/><circle cx="423" cy="430" r="3" fill="#ffe7a8"/></g>
+<g class="ln"><path d="M-900 480H1700"/><path d="M180 334V480M640 334V480M150 334 236 214H590L670 334ZM300 334 408 196 516 334ZM322 334 408 224 494 334M548 214V170H578V214"/><path d="M300 334H516V348H300ZM310 348v132M322 348v132M368 348v132M378 348v132M438 348v132M448 348v132M494 348v132M506 348v132M292 480H524V492H292Z"/><path d="M385 372h46v108h-46ZM208 368h64v72h-64ZM548 368h64v72h-64ZM330 372h28v64h-28ZM458 372h28v64h-28Z"/><path class="pn" d="M240 368v72M208 404h64M580 368v72M548 404h64M330 404h28M458 404h28"/><circle cx="408" cy="284" r="19"/><path d="M88 480V342M104 480V342M96 170c52 0 78 34 74 72 26 18 22 74-20 84-26 24-82 24-108 0-42-10-46-66-20-84-4-38 22-72 74-72Z"/><path d="M372 492 296 760M444 492 520 760"/></g>
+</svg></div>
+<div class="ask wait" id="ask">
+<div class="bar" id="bar" role="img"></div>
+<form id="f" novalidate><label class="hp" aria-hidden="true">Leave this empty<input id="hp" tabindex="-1" autocomplete="off"></label>
+<div class="step" id="st-addr"><h1 id="h0">What’s your home worth today?</h1><p>Start with your address. We’ll send you a price range based on what homes near you have sold for.</p>
+<label class="f" for="addr">Home address<input id="addr" name="address" maxlength="160" autocomplete="street-address" placeholder="Street, city"></label>
+<button class="go" type="submit">Get my home’s value</button><p class="fine">You can add your upgrades next. Free. No obligation to buy or sell.</p></div>
+<div class="step" id="st-known"><h1 id="h1">What’s your home worth today?</h1><p>We’ll send you a price range based on what homes near you have sold for.</p>
+<div class="home"><svg width="30" height="30" viewBox="0 0 30 30" fill="none" stroke="#011E60" stroke-width="2" stroke-linejoin="round"><path d="M3 14 15 4l12 10M6 12v14h18V12M12 26v-8h6v8"/></svg><span id="street"></span></div>
+<button class="go" type="submit">Yes, that’s the one</button><button class="alt" type="button" id="other">It’s a different address</button><p class="fine">You can add your upgrades next. Free. No obligation to buy or sell.</p></div>
+<div class="step" id="st-more"><h2>Any upgrades since you bought it?</h2><p>They can change your price range. Tap what fits, or skip this.</p>
+<fieldset><legend class="vh">Upgrades</legend><div class="ch" id="ups"></div></fieldset>
+<label class="f" for="nt"><div>Tell us about them <span>(optional)</span></div><textarea id="nt" name="upgrades" rows="3" maxlength="600" aria-describedby="nx"></textarea><span id="nx" class="eg">Example: new roof in 2023, quartz counters, both bathrooms redone</span></label>
+<fieldset><legend>Thinking about selling?</legend><div class="ch" id="when"></div></fieldset>
+<label class="f" for="sf"><div>Living area <span>(square feet, if you know it)</span></div><input id="sf" name="living_area" inputmode="numeric" maxlength="7" autocomplete="off"></label>
+<button class="go" type="submit" id="moreGo">Continue</button><div class="row"><button class="alt back" type="button">Back</button></div></div>
+<div class="step" id="st-who"><h2>Where should we send it?</h2>
+<label class="f" for="nm">Your name<input id="nm" name="name" maxlength="100" autocomplete="name"></label>
+<label class="f" for="em">Email<input id="em" name="email" type="email" autocomplete="email" inputmode="email"></label>
+<label class="f" for="ph"><div>Phone <span>(optional)</span></div><input id="ph" name="phone" type="tel" autocomplete="tel"></label>
+<button class="go" type="submit">Request my home value</button><div class="row"><button class="alt back" type="button">Back</button></div><p class="fine">We’ll only use this to get back to you about your home.</p></div>
+<p class="err" id="err" role="alert" hidden style="margin-top:12px"></p>
+</form>
+<div class="step" id="st-done" hidden tabindex="-1"><h2 id="ty"></h2><p id="tx"></p><p>Need him sooner? Call or text <a href="tel:{{CELL}}">{{CELLSHOW}}</a>.</p></div>
+</div></section>
+<section class="how"><h2>What goes into your number</h2><ul>
+<li><h3>What sold near you</h3><p>Recent sales of homes like yours, as close to your street as possible.</p></li>
+<li><h3>What you’ve upgraded</h3><p>A newer roof, a redone kitchen, a pool. These are what make your home different.</p></li>
+<li><h3>A straight answer</h3><p>You get a price range and what it’s based on. What you do with it is up to you.</p></li></ul></section>
+<section class="who"><div><img src="{{PHOTO}}" width="176" height="220" loading="lazy" alt="Scott Gaspard"><blockquote>“honest, non sugar-coated advice when we needed it.”<cite>K.B., Nicholson, 2020</cite></blockquote>
+<div class="num"><div><b>3,000<span>+</span></b>homes sold* by The Gaspard Team</div><div><b>400<span>+</span></b>reviews on Zillow and Google, 5-star rated</div></div></div></section>
+</main>
+<footer><strong>Scott Gaspard · The Gaspard Team · <span class="nw">Gaspard <i class="amp">&amp;</i> Co Real Estate</span></strong>
+<span>{{ADDRESS}} · Office <a href="tel:{{OFFICED}}">{{OFFICE}}</a></span>
+<span>A price opinion is a licensed agent’s opinion of market value. It is not an appraisal. *“Homes sold” counts each buyer and seller client represented.</span>
+<span>If your home is currently listed with another real estate broker, please disregard this page. It is not our intention to solicit the offerings of other brokers.</span>
+<span>Licensed by the Louisiana Real Estate Commission, brokerage license {{LICENSE}}. Equal Housing Opportunity. <a href="{{PRIVACY}}">Privacy</a></span></footer>
+<noscript><p style="padding:0 20px 24px;text-align:center">This form needs JavaScript. Please call or text us at {{CELLSHOW}}.</p></noscript>
+<script>{
+const API='{{API}}',T=window.hvT||'',TEST=T==='test';
+const $=i=>document.getElementById(i),val=i=>$(i).value.trim();
+const chips=(id,type,a)=>$(id).innerHTML=a.map((t,i)=>`<label><input type="${type}" name="${id}" id="${id}${i}" value="${t}"><span>${t}</span></label>`).join('');
+chips('ups','checkbox',['Kitchen','Bathrooms','Roof','Windows','Floors','AC or heat','Added space','Pool','Nothing major']);
+chips('when','radio',['Just curious','Within a year','Soon']);
+// known = opened from their own email link; street = the street on their card (may be missing); own = they type an address
+const S={known:false,first:'',street:'',visit:'',i:0,own:false,busy:false};
+const post=b=>fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}).then(r=>r.json());
+const path=()=>S.known?[S.own?'st-addr':'st-known','st-more','st-done']:['st-addr','st-more','st-who','st-done'];
+const all=['st-addr','st-known','st-more','st-who','st-done'];
+function show(focus){const p=path(),n=p.length-1,id=p[S.i];
+ all.forEach(x=>$(x).hidden=x!==id);$('err').hidden=true;
+ $('bar').innerHTML=p.slice(0,n).map((_,k)=>`<b class="${k<S.i?'on':''}"></b>`).join('');
+ $('bar').setAttribute('aria-label',S.i<n?`Step ${S.i+1} of ${n}`:'Finished');
+ $('art').setAttribute('class','s'+(S.i===n?3:S.i));
+ $('moreGo').textContent=S.known?'Request my home value':'Continue';
+ if(id==='st-done'){const w=S.known?S.first:val('nm').split(/\s+/)[0];$('ty').textContent=w?`Got it, ${w}. Thank you.`:'Got it. Thank you.';
+  $('tx').textContent=`Scott will get back to you within one business day about ${S.known&&!S.own?'your home on '+S.street:val('addr')}.`}
+ if(focus){const e=$(id).querySelector('h1,h2');e.tabIndex=-1;e.style.outline='none';e.focus({preventScroll:true});const y=document.querySelector('.hero').getBoundingClientRect().top;if(y<0)scrollBy({top:y,behavior:'smooth'});
+  if(S.visit&&S.i<n&&S.i)post({action:'step',visit:S.visit,step:S.i+1}).catch(()=>{})}}
+const bad=(m,i)=>{$('err').textContent=m;$('err').hidden=false;if(i)$(i).focus()};
+const picked=n=>[...document.querySelectorAll(`input[name="${n}"]:checked`)].map(x=>x.value);
+async function send(btn){
+ if(TEST)return true;
+ const b={action:'request',visit:S.visit,t:T,hp:$('hp').value,upgrades:picked('ups'),note:val('nt'),living_area:val('sf'),selling:picked('when')[0]||''};
+ if(!S.known||S.own)b.address=val('addr');
+ if(!S.known)Object.assign(b,{name:val('nm'),email:val('em'),phone:val('ph')});
+ S.busy=true;btn.disabled=true;let r;
+ try{r=await post(b)}catch(e){r=null}
+ S.busy=false;btn.disabled=false;
+ if(r&&r.ok){if(typeof gtag==='function')gtag('event','lead_home_value');return true}
+ bad(r&&r.error||'We couldn’t send that. Please try again, or call or text {{CELLSHOW}}.');return false}
+$('f').addEventListener('submit',async e=>{e.preventDefault();if(S.busy)return;const p=path(),id=p[S.i];
+ if(id==='st-addr'&&!/\S+\s+\S+/.test(val('addr')))return bad('Add your street address so we can find your home.','addr');
+ if(id==='st-who'){if(!val('nm'))return bad('Add your name.','nm');if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val('em')))return bad('Check your email address so we can send it.','em')}
+ if(S.i===p.length-2&&!await send($(id).querySelector('.go')))return;
+ S.i++;show(1)});
+document.querySelectorAll('.back').forEach(b=>b.onclick=()=>{S.i--;show(1)});
+$('other').onclick=()=>{S.own=true;show(1);$('addr').focus()};
+$('f').addEventListener('input',()=>$('err').hidden=true);
+let started=false;
+function start(d){if(started)return;started=true;
+ if(d){S.visit=d.visit||'';if(d.known){S.known=true;S.first=d.first_name||'';S.street=d.street||'';S.own=!d.street;
+  $('street').textContent='Your home on '+S.street;if(S.first)$('h0').textContent=$('h1').textContent=`Hi ${S.first}. What’s your home worth today?`}}
+ $('test').hidden=!TEST;$('ask').classList.remove('wait');show()}
+if(TEST)start({known:true,first_name:'Scott',street:'Sample Ave'});
+else{post({action:'open',t:T}).then(d=>{if(started){if(!S.known&&!d.known)S.visit=d.visit||''}else start(d)}).catch(()=>start());setTimeout(start,T?3500:0)}
+}</script></body></html>

@@ -524,6 +524,7 @@ def privacy_page():
           '<a href="https://tools.google.com/dlpage/gaoptout" rel="nofollow">tools.google.com/dlpage/gaoptout</a>.</p>'
           '<p>When you send us a form, we receive the name, phone, email and message you enter, and use them only to reply to you. '
           'We do not sell your information.</p>'
+          '<p>When you open a page from a link in one of our emails, we can see that you opened it and how far you got.</p>'
           f'<p>Questions? Call the office at <a href="tel:{digits(SITE["office_phone"])}">{OFFICE}</a>.</p>'
           '</section></div></main>\n')
     return s + footer() + tail()
@@ -1347,6 +1348,21 @@ def ask_page():
     return s + "</body>\n</html>\n"
 
 
+HOME_VALUE_URL = "https://dghhshflvogqxwjkrkev.supabase.co/functions/v1/home-value"
+
+
+def home_value_page():
+    """Opened from the home value button in the monthly Worth Knowing email: /home-value/?t=CODE (a past client's private
+    code; ?t=test shows sample details and saves nothing). Requests go to the CRM function "home-value", not Netlify Forms."""
+    s = open(os.path.join(ROOT, "templates", "home-value.html"), encoding="utf-8").read()
+    cell = LANDING["cell"]
+    for k, v in {"{{LOGO}}": img("/img/logo.svg"), "{{PHOTO}}": img("/email/scott-headshot.jpg"), "{{API}}": HOME_VALUE_URL,
+                 "{{CELL}}": digits(cell), "{{CELLSHOW}}": esc(cell), "{{OFFICED}}": digits(SITE["office_phone"]), "{{OFFICE}}": OFFICE,
+                 "{{ADDRESS}}": esc(FULL_ADDRESS), "{{LICENSE}}": esc(SITE["brokerage_license"]), "{{PRIVACY}}": page_url("privacy")}.items():
+        s = s.replace(k, v)
+    return s
+
+
 def unsubscribe_page():
     s = sign_head(f"Unsubscribe | {COMPANY}", "Stop the monthly report emails.")
     s += sign_bar() + '<main>'
@@ -1462,6 +1478,7 @@ def main():
     write("sell/index.html", sell_page())
     write("buy/index.html", buy_page())
     write("ask/index.html", ask_page())
+    write("home-value/index.html", home_value_page())
     write("unsubscribe/index.html", unsubscribe_page())
     write("confirm/index.html", confirm_page())
     write("start/index.html", start_page())
