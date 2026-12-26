@@ -522,8 +522,8 @@ def privacy_page():
           'and whether someone taps a phone number. Google Analytics uses cookies and collects information like your general location, '
           'device and the pages you view. It does not give us your name. You can learn more or opt out at '
           '<a href="https://tools.google.com/dlpage/gaoptout" rel="nofollow">tools.google.com/dlpage/gaoptout</a>.</p>'
-          '<p>When you send us a form, we receive the name, phone, email and message you enter, and use them only to reply to you. '
-          'We do not sell your information.</p>'
+          '<p>When you send us a form, we receive the name, phone, email and message you enter, and use them to reply to you and stay in touch. '
+          'We do not sell your information. You can unsubscribe from our marketing emails at any time.</p>'
           '<p>When you open a page from a link in one of our emails, we can see that you opened it and how far you got.</p>'
           f'<p>Questions? Call the office at <a href="tel:{digits(SITE["office_phone"])}">{OFFICE}</a>.</p>'
           '</section></div></main>\n')
