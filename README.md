@@ -45,6 +45,7 @@ The forms on the Gaspard Team page (contact and home value) use Netlify Forms. S
 | `/sell/`, `/buy/` | Café sign QR pages (not in the menu or sitemap). Sign-ups go to the company CRM, not Netlify Forms |
 | `/ask/`, `/unsubscribe/` | Opened from the button and footer links in the report emails |
 | `/drawing/` | Official rules for the monthly gift card drawing |
+| `/refer/` | Agent sign-up page: out-of-town agents join Scott's referral list (not in the menu or sitemap, not indexed). Sign-ups go to the company CRM as Agent Network cards |
 
 ## Agent portal (agents only)
 
