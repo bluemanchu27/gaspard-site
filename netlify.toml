@@ -12,3 +12,10 @@
   for = "/email/*.vcf"
   [headers.values]
     Content-Type = "text/vcard; charset=utf-8"
+
+# Hidden king cake RSVP page (invite-only link): never indexed, never cached by search engines.
+[[headers]]
+  for = "/kingcake/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+    Referrer-Policy = "no-referrer"
