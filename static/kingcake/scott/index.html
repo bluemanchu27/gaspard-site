@@ -46,6 +46,8 @@ legend{font-weight:500;font-size:15px;margin-bottom:6px}
 .times{display:flex;flex-wrap:wrap;gap:8px}
 .times label{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:6px;padding:0 14px;min-height:44px;font-weight:500;cursor:pointer}
 .times input{width:auto;min-height:0}
+.times label.full{opacity:.5;cursor:not-allowed;box-shadow:none;border-style:dashed}.times label.full em{font-style:normal;font-size:13px;color:var(--muted)}
+.allfull{border:1px solid var(--line);border-radius:6px;padding:12px 14px;margin:0;font-size:15px}.allfull a{color:var(--navy);font-weight:600}
 .times label:has(input:checked){border-color:var(--navy);color:var(--navy);box-shadow:inset 0 0 0 1px var(--navy)}
 button{font:600 16px Inter,sans-serif;min-height:48px;border:0;border-radius:6px;background:var(--red);color:#fff;cursor:pointer}
 .fine{font-size:13px;color:var(--muted);margin:0}
@@ -125,6 +127,7 @@ footer img{height:64px;display:block;margin:4px auto 8px}footer a{color:inherit;
         <label><input type="radio" id="t600" name="arrive" value="6:00">6:00</label>
       </div>
     </fieldset>
+    <p class="allfull" id="allfull" hidden>Every timeframe is full now. Please call or text Scott at <a href="tel:2253374663">225-337-4663</a>, and he&#39;ll help.</p>
     <label>Who invited you?
       <select id="agent" name="agent" required>
         <option value="">Choose your agent</option>
@@ -153,17 +156,31 @@ footer img{height:64px;display:block;margin:4px auto 8px}footer a{color:inherit;
   const f=document.getElementById('rsvp'),done=document.getElementById('done');
   const t0=Date.now(),err=document.getElementById('err'),go=document.getElementById('go');
   const API='https://dghhshflvogqxwjkrkev.supabase.co/functions/v1/kingcake-rsvp';
+  const allfull=document.getElementById('allfull');
+  const markFull=list=>{
+    const radios=[...f.querySelectorAll('input[name=arrive]')];
+    radios.forEach(r=>{const full=list.includes(r.value),lab=r.parentElement;
+      r.disabled=full;if(full)r.checked=false;lab.classList.toggle('full',full);
+      let em=lab.querySelector('em');if(full&&!em){em=document.createElement('em');em.textContent='Full';lab.append(' ',em);}if(!full&&em)em.remove();});
+    const open=radios.filter(r=>!r.disabled);
+    if(!open.length){allfull.hidden=false;go.hidden=true;}else{allfull.hidden=true;go.hidden=false;if(!open.some(r=>r.checked))open[0].checked=true;}
+  };
+  const tq=new URLSearchParams(location.search).get('test');
+  fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(tq?{action:'slots',test:tq}:{action:'slots'})})
+    .then(r=>r.json()).then(j=>{if(j&&Array.isArray(j.full))markFull(j.full);}).catch(()=>{});
   f.addEventListener('submit',async e=>{
     e.preventDefault();err.hidden=true;
     if(!f.reportValidity())return;
     const $=i=>document.getElementById(i).value;
-    const n=$('party'),t=f.querySelector('input[name=arrive]:checked').value;
+    const ck=f.querySelector('input[name=arrive]:checked');if(!ck){allfull.hidden=false;return;}
+    const n=$('party'),t=ck.value;
     const body={first:$('first'),last:$('last'),phone:$('phone'),email:$('email'),party:Number(n),arrive:t,agent:$('agent'),hp:$('hp'),ms:Date.now()-t0};
     const q=new URLSearchParams(location.search).get('test');if(q)body.test=q;
     go.disabled=true;go.textContent='Sending...';
     try{
       const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
       const j=await r.json().catch(()=>({}));
+      if(Array.isArray(j.full))markFull(j.full);
       if(!r.ok||!j.ok)throw new Error(j.error||'');
       document.getElementById('doneText').textContent=`Thanks, ${body.first}. We'll see your group of ${n} around ${t} PM on Thursday, January 21.`;
       f.style.display='none';done.style.display='block';
