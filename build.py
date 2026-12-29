@@ -877,19 +877,19 @@ def quick_read(m):
         return c[0].lower() + c[1:] if c else c
     items = []
     if "Median sale price" in st:
-        t = st["Median sale price"]; items.append(f'<li><strong>Median sale price:</strong> {esc(t["value"])}, {esc(low(t["change"]))}.</li>')
+        t = st["Median sale price"]; items.append(f'<li><strong>Median sale price</strong>{esc(t["value"])}, {esc(low(t["change"]))}.</li>')
     if "Homes sold" in st:
-        t = st["Homes sold"]; items.append(f'<li><strong>Homes sold:</strong> {esc(t["value"])}, {esc(low(t["change"]))}.</li>')
+        t = st["Homes sold"]; items.append(f'<li><strong>Homes sold</strong>{esc(t["value"])}, {esc(low(t["change"]))}.</li>')
     if "Months of supply" in st:
         t = st["Months of supply"]
         try:
             v = float(t["value"])  # label only when seller-leaning or balanced (Scott's rule); above 6, just the number
             kind = ", a seller's market (under 4)" if v < 4 else (", a balanced market (4 to 6)" if v <= 6 else "")
-            items.append(f'<li><strong>Months of supply:</strong> {esc(t["value"])}{kind}.</li>')
+            items.append(f'<li><strong>Months of supply</strong>{esc(t["value"])}{kind}.</li>')
         except ValueError:
             pass
     if "Days on market" in st:
-        t = st["Days on market"]; items.append(f'<li><strong>Days on market:</strong> {esc(t["value"])} ({esc(low(t["change"]))}).</li>')
+        t = st["Days on market"]; items.append(f'<li><strong>Days on market</strong>{esc(t["value"])} ({esc(low(t["change"]))}).</li>')
     jumps = [("numbers", "The numbers")]
     sr = m.get("series") or {}
     if sr.get("median_price"):
@@ -900,16 +900,19 @@ def quick_read(m):
         jumps.append(("by-parish", "By parish"))
     jumps.append(("source", "Source"))
     nav = " · ".join(f'<a href="#{i}">{esc(n)}</a>' for i, n in jumps)
-    return ('<aside class="qr" aria-labelledby="qrh"><h2 id="qrh">Quick read: {label}</h2><ul>{items}</ul>'
-            '<p class="qr-src">Greater Baton Rouge, {label} compared with {cmp}. Public GBRAR data, published {pub}.</p>'
-            '<nav class="qr-nav" aria-label="On this page"><span>On this page:</span> {nav}</nav></aside>').format(
-            label=esc(m["label"]), items="".join(items), cmp=esc(m["compare_label"]), pub=esc(m["published"]), nav=nav)
+    card = (f'<aside class="qr" aria-labelledby="qrh"><h2 id="qrh">Quick read · {esc(m["label"])}</h2><ul>{"".join(items)}</ul>'
+            f'<p class="qr-src">Greater Baton Rouge vs. {esc(m["compare_label"])}. Public GBRAR data, published {esc(m["published"])}.</p></aside>')
+    return card, f'<nav class="qr-nav" aria-label="On this page">Jump to: {nav}</nav>'
 
 
-QR_CSS = ('<style>.qr{background:#F7F3EC;border-left:4px solid var(--red);padding:22px 26px;margin:8px 0 34px}'
-          '.qr h2{font-size:clamp(22px,2.6vw,28px);margin:0 0 10px}.qr ul{margin:0;padding-left:20px;line-height:1.7}'
-          '.qr-src{font-size:13px;color:var(--muted);margin:12px 0 0}.qr-nav{font-size:14px;margin-top:12px}'
-          '.qr-nav span{color:var(--muted)}.qr-nav a{color:var(--navy)}</style>')
+QR_CSS = ('<style>.mk-hero-grid{display:grid;gap:36px;align-items:start}'
+          '@media(min-width:900px){.mk-hero-grid{grid-template-columns:1.1fr .9fr}}'
+          '.qr{background:rgba(255,255,255,.08);border-top:3px solid var(--red);padding:22px 24px;color:#fff}'
+          '.qr h2{color:#fff;font-size:13px;font-family:var(--sans,inherit);font-weight:600;letter-spacing:.14em;text-transform:uppercase;margin:0 0 12px}'
+          '.qr ul{margin:0;padding:0;list-style:none}.qr li{padding:9px 0;border-bottom:1px solid rgba(255,255,255,.14);font-size:16px;color:#E6EAF4}'
+          '.qr li:last-child{border-bottom:0}.qr li strong{display:block;font-weight:500;font-size:13px;color:#C9D3EA}'
+          '.qr-src{font-size:12px;color:#C9D3EA;margin:12px 0 0}'
+          '.qr-nav{font-size:14px;margin-top:28px;color:#C9D3EA}.qr-nav a{color:#fff;margin-right:4px}</style>')
 
 
 def market_page(m):
@@ -926,13 +929,15 @@ def market_page(m):
     ld = {"@context": "https://schema.org", "@type": "Article", "headline": title, "datePublished": m["published"],
           "url": url, "author": {"@id": ORG_ID}, "publisher": {"@id": ORG_ID},
           "about": "Greater Baton Rouge housing market", "isBasedOn": m.get("source_url", "")}
+    qr_card, qr_nav = quick_read(m)
     s += (MAG_CSS + '<main>'
-          f'<section class="mag-hero"><div class="wrap"><span class="eyebrow">Market report · {esc(m["label"])}</span>'
+          + QR_CSS +
+          f'<section class="mag-hero"><div class="wrap"><div class="mk-hero-grid"><div><span class="eyebrow">Market report · {esc(m["label"])}</span>'
           f'<h1>Greater Baton Rouge housing market, {esc(m["label"])}</h1>'
           f'<p class="dek">How {esc(m["label"])} compared with {esc(m["compare_label"])} across {esc(m["area"])}.</p>'
-          f'<p class="upd">Published {esc(m["published"])} by {COMPANY}</p></div></section>'
+          f'<p class="upd">Published {esc(m["published"])} by {COMPANY}</p>{qr_nav}</div>{qr_card}</div></div></section>'
           '<div class="wrap"><div class="mag-body">'
-          + QR_CSS + quick_read(m) +
+          +
           f'<section class="mag-sec" id="numbers"><span class="mag-kicker">The numbers</span><div class="mk-tiles">{tiles}</div>'
           f'<p class="mag-pull">{esc(m["summary"])}</p>{market_charts(m)}</section>'
           + parish +
