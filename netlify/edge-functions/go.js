@@ -6,7 +6,7 @@ export const PAGES = {
   'home-value': HOME + 'home-value/', sell: HOME + 'sell/', buy: HOME + 'buy/', 'buyer-guide': HOME + 'buyer-guide/', areas: HOME + 'areas/',
   google: 'https://search.google.com/local/writereview?placeid=ChIJ-Z020TS7JoYRaQ7Vzrv0plw',
   zillow: 'https://www.zillow.com/reviews/write/?s=X1-ZUyhm42tonp3ih_963mo',
-  refer: HOME + 'refer/', checklist: HOME + 'email/5-calls-checklist.pdf', card: HOME + 'email/scott-gaspard.vcf',
+  refer: HOME + 'refer/', checklist: HOME + 'email/5-calls-checklist.pdf', card: HOME + 'email/scott-gaspard.vcf', 'card-client': HOME + 'email/scott-gaspard-client.vcf',
   'gaspard-team': HOME + 'gaspard-team/', home: HOME, market: HOME + 'market/',
 };
 // Apps that fetch a link to draw its preview picture, search engines and scripts: passed on, never counted.
