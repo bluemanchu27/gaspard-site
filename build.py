@@ -856,10 +856,10 @@ def market_charts(m):
     sr = m.get("series") or {}
     out = ""
     if sr.get("median_price"):
-        out += ('<figure class="mag-chart"><h3>Median sale price, last 12 months</h3><p>Greater Baton Rouge, by month</p>'
+        out += ('<figure class="mag-chart" id="price-trend"><h3>Median sale price, last 12 months</h3><p>Greater Baton Rouge, by month</p>'
                 + line_chart(sr["months"], sr["median_price"], money, "Median sale price by month") + '</figure>')
     if sr.get("homes_sold"):
-        out += ('<figure class="mag-chart"><h3>Homes sold, last 12 months</h3><p>Greater Baton Rouge, by month</p>'
+        out += ('<figure class="mag-chart" id="sales-trend"><h3>Homes sold, last 12 months</h3><p>Greater Baton Rouge, by month</p>'
                 + line_chart(sr["months"], sr["homes_sold"], lambda v: f"{v:,.0f}", "Homes sold by month") + '</figure>')
     return out
 
@@ -868,6 +868,47 @@ def cta_band(text):
     return ('<section class="mag-cta"><div class="wrap"><div class="mag-body">'
             f'<h2>{esc(text)}</h2><p>Call {COMPANY} at <a href="tel:{digits(SITE["office_phone"])}">{OFFICE}</a>. '
             f'We\'ll put the right local agent on it.</p><a class="btn" href="{BASE}/agents/">Find an agent</a></div></div></section>')
+
+
+def quick_read(m):
+    """Short, dated, sourced summary at the top of a market page, built only from the month's numbers."""
+    st = {t["name"]: t for t in m["stats"]}
+    def low(c):
+        return c[0].lower() + c[1:] if c else c
+    items = []
+    if "Median sale price" in st:
+        t = st["Median sale price"]; items.append(f'<li><strong>Median sale price:</strong> {esc(t["value"])}, {esc(low(t["change"]))}.</li>')
+    if "Homes sold" in st:
+        t = st["Homes sold"]; items.append(f'<li><strong>Homes sold:</strong> {esc(t["value"])}, {esc(low(t["change"]))}.</li>')
+    if "Months of supply" in st:
+        t = st["Months of supply"]
+        try:
+            v = float(t["value"]); kind = "a seller's market (under 4)" if v < 4 else ("a buyer's market (over 6)" if v > 6 else "a balanced market (4 to 6)")
+            items.append(f'<li><strong>Months of supply:</strong> {esc(t["value"])}, {kind}.</li>')
+        except ValueError:
+            pass
+    if "Days on market" in st:
+        t = st["Days on market"]; items.append(f'<li><strong>Days on market:</strong> {esc(t["value"])} ({esc(low(t["change"]))}).</li>')
+    jumps = [("numbers", "The numbers")]
+    sr = m.get("series") or {}
+    if sr.get("median_price"):
+        jumps.append(("price-trend", "Price trend"))
+    if sr.get("homes_sold"):
+        jumps.append(("sales-trend", "Homes sold by month"))
+    if m.get("parishes"):
+        jumps.append(("by-parish", "By parish"))
+    jumps.append(("source", "Source"))
+    nav = " · ".join(f'<a href="#{i}">{esc(n)}</a>' for i, n in jumps)
+    return ('<aside class="qr" aria-labelledby="qrh"><h2 id="qrh">Quick read: {label}</h2><ul>{items}</ul>'
+            '<p class="qr-src">Greater Baton Rouge, {label} compared with {cmp}. Public GBRAR data, published {pub}.</p>'
+            '<nav class="qr-nav" aria-label="On this page"><span>On this page:</span> {nav}</nav></aside>').format(
+            label=esc(m["label"]), items="".join(items), cmp=esc(m["compare_label"]), pub=esc(m["published"]), nav=nav)
+
+
+QR_CSS = ('<style>.qr{background:#F7F3EC;border-left:4px solid var(--red);padding:22px 26px;margin:8px 0 34px}'
+          '.qr h2{font-size:clamp(22px,2.6vw,28px);margin:0 0 10px}.qr ul{margin:0;padding-left:20px;line-height:1.7}'
+          '.qr-src{font-size:13px;color:var(--muted);margin:12px 0 0}.qr-nav{font-size:14px;margin-top:12px}'
+          '.qr-nav span{color:var(--muted)}.qr-nav a{color:var(--navy)}</style>')
 
 
 def market_page(m):
@@ -879,7 +920,7 @@ def market_page(m):
     tiles = "".join(f'<div class="mk-tile{" lead" if i == 0 else ""}"><div class="mk-n">{esc(t["name"])}</div><div class="mk-v">{esc(t["value"])}</div>'
                     f'<div class="mk-c">{esc(t["change"])}</div></div>' for i, t in enumerate(m["stats"]))
     rows = "".join(f'<tr><td>{esc(p["name"])}</td><td>{esc(p["median"])} ({esc(p["median_change"])})</td><td>{esc(p["sold"])}</td></tr>' for p in m.get("parishes", []))
-    parish = (f'<section class="mag-sec"><span class="mag-kicker">By parish</span><h2>East Baton Rouge and Ascension</h2>'
+    parish = (f'<section class="mag-sec" id="by-parish"><span class="mag-kicker">By parish</span><h2>East Baton Rouge and Ascension</h2>'
               f'<table class="mk-table"><thead><tr><th>Parish</th><th>Median sale price</th><th>Homes sold</th></tr></thead><tbody>{rows}</tbody></table></section>') if rows else ""
     ld = {"@context": "https://schema.org", "@type": "Article", "headline": title, "datePublished": m["published"],
           "url": url, "author": {"@id": ORG_ID}, "publisher": {"@id": ORG_ID},
@@ -890,10 +931,11 @@ def market_page(m):
           f'<p class="dek">How {esc(m["label"])} compared with {esc(m["compare_label"])} across {esc(m["area"])}.</p>'
           f'<p class="upd">Published {esc(m["published"])} by {COMPANY}</p></div></section>'
           '<div class="wrap"><div class="mag-body">'
-          f'<section class="mag-sec"><span class="mag-kicker">The numbers</span><div class="mk-tiles">{tiles}</div>'
+          + QR_CSS + quick_read(m) +
+          f'<section class="mag-sec" id="numbers"><span class="mag-kicker">The numbers</span><div class="mk-tiles">{tiles}</div>'
           f'<p class="mag-pull">{esc(m["summary"])}</p>{market_charts(m)}</section>'
           + parish +
-          f'<p class="mk-src">{esc(m["source"])}'
+          f'<p class="mk-src" id="source">{esc(m["source"])}'
           + (f' <a href="{esc(m["source_url"])}" rel="noopener" target="_blank">See the GBRAR report</a>.' if m.get("source_url") else "")
           + f' Published by {COMPANY}, {esc(FULL_ADDRESS)}, {OFFICE}.</p>'
           f'<p class="mk-src"><a class="arrow" href="{BASE}/market/">All monthly market reports</a> &nbsp; <a class="arrow" href="{BASE}/areas/">Area guides</a></p>'
