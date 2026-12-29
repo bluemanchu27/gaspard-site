@@ -883,8 +883,9 @@ def quick_read(m):
     if "Months of supply" in st:
         t = st["Months of supply"]
         try:
-            v = float(t["value"]); kind = "a seller's market (under 4)" if v < 4 else ("a buyer's market (over 6)" if v > 6 else "a balanced market (4 to 6)")
-            items.append(f'<li><strong>Months of supply:</strong> {esc(t["value"])}, {kind}.</li>')
+            v = float(t["value"])  # label only when seller-leaning or balanced (Scott's rule); above 6, just the number
+            kind = ", a seller's market (under 4)" if v < 4 else (", a balanced market (4 to 6)" if v <= 6 else "")
+            items.append(f'<li><strong>Months of supply:</strong> {esc(t["value"])}{kind}.</li>')
         except ValueError:
             pass
     if "Days on market" in st:
