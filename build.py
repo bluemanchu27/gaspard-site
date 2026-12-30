@@ -174,7 +174,7 @@ def agent_ld(a):
     return ld_script(p)
 
 
-def head(title, desc, canonical="", noindex=False):
+def head(title, desc, canonical="", noindex=False, image="/img/office-sketch.jpg"):
     """Page head. Live site adds canonical, social preview (Open Graph) tags and, for private pages, noindex."""
     meta = ""
     if not PREVIEW:
@@ -185,7 +185,7 @@ def head(title, desc, canonical="", noindex=False):
         og_url = f'<meta property="og:url" content="{canonical}">\n' if canonical else ""
         meta += (f'<meta property="og:type" content="website">\n<meta property="og:site_name" content="{COMPANY}">\n'
                  f'<meta property="og:title" content="{title}">\n<meta property="og:description" content="{desc}">\n{og_url}'
-                 f'<meta property="og:image" content="{BASE}/img/office-sketch.jpg">\n<meta name="twitter:card" content="summary_large_image">\n')
+                 f'<meta property="og:image" content="{BASE}{image}">\n<meta name="twitter:card" content="summary_large_image">\n')
     return ('<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n'
             '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'
             f'<title>{title}</title>\n<meta name="description" content="{desc}">\n' + meta +
@@ -1139,7 +1139,8 @@ def market_page(m):
     url = f"{BASE}/market/{m['month']}/"
     title = f"Baton Rouge Housing Market: {m['label']}"
     s = head(f"{title} | {COMPANY}",
-             f"Greater Baton Rouge home sales for {m['label']}: median price, homes sold, days on market and supply, from {COMPANY}.", url)
+             f"Greater Baton Rouge home sales for {m['label']}: median price, homes sold, days on market and supply, from {COMPANY}.", url,
+             image=(f"/img/market/{m['month']}-share.png" if os.path.exists(os.path.join(STATIC, "img", "market", f"{m['month']}-share.png")) else "/img/office-sketch.jpg"))
     s += header("market")
     st = {t["name"]: t for t in m["stats"]}
     sr = m.get("series") or {}
