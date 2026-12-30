@@ -838,9 +838,9 @@ def line_chart(labels, values, fmt, label, color="#011E60"):
     da = f"M{Pa[0][0]:.1f},{H-B} L{Pa[0][0]:.1f},{Pa[0][1]:.1f}"
     for i in range(n - 1):
         p0, p1, p2, p3 = Pa[max(i - 1, 0)], Pa[i], Pa[i + 1], Pa[min(i + 2, n - 1)]
-        lo, hi = min(p1[1], p2[1]), max(p1[1], p2[1])
-        y1 = min(max(p1[1] + (p2[1] - p0[1]) / 6, lo), hi)
-        y2 = min(max(p2[1] - (p3[1] - p1[1]) / 6, lo), hi)
+        ya, yb = min(p1[1], p2[1]), max(p1[1], p2[1])
+        y1 = min(max(p1[1] + (p2[1] - p0[1]) / 6, ya), yb)
+        y2 = min(max(p2[1] - (p3[1] - p1[1]) / 6, ya), yb)
         da += (f" C{p1[0] + (p2[0] - p0[0]) / 6:.1f},{y1:.1f} "
                f"{p2[0] - (p3[0] - p1[0]) / 6:.1f},{y2:.1f} {p2[0]:.1f},{p2[1]:.1f}")
     da += f" L{Pa[-1][0]:.1f},{H-B} Z"
@@ -850,9 +850,9 @@ def line_chart(labels, values, fmt, label, color="#011E60"):
     d = f"M{P[0][0]:.1f},{P[0][1]:.1f}"
     for i in range(n - 1):  # Catmull-Rom to Bezier for a smooth line
         p0, p1, p2, p3 = P[max(i - 1, 0)], P[i], P[i + 1], P[min(i + 2, n - 1)]
-        lo, hi = min(p1[1], p2[1]), max(p1[1], p2[1])
-        c1 = (p1[0] + (p2[0] - p0[0]) / 6, min(max(p1[1] + (p2[1] - p0[1]) / 6, lo), hi))
-        c2 = (p2[0] - (p3[0] - p1[0]) / 6, min(max(p2[1] - (p3[1] - p1[1]) / 6, lo), hi))
+        ya, yb = min(p1[1], p2[1]), max(p1[1], p2[1])
+        c1 = (p1[0] + (p2[0] - p0[0]) / 6, min(max(p1[1] + (p2[1] - p0[1]) / 6, ya), yb))
+        c2 = (p2[0] - (p3[0] - p1[0]) / 6, min(max(p2[1] - (p3[1] - p1[1]) / 6, ya), yb))
         d += f" C{c1[0]:.1f},{c1[1]:.1f} {c2[0]:.1f},{c2[1]:.1f} {p2[0]:.1f},{p2[1]:.1f}"
     out += f'<path d="{d}" fill="none" stroke="{color}" stroke-width="3" stroke-linecap="round"/>'
     peak = values.index(max(values))
