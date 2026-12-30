@@ -817,7 +817,7 @@ MAG_CSS = ('<style>'
     '</style>')
 
 
-def line_chart(labels, values, fmt, label):
+def line_chart(labels, values, fmt, label, color="#011E60"):
     """Hand-drawn SVG line chart: navy line, red dot on the latest value, light grid, first/last/peak labels."""
     W, H, L, R, T, B = 720, 260, 64, 24, 20, 36
     lo, hi = min(values), max(values)
@@ -833,12 +833,14 @@ def line_chart(labels, values, fmt, label):
                 f'<text x="{L-10}" y="{Y(v)+4:.1f}" text-anchor="end" font-size="12" fill="#6B6B68">{esc(fmt(v))}</text>')
     pts = " ".join(f"{X(i):.1f},{Y(v):.1f}" for i, v in enumerate(values))
     area = f"{X(0):.1f},{H-B} " + pts + f" {X(n-1):.1f},{H-B}"
-    out += f'<polygon points="{area}" fill="#011E60" opacity="0.07"/>'
-    out += f'<polyline points="{pts}" fill="none" stroke="#011E60" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>'
+    gid = "g-" + re.sub(r"[^a-z]+", "-", label.lower()).strip("-")
+    out += (f'<defs><linearGradient id="{gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{color}" stop-opacity=".22"/>'
+            f'<stop offset="1" stop-color="{color}" stop-opacity="0"/></linearGradient></defs><polygon points="{area}" fill="url(#{gid})"/>')
+    out += f'<polyline points="{pts}" fill="none" stroke="{color}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>'
     peak = values.index(max(values))
     for i in sorted({0, peak, n - 1}):
         last = i == n - 1
-        out += f'<circle cx="{X(i):.1f}" cy="{Y(values[i]):.1f}" r="{6 if last else 4}" fill="{"#AD0908" if last else "#011E60"}"/>'
+        out += f'<circle cx="{X(i):.1f}" cy="{Y(values[i]):.1f}" r="{6 if last else 4}" fill="{"#AD0908" if last else color}"/>'
         anchor = "end" if last else ("start" if i == 0 else "middle")
         out += (f'<text x="{X(i):.1f}" y="{Y(values[i])-12:.1f}" text-anchor="{anchor}" font-size="14" font-weight="600" '
                 f'fill="{"#AD0908" if last else "#141414"}">{esc(fmt(values[i]))}</text>')
@@ -908,6 +910,19 @@ def supply_note(value):
     return "Seller's market (under 4)" if v < 4 else ("Balanced market (4 to 6)" if v <= 6 else "")
 
 
+def supply_gauge(value):
+    """Months-of-supply bar: under 4 and 4 to 6 are labeled; above 6 shows only the marker (Scott's rule)."""
+    try:
+        v = float(value)
+    except ValueError:
+        return ""
+    if v > 6:
+        return ""
+    pos = max(0.0, min(v, 8.0)) / 8.0 * 100
+    return (f'<div class="gauge" aria-hidden="true"><div class="g-bar"><span class="g-s"></span><span class="g-b"></span><span class="g-o"></span>'
+            f'<i style="left:{pos:.1f}%"></i></div><div class="g-lab"><span>Seller-leaning</span><span>Balanced</span><span></span></div></div>')
+
+
 MK_CSS = ('<style>'
   'main.mk{background:#fff}'
   '.mk .wrap{max-width:1160px}'
@@ -949,7 +964,7 @@ MK_CSS = ('<style>'
   '.mk td{padding:12px 0;border-bottom:1px solid #EEECE7;font-variant-numeric:tabular-nums}'
   '.mk-src{font-size:13px;color:var(--muted);max-width:80ch;line-height:1.6}'
   '.mk-more{display:flex;gap:26px;flex-wrap:wrap;margin-top:14px;font-size:14px}'
-  '</style>')
+  '.mk-top{position:relative;overflow:hidden}''.mk-top:before{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(1,30,96,.11) 1px,transparent 1.2px);background-size:22px 22px;-webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 55%,#000 100%);mask-image:linear-gradient(90deg,transparent 0%,#000 55%,#000 100%);pointer-events:none}''.mk-top .wrap{position:relative}''.mk-top:after{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:linear-gradient(90deg,var(--navy),#3F5FA8 60%,var(--red))}''.kpi.lead{background:linear-gradient(145deg,#011E60 0%,#1E3F8C 100%);border-color:transparent;box-shadow:0 18px 36px -22px rgba(1,30,96,.6)}''.kpi.lead .k{color:#C9D3EA}.kpi.lead .v{color:#fff}.kpi.lead .chip{background:rgba(255,255,255,.14);color:#fff}.kpi.lead .chip span{color:#C9D3EA}''@media(min-width:900px){.kpis{grid-template-columns:1.4fr 1fr 1fr 1fr 1fr}}''.kpi{transition:transform .2s}.kpi:hover{transform:translateY(-2px)}''.gauge{grid-column:1/-1;margin-top:8px}.g-bar{position:relative;display:grid;grid-template-columns:4fr 2fr 2fr;height:8px;border-radius:99px;overflow:visible}''.g-s{background:#F3D9D8;border-radius:99px 0 0 99px}.g-b{background:#CDD7EE}.g-o{background:#ECEAE4;border-radius:0 99px 99px 0}''.g-bar i{position:absolute;top:50%;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:#fff;border:3px solid var(--navy);box-shadow:0 2px 6px rgba(1,30,96,.3)}''.g-lab{display:grid;grid-template-columns:4fr 2fr 2fr;font-size:11px;color:var(--muted);margin-top:6px}''.mk-lead{position:relative;padding-left:22px;border-left:3px solid var(--red)}''.chart{background:linear-gradient(180deg,#fff 0%,#FBFAF7 100%)}''.mk-top{background:radial-gradient(900px 420px at 92% 8%,rgba(63,95,168,.16),transparent 60%),radial-gradient(700px 360px at 8% 100%,rgba(173,9,8,.08),transparent 60%),linear-gradient(180deg,#F6F3EC 0%,#FBFAF7 70%,#fff 100%)}''.kpi{border-top:4px solid var(--c,#011E60)}.kpi:nth-child(2){--c:#AD0908}.kpi:nth-child(3){--c:#C99A2E}.kpi:nth-child(4){--c:#3F5FA8}.kpi:nth-child(5){--c:#2F7D74}''.kpi .v{color:var(--c,#011E60)}.kpi.lead{border-top:0}''#trends{background:linear-gradient(180deg,#F3F5FA,#FBFAF7);margin-left:-28px;margin-right:-28px;padding:32px 28px;border-radius:20px}''.qr{border-top:4px solid transparent;background:linear-gradient(#fff,#fff) padding-box,linear-gradient(90deg,#011E60,#3F5FA8,#AD0908) border-box}''</style>')
 
 
 def market_page(m):
@@ -971,7 +986,7 @@ def market_page(m):
     if "Months of supply" in st:
         t = st["Months of supply"]; note = supply_note(t["value"])
         rows += (f'<div class="qr-row"><div class="qr-l">Months of supply</div><span></span><div class="qr-v">{esc(t["value"])}</div><div></div>'
-                 f'<div class="qr-n">{esc(note) if note else esc(t["change"])}</div></div>')
+                 f'<div class="qr-n">{esc(note) if note else esc(t["change"])}</div>{supply_gauge(t["value"])}</div>')
     if "Days on market" in st:
         t = st["Days on market"]
         rows += (f'<div class="qr-row"><div class="qr-l">Days on market</div><span></span><div class="qr-v">{esc(t["value"])}</div><div></div>'
@@ -980,14 +995,14 @@ def market_page(m):
             f'<p class="qr-src">Greater Baton Rouge vs. {esc(m["compare_label"])}. Public GBRAR data.</p></aside>')
     jumps = [("numbers", "The numbers")] + ([("trends", "12-month trends")] if sr else []) + ([("by-parish", "By parish")] if m.get("parishes") else []) + [("source", "Source")]
     jump = '<nav class="mk-jump" aria-label="On this page">' + "".join(f'<a href="#{i}">{esc(n)}</a>' for i, n in jumps) + '</nav>'
-    kpis = "".join(f'<div class="kpi"><div class="k">{esc(t["name"])}</div><div class="v">{esc(t["value"])}</div>{chip(t["change"], cmp_short)}</div>' for t in m["stats"])
+    kpis = "".join(f'<div class="kpi{" lead" if i == 0 else ""}"><div class="k">{esc(t["name"])}</div><div class="v">{esc(t["value"])}</div>{chip(t["change"], cmp_short)}</div>' for i, t in enumerate(m["stats"]))
     charts = ""
     if sr.get("median_price"):
         charts += ('<figure class="chart"><h3>Median sale price</h3><p>Greater Baton Rouge, last 12 months</p>'
                    + line_chart(sr["months"], sr["median_price"], money, "Median sale price by month") + '</figure>')
     if sr.get("homes_sold"):
         charts += ('<figure class="chart"><h3>Homes sold</h3><p>Greater Baton Rouge, last 12 months</p>'
-                   + line_chart(sr["months"], sr["homes_sold"], lambda v: f"{v:,.0f}", "Homes sold by month") + '</figure>')
+                   + line_chart(sr["months"], sr["homes_sold"], lambda v: f"{v:,.0f}", "Homes sold by month", "#3F5FA8") + '</figure>')
     prow = "".join(f'<tr><td>{esc(p["name"])}</td><td>{esc(p["median"])} ({esc(p["median_change"])})</td><td>{esc(p["sold"])}</td></tr>' for p in m.get("parishes", []))
     parish = (f'<section class="mk-sec" id="by-parish"><span class="mk-label">By parish</span><h2>Parish by parish</h2>'
               f'<table><thead><tr><th>Parish</th><th>Median sale price</th><th>Homes sold</th></tr></thead><tbody>{prow}</tbody></table></section>') if prow else ""
