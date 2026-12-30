@@ -953,8 +953,10 @@ def sold_bars(labels, values):
 
 
 
-def spark_line(values, w=132, h=40):
+def spark_line(values, w=132, h=40, dark=False):
     """Mini version of the price card: smooth gradient line, soft fill, red latest dot."""
+    if dark:
+        return _spark_dark(values, w, h)
     lo, hi = min(values), max(values)
     rng = (hi - lo) or 1
     n = len(values)
@@ -966,6 +968,39 @@ def spark_line(values, w=132, h=40):
             f'<path d="{d} L{P[-1][0]:.1f},{h} L{P[0][0]:.1f},{h} Z" fill="url(#sl-f)"/>'
             f'<path d="{d}" fill="none" stroke="url(#sl-l)" stroke-width="2.5" stroke-linecap="round"/>'
             f'<circle cx="{P[-1][0]:.1f}" cy="{P[-1][1]:.1f}" r="7" fill="#AD0908" opacity=".18"/><circle cx="{P[-1][0]:.1f}" cy="{P[-1][1]:.1f}" r="3.5" fill="#AD0908"/></svg>')
+
+
+def _spark_dark(values, w, h):
+    lo, hi = min(values), max(values)
+    rng = (hi - lo) or 1
+    n = len(values)
+    P = [(i * (w - 12) / (n - 1) + 4, h - 6 - (v - lo) * (h - 14) / rng) for i, v in enumerate(values)]
+    d = _smooth(P)
+    return (f'<svg class="spk" viewBox="0 0 {w} {h}" width="{w}" height="{h}" aria-hidden="true">'
+            '<defs><linearGradient id="sd-l" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#9DB6FF"/><stop offset=".75" stop-color="#fff"/><stop offset="1" stop-color="#FF8A86"/></linearGradient>'
+            '<linearGradient id="sd-f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7FA2FF" stop-opacity=".4"/><stop offset="1" stop-color="#7FA2FF" stop-opacity="0"/></linearGradient></defs>'
+            f'<path d="{d} L{P[-1][0]:.1f},{h} L{P[0][0]:.1f},{h} Z" fill="url(#sd-f)"/>'
+            f'<path d="{d}" fill="none" stroke="url(#sd-l)" stroke-width="2.5" stroke-linecap="round"/>'
+            f'<circle cx="{P[-1][0]:.1f}" cy="{P[-1][1]:.1f}" r="7" fill="#FF5A55" opacity=".3"/><circle cx="{P[-1][0]:.1f}" cy="{P[-1][1]:.1f}" r="3.5" fill="#FF5A55" stroke="#fff" stroke-width="1.5"/></svg>')
+
+
+def mini_compare(now, then, now_lbl, then_lbl, color):
+    """Two thin bars: this month vs a year ago."""
+    hi = max(now, then) or 1
+    row = lambda lbl, v, c, bold: (f'<div class="mc-r"><span>{esc(lbl)}</span><i style="width:{v/hi*100:.0f}%;background:{c}"></i>'
+                                   f'<b style="font-weight:{700 if bold else 500}">{v:g}</b></div>')
+    return '<div class="mc">' + row(now_lbl, now, color, True) + row(then_lbl, then, "#D9D6CE", False) + '</div>'
+
+
+def mini_gauge(value):
+    try:
+        v = float(str(value).replace(",", ""))
+    except ValueError:
+        return ""
+    if v > 6:
+        return ""
+    return (f'<div class="mg"><div class="mg-b"><span></span><span></span><span></span><i style="left:{min(v/8,1)*100:.1f}%"></i></div>'
+            '<div class="mg-l"><span>Seller-leaning</span><span>Balanced</span></div></div>')
 
 
 def spark_bars(values, w=132, h=40):
@@ -1097,7 +1132,7 @@ MK_CSS = ('<style>'
   '.mk td{padding:12px 0;border-bottom:1px solid #EEECE7;font-variant-numeric:tabular-nums}'
   '.mk-src{font-size:13px;color:var(--muted);max-width:80ch;line-height:1.6}'
   '.mk-more{display:flex;gap:26px;flex-wrap:wrap;margin-top:14px;font-size:14px}'
-  '.mk-top{position:relative;overflow:hidden}''.mk-top:before{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(1,30,96,.11) 1px,transparent 1.2px);background-size:22px 22px;-webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 55%,#000 100%);mask-image:linear-gradient(90deg,transparent 0%,#000 55%,#000 100%);pointer-events:none}''.mk-top .wrap{position:relative}''.mk-top:after{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:linear-gradient(90deg,var(--navy),#3F5FA8 60%,var(--red))}''.kpi.lead{background:linear-gradient(145deg,#011E60 0%,#1E3F8C 100%);border-color:transparent;box-shadow:0 18px 36px -22px rgba(1,30,96,.6)}''.kpi.lead .k{color:#C9D3EA}.kpi.lead .v{color:#fff}.kpi.lead .chip{background:rgba(255,255,255,.14);color:#fff}.kpi.lead .chip span{color:#C9D3EA}''@media(min-width:900px){.kpis{grid-template-columns:1.4fr 1fr 1fr 1fr 1fr}}''.kpi{transition:transform .2s}.kpi:hover{transform:translateY(-2px)}''.gauge{grid-column:1/-1;margin-top:8px}.g-bar{position:relative;display:grid;grid-template-columns:4fr 2fr 2fr;height:8px;border-radius:99px;overflow:visible}''.g-s{background:#F3D9D8;border-radius:99px 0 0 99px}.g-b{background:#CDD7EE}.g-o{background:#ECEAE4;border-radius:0 99px 99px 0}''.g-bar i{position:absolute;top:50%;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:#fff;border:3px solid var(--navy);box-shadow:0 2px 6px rgba(1,30,96,.3)}''.g-lab{display:grid;grid-template-columns:4fr 2fr 2fr;font-size:11px;color:var(--muted);margin-top:6px}''.mk-lead{position:relative;padding-left:22px;border-left:3px solid var(--red)}''.chart{background:linear-gradient(180deg,#fff 0%,#FBFAF7 100%)}''.mk-top{background:radial-gradient(900px 420px at 92% 8%,rgba(63,95,168,.16),transparent 60%),radial-gradient(700px 360px at 8% 100%,rgba(173,9,8,.08),transparent 60%),linear-gradient(180deg,#F6F3EC 0%,#FBFAF7 70%,#fff 100%)}''.kpi{border-top:4px solid var(--c,#011E60)}.kpi:nth-child(2){--c:#AD0908}.kpi:nth-child(3){--c:#C99A2E}.kpi:nth-child(4){--c:#3F5FA8}.kpi:nth-child(5){--c:#2F7D74}''.kpi .v{color:var(--c,#011E60)}.kpi.lead{border-top:0}''#trends{background:linear-gradient(180deg,#F3F5FA,#FBFAF7);margin-left:-28px;margin-right:-28px;padding:32px 28px;border-radius:20px}''.qr{border-top:4px solid transparent;background:linear-gradient(#fff,#fff) padding-box,linear-gradient(90deg,#011E60,#3F5FA8,#AD0908) border-box}''.mk .qr-v,.mk .kpi .v{font-family:var(--sans);font-weight:600;letter-spacing:-.025em}''.mk .qr-v{font-size:28px}.mk .kpi .v{font-size:36px}''.mk .kpi{border-radius:20px;border:1px solid #ECEAE5;border-top:1px solid #ECEAE5;box-shadow:0 1px 2px rgba(16,24,40,.04),0 8px 24px -16px rgba(16,24,40,.18)}''.mk .kpi .k{display:flex;align-items:center;gap:8px;text-transform:none;letter-spacing:0;font-size:13px;font-weight:500}''.mk .kpi .k:before{content:"";width:8px;height:8px;border-radius:50%;background:var(--c,#011E60)}''.mk .kpi.lead{border:0;border-radius:20px}.mk .kpi.lead .k:before{background:#fff}''.mk .qr{border-radius:24px;padding:24px 26px;box-shadow:0 30px 60px -30px rgba(1,30,96,.45)}''.mk .chart{border-radius:20px;border:1px solid #ECEAE5;background:#fff;box-shadow:0 8px 24px -18px rgba(16,24,40,.2)}''#trends{border-radius:28px}''.mk .chip{border-radius:8px;padding:4px 8px}''.mk h1{font-weight:500;letter-spacing:-.02em}''.mk-sec>h2{letter-spacing:-.01em}''.mk-jump a{background:rgba(255,255,255,.7);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}''.mk .chart.pf{background:radial-gradient(500px 260px at 85% 0%,rgba(127,162,255,.28),transparent 60%),linear-gradient(160deg,#011E60 0%,#0B2A78 60%,#1B3C92 100%);border:0;color:#fff;box-shadow:0 30px 60px -30px rgba(1,30,96,.6)}''.mk .chart.pf h3{color:#fff}.mk .chart.pf p{color:#AFC0E6}''.pf-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:6px}''.pf-now{text-align:right;line-height:1}.pf-now b{display:block;font-family:var(--sans);font-size:30px;font-weight:600;letter-spacing:-.02em;color:#fff}.pf-now span{font-size:12px;color:#FF8A86;font-weight:600;letter-spacing:.06em;text-transform:uppercase}''.mk .chart.pf .pf-foot{font-size:12px;color:#AFC0E6;margin:6px 0 4px}''.sb-key{display:flex;align-items:center;gap:8px;font-size:12px;color:#6B6B68;white-space:nowrap}.sb-key i{width:18px;border-top:2px dashed #C99A2E}''.mk .kpi.lead{background:radial-gradient(320px 180px at 90% 0%,rgba(127,162,255,.35),transparent 60%),linear-gradient(160deg,#011E60 0%,#0B2A78 60%,#1B3C92 100%);box-shadow:0 24px 48px -26px rgba(1,30,96,.65)}''.mk .kpi.lead .k:before{background:#FF5A55;box-shadow:0 0 0 4px rgba(255,90,85,.25)}''.mk .qr h2{display:flex;justify-content:space-between}.mk .qr h2 span{color:#AD0908}''.mk-jump a:hover{background:var(--navy);color:#fff}''.mk-lead{background:linear-gradient(90deg,#F3F5FA,transparent);padding:18px 22px;border-radius:0 16px 16px 0}''</style>')
+  '.mk-top{position:relative;overflow:hidden}''.mk-top:before{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(1,30,96,.11) 1px,transparent 1.2px);background-size:22px 22px;-webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 55%,#000 100%);mask-image:linear-gradient(90deg,transparent 0%,#000 55%,#000 100%);pointer-events:none}''.mk-top .wrap{position:relative}''.mk-top:after{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:linear-gradient(90deg,var(--navy),#3F5FA8 60%,var(--red))}''.kpi.lead{background:linear-gradient(145deg,#011E60 0%,#1E3F8C 100%);border-color:transparent;box-shadow:0 18px 36px -22px rgba(1,30,96,.6)}''.kpi.lead .k{color:#C9D3EA}.kpi.lead .v{color:#fff}.kpi.lead .chip{background:rgba(255,255,255,.14);color:#fff}.kpi.lead .chip span{color:#C9D3EA}''@media(min-width:900px){.kpis{grid-template-columns:1.4fr 1fr 1fr 1fr 1fr}}''.kpi{transition:transform .2s}.kpi:hover{transform:translateY(-2px)}''.gauge{grid-column:1/-1;margin-top:8px}.g-bar{position:relative;display:grid;grid-template-columns:4fr 2fr 2fr;height:8px;border-radius:99px;overflow:visible}''.g-s{background:#F3D9D8;border-radius:99px 0 0 99px}.g-b{background:#CDD7EE}.g-o{background:#ECEAE4;border-radius:0 99px 99px 0}''.g-bar i{position:absolute;top:50%;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:#fff;border:3px solid var(--navy);box-shadow:0 2px 6px rgba(1,30,96,.3)}''.g-lab{display:grid;grid-template-columns:4fr 2fr 2fr;font-size:11px;color:var(--muted);margin-top:6px}''.mk-lead{position:relative;padding-left:22px;border-left:3px solid var(--red)}''.chart{background:linear-gradient(180deg,#fff 0%,#FBFAF7 100%)}''.mk-top{background:radial-gradient(900px 420px at 92% 8%,rgba(63,95,168,.16),transparent 60%),radial-gradient(700px 360px at 8% 100%,rgba(173,9,8,.08),transparent 60%),linear-gradient(180deg,#F6F3EC 0%,#FBFAF7 70%,#fff 100%)}''.kpi{border-top:4px solid var(--c,#011E60)}.kpi:nth-child(2){--c:#AD0908}.kpi:nth-child(3){--c:#C99A2E}.kpi:nth-child(4){--c:#3F5FA8}.kpi:nth-child(5){--c:#2F7D74}''.kpi .v{color:var(--c,#011E60)}.kpi.lead{border-top:0}''#trends{background:linear-gradient(180deg,#F3F5FA,#FBFAF7);margin-left:-28px;margin-right:-28px;padding:32px 28px;border-radius:20px}''.qr{border-top:4px solid transparent;background:linear-gradient(#fff,#fff) padding-box,linear-gradient(90deg,#011E60,#3F5FA8,#AD0908) border-box}''.mk .qr-v,.mk .kpi .v{font-family:var(--sans);font-weight:600;letter-spacing:-.025em}''.mk .qr-v{font-size:28px}.mk .kpi .v{font-size:36px}''.mk .kpi{border-radius:20px;border:1px solid #ECEAE5;border-top:1px solid #ECEAE5;box-shadow:0 1px 2px rgba(16,24,40,.04),0 8px 24px -16px rgba(16,24,40,.18)}''.mk .kpi .k{display:flex;align-items:center;gap:8px;text-transform:none;letter-spacing:0;font-size:13px;font-weight:500}''.mk .kpi .k:before{content:"";width:8px;height:8px;border-radius:50%;background:var(--c,#011E60)}''.mk .kpi.lead{border:0;border-radius:20px}.mk .kpi.lead .k:before{background:#fff}''.mk .qr{border-radius:24px;padding:24px 26px;box-shadow:0 30px 60px -30px rgba(1,30,96,.45)}''.mk .chart{border-radius:20px;border:1px solid #ECEAE5;background:#fff;box-shadow:0 8px 24px -18px rgba(16,24,40,.2)}''#trends{border-radius:28px}''.mk .chip{border-radius:8px;padding:4px 8px}''.mk h1{font-weight:500;letter-spacing:-.02em}''.mk-sec>h2{letter-spacing:-.01em}''.mk-jump a{background:rgba(255,255,255,.7);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}''.mk .chart.pf{background:radial-gradient(500px 260px at 85% 0%,rgba(127,162,255,.28),transparent 60%),linear-gradient(160deg,#011E60 0%,#0B2A78 60%,#1B3C92 100%);border:0;color:#fff;box-shadow:0 30px 60px -30px rgba(1,30,96,.6)}''.mk .chart.pf h3{color:#fff}.mk .chart.pf p{color:#AFC0E6}''.pf-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:6px}''.pf-now{text-align:right;line-height:1}.pf-now b{display:block;font-family:var(--sans);font-size:30px;font-weight:600;letter-spacing:-.02em;color:#fff}.pf-now span{font-size:12px;color:#FF8A86;font-weight:600;letter-spacing:.06em;text-transform:uppercase}''.mk .chart.pf .pf-foot{font-size:12px;color:#AFC0E6;margin:6px 0 4px}''.sb-key{display:flex;align-items:center;gap:8px;font-size:12px;color:#6B6B68;white-space:nowrap}.sb-key i{width:18px;border-top:2px dashed #C99A2E}''.mk .kpi.lead{background:radial-gradient(320px 180px at 90% 0%,rgba(127,162,255,.35),transparent 60%),linear-gradient(160deg,#011E60 0%,#0B2A78 60%,#1B3C92 100%);box-shadow:0 24px 48px -26px rgba(1,30,96,.65)}''.mk .kpi.lead .k:before{background:#FF5A55;box-shadow:0 0 0 4px rgba(255,90,85,.25)}''.mk .qr h2{display:flex;justify-content:space-between}.mk .qr h2 span{color:#AD0908}''.mk-jump a:hover{background:var(--navy);color:#fff}''.mk-lead{background:linear-gradient(90deg,#F3F5FA,transparent);padding:18px 22px;border-radius:0 16px 16px 0}''.mk .kpi{position:relative;overflow:hidden;padding-top:22px;background:linear-gradient(160deg,color-mix(in srgb,var(--c) 11%,#fff) 0%,#fff 70%);border:1px solid color-mix(in srgb,var(--c) 18%,#fff)}''.mk .kpi:after{content:"";position:absolute;right:-40px;bottom:-40px;width:130px;height:130px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--c) 16%,transparent),transparent 70%);pointer-events:none}''.mk .kpi:before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:linear-gradient(90deg,var(--c),color-mix(in srgb,var(--c) 40%,#fff))}''.kpi-i{position:absolute;top:16px;right:16px;width:34px;height:34px;border-radius:11px;display:grid;place-items:center;color:var(--c,#011E60);background:color-mix(in srgb,var(--c,#011E60) 13%,#fff)}''.mk .kpi .k{padding-right:40px}''.kpi-m{margin-top:12px;opacity:.95}.kpi-m svg{display:block}''.mk .kpi.lead{--c:#FF5A55}.mk .kpi.lead:before{background:linear-gradient(90deg,#FF5A55,#7FA2FF)}.mk .kpi.lead:after{background:radial-gradient(circle,rgba(127,162,255,.35),transparent 70%)}''.mk .kpi.lead .kpi-i{background:rgba(255,255,255,.14);color:#fff}''.mk .kpi.lead{background:radial-gradient(320px 180px at 90% 0%,rgba(127,162,255,.35),transparent 60%),linear-gradient(160deg,#011E60 0%,#0B2A78 60%,#1B3C92 100%);border:0}''.mk .kpi:hover{transform:translateY(-3px);box-shadow:0 18px 36px -22px color-mix(in srgb,var(--c) 60%,transparent)}''.mk .kpi .k{padding-right:38px;font-size:12.5px;white-space:nowrap}''.mc{display:grid;gap:6px}.mc-r{display:grid;grid-template-columns:62px 1fr 28px;align-items:center;gap:8px;font-size:11px;color:#6B6B68}.mc-r i{display:block;height:7px;border-radius:99px}.mc-r b{color:#141414;text-align:right}''.mg-b{position:relative;display:grid;grid-template-columns:4fr 2fr 2fr;height:7px;border-radius:99px}.mg-b span:nth-child(1){background:#F3D9D8;border-radius:99px 0 0 99px}.mg-b span:nth-child(2){background:#BFE0DA}.mg-b span:nth-child(3){background:#ECEAE4;border-radius:0 99px 99px 0}''.mg-b i{position:absolute;top:50%;width:13px;height:13px;margin:-6.5px 0 0 -6.5px;border-radius:50%;background:#fff;border:3px solid #2F7D74}.mg-l{display:grid;grid-template-columns:4fr 4fr;font-size:10.5px;color:#6B6B68;margin-top:5px}''</style>')
 
 
 def market_page(m):
@@ -1128,7 +1163,33 @@ def market_page(m):
             f'<p class="qr-src">Greater Baton Rouge vs. {esc(m["compare_label"])}. Public GBRAR data.</p></aside>')
     jumps = [("numbers", "The numbers")] + ([("trends", "12-month trends")] if sr else []) + ([("by-parish", "By parish")] if m.get("parishes") else []) + [("source", "Source")]
     jump = '<nav class="mk-jump" aria-label="On this page">' + "".join(f'<a href="#{i}">{esc(n)}</a>' for i, n in jumps) + '</nav>'
-    kpis = "".join(f'<div class="kpi{" lead" if i == 0 else ""}"><div class="k">{esc(t["name"])}</div><div class="v">{esc(t["value"])}</div>{chip(t["change"], cmp_short)}</div>' for i, t in enumerate(m["stats"]))
+    ICON = {
+        "Median sale price": '<path d="M12 3v18M16.5 7.5c0-1.7-2-3-4.5-3s-4.5 1.3-4.5 3 2 2.6 4.5 3 4.5 1.3 4.5 3-2 3-4.5 3-4.5-1.3-4.5-3"/>',
+        "Homes sold": '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/><path d="M9 13l2 2 4-4"/>',
+        "Days on market": '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+        "Homes for sale": '<path d="M5 21V4M5 5h13l-2.5 4L18 13H5"/>',
+        "Months of supply": '<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+    }
+    def kpi_card(i, t):
+        ic = ICON.get(t["name"], "")
+        icon = f'<span class="kpi-i"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{ic}</svg></span>' if ic else ""
+        mini = ""
+        if t["name"] == "Median sale price" and sr.get("median_price"):
+            mini = '<div class="kpi-m">' + spark_line(sr["median_price"], 170, 38, dark=True) + '</div>'
+        elif t["name"] == "Homes sold" and sr.get("homes_sold"):
+            mini = '<div class="kpi-m">' + spark_bars(sr["homes_sold"], 120, 30) + '</div>'
+        elif t["name"] == "Days on market":
+            mt = re.match(r"\s*([\d,.]+)\s+a year ago", t["change"])
+            if mt:
+                mini = '<div class="kpi-m">' + mini_compare(float(t["value"].replace(",", "")), float(mt.group(1).replace(",", "")), "Now", "Year ago", "#C99A2E") + '</div>'
+        elif t["name"] == "Months of supply":
+            mg = mini_gauge(t["value"])
+            if mg:
+                mini = '<div class="kpi-m">' + mg + '</div>'
+        top_chip = "" if (t["name"] == "Days on market" and mini) else chip(t["change"], cmp_short)
+        return (f'<div class="kpi{" lead" if i == 0 else ""}">{icon}<div class="k">{esc(t["name"])}</div><div class="v">{esc(t["value"])}</div>'
+                f'{top_chip}{mini}</div>')
+    kpis = "".join(kpi_card(i, t) for i, t in enumerate(m["stats"]))
     charts = ""
     if sr.get("median_price"):
         mp = sr["median_price"]
