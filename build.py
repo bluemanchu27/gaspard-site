@@ -559,7 +559,7 @@ def signup_box(form_name, sender):
     return (f'<section class="mr" id="report" aria-labelledby="{p}-h">' + SIGNUP_CSS + '<div class="wrap"><div class="box">'
             '<span class="mr-eye">Free monthly report</span>'
             f'<h2 id="{p}-h">Your subdivision\'s market report, every month</h2>'
-            '<p class="mr-sub">What homes in your subdivision are selling for, how fast they sell, and what\'s for sale now. One short email a month.</p>'
+            '<p class="mr-sub">How homes in your neighborhood are selling. One short email a month.</p>'
             f'<form id="{p}" name="{form_name}" method="POST" action="{page_url("thanks-report")}" data-netlify="true" netlify-honeypot="company" novalidate>'
             f'<input type="hidden" name="form-name" value="{form_name}">'
             '<label class="hp">Leave this empty<input name="company" tabindex="-1" autocomplete="off"></label>'
