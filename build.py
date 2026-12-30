@@ -868,6 +868,90 @@ def line_chart(labels, values, fmt, label, color="#011E60"):
     return out + '</svg>'
 
 
+def _smooth(P):
+    """Smooth path through points; control points clamped so it never overshoots the data."""
+    d = f"M{P[0][0]:.1f},{P[0][1]:.1f}"
+    n = len(P)
+    for i in range(n - 1):
+        p0, p1, p2, p3 = P[max(i - 1, 0)], P[i], P[i + 1], P[min(i + 2, n - 1)]
+        ya, yb = min(p1[1], p2[1]), max(p1[1], p2[1])
+        y1 = min(max(p1[1] + (p2[1] - p0[1]) / 6, ya), yb)
+        y2 = min(max(p2[1] - (p3[1] - p1[1]) / 6, ya), yb)
+        d += f" C{p1[0] + (p2[0] - p0[0]) / 6:.1f},{y1:.1f} {p2[0] - (p3[0] - p1[0]) / 6:.1f},{y2:.1f} {p2[0]:.1f},{p2[1]:.1f}"
+    return d
+
+
+def _mon(lbl):
+    return lbl.split()[0][:3]
+
+
+def price_feature(labels, values):
+    """Dark feature card: glowing price line, every month dotted, latest in red."""
+    W, H, L, R, T, B = 600, 230, 18, 18, 34, 34
+    lo, hi = min(values), max(values)
+    pad = (hi - lo) * 0.25 or 1
+    lo2, hi2 = lo - pad, hi + pad
+    n = len(values)
+    X = lambda i: L + i * (W - L - R) / (n - 1)
+    Y = lambda v: T + (hi2 - v) * (H - T - B) / (hi2 - lo2)
+    P = [(X(i), Y(v)) for i, v in enumerate(values)]
+    d = _smooth(P)
+    out = (f'<svg viewBox="0 0 {W} {H}" role="img" aria-label="Median sale price by month, {esc(labels[0])} to {esc(labels[-1])}">'
+           '<defs><linearGradient id="pf-fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7FA2FF" stop-opacity=".45"/>'
+           '<stop offset="1" stop-color="#7FA2FF" stop-opacity="0"/></linearGradient>'
+           '<linearGradient id="pf-line" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#9DB6FF"/><stop offset=".75" stop-color="#fff"/><stop offset="1" stop-color="#FF8A86"/></linearGradient>'
+           '<filter id="pf-glow" x="-10%" y="-30%" width="120%" height="160%"><feGaussianBlur stdDeviation="4"/></filter></defs>')
+    out += f'<path d="{d} L{P[-1][0]:.1f},{H-B} L{P[0][0]:.1f},{H-B} Z" fill="url(#pf-fill)"/>'
+    out += f'<path d="{d}" fill="none" stroke="#7FA2FF" stroke-width="8" opacity=".55" filter="url(#pf-glow)"/>'
+    out += f'<path d="{d}" fill="none" stroke="url(#pf-line)" stroke-width="3.5" stroke-linecap="round"/>'
+    peak = values.index(hi)
+    low = values.index(lo)
+    for i, (x, y) in enumerate(P):
+        if i == n - 1:
+            out += f'<circle cx="{x:.1f}" cy="{y:.1f}" r="13" fill="#FF5A55" opacity=".25"/><circle cx="{x:.1f}" cy="{y:.1f}" r="6.5" fill="#FF5A55" stroke="#fff" stroke-width="2.5"/>'
+        else:
+            out += f'<circle cx="{x:.1f}" cy="{y:.1f}" r="3" fill="#fff" opacity=".85"/>'
+    for i, tag in ((peak, "High"), (low, "Low")):
+        if i in (n - 1,):
+            continue
+        x, y = P[i]
+        ty = y - 14 if tag == "High" else y + 22
+        anchor = "start" if i == 0 else "middle"
+        out += f'<text x="{x:.1f}" y="{ty:.1f}" text-anchor="{anchor}" font-size="13" font-weight="600" fill="#fff">{tag} {esc(money(values[i]))}</text>'
+    for i in range(n):
+        anchor = "start" if i == 0 else ("end" if i == n - 1 else "middle")
+        out += f'<text x="{X(i):.1f}" y="{H-8}" text-anchor="{anchor}" font-size="12" fill="{"#fff" if i == n - 1 else "#9FB0D6"}" font-weight="{600 if i == n - 1 else 400}">{esc(_mon(labels[i]))}</text>'
+    return out + '</svg>'
+
+
+def sold_bars(labels, values):
+    """Rounded monthly bars: gradient blue, busiest month labeled, latest month red, dashed 12-month average."""
+    W, H, L, R, T, B = 600, 250, 6, 6, 30, 34
+    n = len(values)
+    hi = max(values) * 1.12
+    slot = (W - L - R) / n
+    bw = slot * 0.62
+    Y = lambda v: T + (hi - v) * (H - T - B) / hi
+    avg = sum(values) / n
+    peak = values.index(max(values))
+    out = (f'<svg viewBox="0 0 {W} {H}" role="img" aria-label="Homes sold by month, {esc(labels[0])} to {esc(labels[-1])}">'
+           '<defs><linearGradient id="sb-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3F5FA8"/><stop offset="1" stop-color="#A9BBE6"/></linearGradient>'
+           '<linearGradient id="sb-pk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#011E60"/><stop offset="1" stop-color="#3F5FA8"/></linearGradient>'
+           '<linearGradient id="sb-r" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#AD0908"/><stop offset="1" stop-color="#E0605C"/></linearGradient></defs>')
+    for i, v in enumerate(values):
+        x = L + i * slot + (slot - bw) / 2
+        y = Y(v)
+        fill = "url(#sb-r)" if i == n - 1 else ("url(#sb-pk)" if i == peak else "url(#sb-g)")
+        out += f'<rect x="{x:.1f}" y="{y:.1f}" width="{bw:.1f}" height="{H-B-y:.1f}" rx="{min(8, bw/2):.1f}" fill="{fill}"/>'
+        strong = i in (peak, n - 1)
+        col = "#AD0908" if i == n - 1 else ("#011E60" if i == peak else "#6B7280")
+        out += f'<text x="{x+bw/2:.1f}" y="{y-7:.1f}" text-anchor="middle" font-size="{13 if strong else 11}" font-weight="{700 if strong else 500}" fill="{col}">{v:,}</text>'
+        out += f'<text x="{x+bw/2:.1f}" y="{H-10}" text-anchor="middle" font-size="12" fill="{"#AD0908" if i == n - 1 else "#6B6B68"}" font-weight="{600 if i == n - 1 else 400}">{esc(_mon(labels[i]))}</text>'
+    ya = Y(avg)
+    out += f'<line x1="{L}" x2="{W-R}" y1="{ya:.1f}" y2="{ya:.1f}" stroke="#C99A2E" stroke-width="1.5" stroke-dasharray="5 5"/>'
+    return out + '</svg>', round(avg)
+
+
 def money(v):
     return f"${v/1000:,.0f}K" if v < 1_000_000 else f"${v/1_000_000:.2f}M"
 
@@ -982,7 +1066,7 @@ MK_CSS = ('<style>'
   '.mk td{padding:12px 0;border-bottom:1px solid #EEECE7;font-variant-numeric:tabular-nums}'
   '.mk-src{font-size:13px;color:var(--muted);max-width:80ch;line-height:1.6}'
   '.mk-more{display:flex;gap:26px;flex-wrap:wrap;margin-top:14px;font-size:14px}'
-  '.mk-top{position:relative;overflow:hidden}''.mk-top:before{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(1,30,96,.11) 1px,transparent 1.2px);background-size:22px 22px;-webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 55%,#000 100%);mask-image:linear-gradient(90deg,transparent 0%,#000 55%,#000 100%);pointer-events:none}''.mk-top .wrap{position:relative}''.mk-top:after{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:linear-gradient(90deg,var(--navy),#3F5FA8 60%,var(--red))}''.kpi.lead{background:linear-gradient(145deg,#011E60 0%,#1E3F8C 100%);border-color:transparent;box-shadow:0 18px 36px -22px rgba(1,30,96,.6)}''.kpi.lead .k{color:#C9D3EA}.kpi.lead .v{color:#fff}.kpi.lead .chip{background:rgba(255,255,255,.14);color:#fff}.kpi.lead .chip span{color:#C9D3EA}''@media(min-width:900px){.kpis{grid-template-columns:1.4fr 1fr 1fr 1fr 1fr}}''.kpi{transition:transform .2s}.kpi:hover{transform:translateY(-2px)}''.gauge{grid-column:1/-1;margin-top:8px}.g-bar{position:relative;display:grid;grid-template-columns:4fr 2fr 2fr;height:8px;border-radius:99px;overflow:visible}''.g-s{background:#F3D9D8;border-radius:99px 0 0 99px}.g-b{background:#CDD7EE}.g-o{background:#ECEAE4;border-radius:0 99px 99px 0}''.g-bar i{position:absolute;top:50%;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:#fff;border:3px solid var(--navy);box-shadow:0 2px 6px rgba(1,30,96,.3)}''.g-lab{display:grid;grid-template-columns:4fr 2fr 2fr;font-size:11px;color:var(--muted);margin-top:6px}''.mk-lead{position:relative;padding-left:22px;border-left:3px solid var(--red)}''.chart{background:linear-gradient(180deg,#fff 0%,#FBFAF7 100%)}''.mk-top{background:radial-gradient(900px 420px at 92% 8%,rgba(63,95,168,.16),transparent 60%),radial-gradient(700px 360px at 8% 100%,rgba(173,9,8,.08),transparent 60%),linear-gradient(180deg,#F6F3EC 0%,#FBFAF7 70%,#fff 100%)}''.kpi{border-top:4px solid var(--c,#011E60)}.kpi:nth-child(2){--c:#AD0908}.kpi:nth-child(3){--c:#C99A2E}.kpi:nth-child(4){--c:#3F5FA8}.kpi:nth-child(5){--c:#2F7D74}''.kpi .v{color:var(--c,#011E60)}.kpi.lead{border-top:0}''#trends{background:linear-gradient(180deg,#F3F5FA,#FBFAF7);margin-left:-28px;margin-right:-28px;padding:32px 28px;border-radius:20px}''.qr{border-top:4px solid transparent;background:linear-gradient(#fff,#fff) padding-box,linear-gradient(90deg,#011E60,#3F5FA8,#AD0908) border-box}''.mk .qr-v,.mk .kpi .v{font-family:var(--sans);font-weight:600;letter-spacing:-.025em}''.mk .qr-v{font-size:28px}.mk .kpi .v{font-size:36px}''.mk .kpi{border-radius:20px;border:1px solid #ECEAE5;border-top:1px solid #ECEAE5;box-shadow:0 1px 2px rgba(16,24,40,.04),0 8px 24px -16px rgba(16,24,40,.18)}''.mk .kpi .k{display:flex;align-items:center;gap:8px;text-transform:none;letter-spacing:0;font-size:13px;font-weight:500}''.mk .kpi .k:before{content:"";width:8px;height:8px;border-radius:50%;background:var(--c,#011E60)}''.mk .kpi.lead{border:0;border-radius:20px}.mk .kpi.lead .k:before{background:#fff}''.mk .qr{border-radius:24px;padding:24px 26px;box-shadow:0 30px 60px -30px rgba(1,30,96,.45)}''.mk .chart{border-radius:20px;border:1px solid #ECEAE5;background:#fff;box-shadow:0 8px 24px -18px rgba(16,24,40,.2)}''#trends{border-radius:28px}''.mk .chip{border-radius:8px;padding:4px 8px}''.mk h1{font-weight:500;letter-spacing:-.02em}''.mk-sec>h2{letter-spacing:-.01em}''.mk-jump a{background:rgba(255,255,255,.7);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}''</style>')
+  '.mk-top{position:relative;overflow:hidden}''.mk-top:before{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(1,30,96,.11) 1px,transparent 1.2px);background-size:22px 22px;-webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 55%,#000 100%);mask-image:linear-gradient(90deg,transparent 0%,#000 55%,#000 100%);pointer-events:none}''.mk-top .wrap{position:relative}''.mk-top:after{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:linear-gradient(90deg,var(--navy),#3F5FA8 60%,var(--red))}''.kpi.lead{background:linear-gradient(145deg,#011E60 0%,#1E3F8C 100%);border-color:transparent;box-shadow:0 18px 36px -22px rgba(1,30,96,.6)}''.kpi.lead .k{color:#C9D3EA}.kpi.lead .v{color:#fff}.kpi.lead .chip{background:rgba(255,255,255,.14);color:#fff}.kpi.lead .chip span{color:#C9D3EA}''@media(min-width:900px){.kpis{grid-template-columns:1.4fr 1fr 1fr 1fr 1fr}}''.kpi{transition:transform .2s}.kpi:hover{transform:translateY(-2px)}''.gauge{grid-column:1/-1;margin-top:8px}.g-bar{position:relative;display:grid;grid-template-columns:4fr 2fr 2fr;height:8px;border-radius:99px;overflow:visible}''.g-s{background:#F3D9D8;border-radius:99px 0 0 99px}.g-b{background:#CDD7EE}.g-o{background:#ECEAE4;border-radius:0 99px 99px 0}''.g-bar i{position:absolute;top:50%;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:#fff;border:3px solid var(--navy);box-shadow:0 2px 6px rgba(1,30,96,.3)}''.g-lab{display:grid;grid-template-columns:4fr 2fr 2fr;font-size:11px;color:var(--muted);margin-top:6px}''.mk-lead{position:relative;padding-left:22px;border-left:3px solid var(--red)}''.chart{background:linear-gradient(180deg,#fff 0%,#FBFAF7 100%)}''.mk-top{background:radial-gradient(900px 420px at 92% 8%,rgba(63,95,168,.16),transparent 60%),radial-gradient(700px 360px at 8% 100%,rgba(173,9,8,.08),transparent 60%),linear-gradient(180deg,#F6F3EC 0%,#FBFAF7 70%,#fff 100%)}''.kpi{border-top:4px solid var(--c,#011E60)}.kpi:nth-child(2){--c:#AD0908}.kpi:nth-child(3){--c:#C99A2E}.kpi:nth-child(4){--c:#3F5FA8}.kpi:nth-child(5){--c:#2F7D74}''.kpi .v{color:var(--c,#011E60)}.kpi.lead{border-top:0}''#trends{background:linear-gradient(180deg,#F3F5FA,#FBFAF7);margin-left:-28px;margin-right:-28px;padding:32px 28px;border-radius:20px}''.qr{border-top:4px solid transparent;background:linear-gradient(#fff,#fff) padding-box,linear-gradient(90deg,#011E60,#3F5FA8,#AD0908) border-box}''.mk .qr-v,.mk .kpi .v{font-family:var(--sans);font-weight:600;letter-spacing:-.025em}''.mk .qr-v{font-size:28px}.mk .kpi .v{font-size:36px}''.mk .kpi{border-radius:20px;border:1px solid #ECEAE5;border-top:1px solid #ECEAE5;box-shadow:0 1px 2px rgba(16,24,40,.04),0 8px 24px -16px rgba(16,24,40,.18)}''.mk .kpi .k{display:flex;align-items:center;gap:8px;text-transform:none;letter-spacing:0;font-size:13px;font-weight:500}''.mk .kpi .k:before{content:"";width:8px;height:8px;border-radius:50%;background:var(--c,#011E60)}''.mk .kpi.lead{border:0;border-radius:20px}.mk .kpi.lead .k:before{background:#fff}''.mk .qr{border-radius:24px;padding:24px 26px;box-shadow:0 30px 60px -30px rgba(1,30,96,.45)}''.mk .chart{border-radius:20px;border:1px solid #ECEAE5;background:#fff;box-shadow:0 8px 24px -18px rgba(16,24,40,.2)}''#trends{border-radius:28px}''.mk .chip{border-radius:8px;padding:4px 8px}''.mk h1{font-weight:500;letter-spacing:-.02em}''.mk-sec>h2{letter-spacing:-.01em}''.mk-jump a{background:rgba(255,255,255,.7);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}''.mk .chart.pf{background:radial-gradient(500px 260px at 85% 0%,rgba(127,162,255,.28),transparent 60%),linear-gradient(160deg,#011E60 0%,#0B2A78 60%,#1B3C92 100%);border:0;color:#fff;box-shadow:0 30px 60px -30px rgba(1,30,96,.6)}''.mk .chart.pf h3{color:#fff}.mk .chart.pf p{color:#AFC0E6}''.pf-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:6px}''.pf-now{text-align:right;line-height:1}.pf-now b{display:block;font-family:var(--sans);font-size:30px;font-weight:600;letter-spacing:-.02em;color:#fff}.pf-now span{font-size:12px;color:#FF8A86;font-weight:600;letter-spacing:.06em;text-transform:uppercase}''.mk .chart.pf .pf-foot{font-size:12px;color:#AFC0E6;margin:6px 0 4px}''.sb-key{display:flex;align-items:center;gap:8px;font-size:12px;color:#6B6B68;white-space:nowrap}.sb-key i{width:18px;border-top:2px dashed #C99A2E}''</style>')
 
 
 def market_page(m):
@@ -1016,11 +1100,15 @@ def market_page(m):
     kpis = "".join(f'<div class="kpi{" lead" if i == 0 else ""}"><div class="k">{esc(t["name"])}</div><div class="v">{esc(t["value"])}</div>{chip(t["change"], cmp_short)}</div>' for i, t in enumerate(m["stats"]))
     charts = ""
     if sr.get("median_price"):
-        charts += ('<figure class="chart"><h3>Median sale price</h3><p>Greater Baton Rouge, last 12 months</p>'
-                   + line_chart(sr["months"], sr["median_price"], money, "Median sale price by month") + '</figure>')
+        mp = sr["median_price"]
+        charts += ('<figure class="chart pf"><div class="pf-head"><div><h3>Median sale price</h3><p>Greater Baton Rouge, last 12 months</p></div>'
+                   f'<div class="pf-now"><b>{esc(money(mp[-1]))}</b><span>{esc(_mon(sr["months"][-1]))}</span></div></div>'
+                   + price_feature(sr["months"], mp)
+                   + f'<p class="pf-foot">12-month range {esc(money(min(mp)))} to {esc(money(max(mp)))}</p></figure>')
     if sr.get("homes_sold"):
-        charts += ('<figure class="chart"><h3>Homes sold</h3><p>Greater Baton Rouge, last 12 months</p>'
-                   + line_chart(sr["months"], sr["homes_sold"], lambda v: f"{v:,.0f}", "Homes sold by month", "#3F5FA8") + '</figure>')
+        svg, avg = sold_bars(sr["months"], sr["homes_sold"])
+        charts += ('<figure class="chart sb"><div class="pf-head"><div><h3>Homes sold</h3><p>Greater Baton Rouge, last 12 months</p></div>'
+                   f'<div class="sb-key"><i></i>12-month average {avg:,}</div></div>' + svg + '</figure>')
     prow = "".join(f'<tr><td>{esc(p["name"])}</td><td>{esc(p["median"])} ({esc(p["median_change"])})</td><td>{esc(p["sold"])}</td></tr>' for p in m.get("parishes", []))
     parish = (f'<section class="mk-sec" id="by-parish"><span class="mk-label">By parish</span><h2>Parish by parish</h2>'
               f'<table><thead><tr><th>Parish</th><th>Median sale price</th><th>Homes sold</th></tr></thead><tbody>{prow}</tbody></table></section>') if prow else ""
