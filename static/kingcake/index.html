@@ -62,7 +62,7 @@ footer{border-top:1px solid var(--line);max-width:1100px;margin:0 auto;padding:1
     <h1>King Cake Tasting</h1>
     <p class="lede">Ever wanted to taste these hard-to-find king cakes? We'll have them all in one place, and we'd love to see you! Coffee and tea, too.</p>
     <div class="when">
-      <div><b>When</b><span>Thursday, January 21, 2027<br>3:30 to 6:30 PM<br><strong>Pick your timeframe</strong></span></div>
+      <div><b>When</b><span>Wednesday, January 20, 2027<br>3:30 to 6:30 PM<br><strong>Pick your timeframe</strong></span></div>
       <div><b>Where</b><span>Gaspard <span class="amp">&amp;</span> Co Real Estate<br>6624 Jones Creek Rd., Baton Rouge, LA 70817</span></div>
       <div><b>RSVP by</b><span>Monday, January 18, at noon</span></div>
     </div>
@@ -150,7 +150,7 @@ footer{border-top:1px solid var(--line);max-width:1100px;margin:0 auto;padding:1
       const j=await r.json().catch(()=>({}));
       if(Array.isArray(j.full))markFull(j.full);
       if(!r.ok||!j.ok)throw new Error(j.error||'');
-      document.getElementById('doneText').textContent=`Thanks, ${body.first}. We'll see your group of ${n} around ${t} PM on Thursday, January 21.`;
+      document.getElementById('doneText').textContent=`Thanks, ${body.first}. We'll see your group of ${n} around ${t} PM on Wednesday, January 20.`;
       f.style.display='none';done.style.display='block';
     }catch(x){err.textContent=x.message||'Something went wrong. Please try again, or call the office at 225-480-9100.';err.hidden=false;go.disabled=false;go.textContent='RSVP';}
   });

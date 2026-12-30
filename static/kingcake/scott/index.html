@@ -9,7 +9,7 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://gaspardandcorealestate.com/kingcake/scott/">
 <meta property="og:title" content="Scott Gaspard invites you to a King Cake Tasting">
-<meta property="og:description" content="Thursday, Jan 21, 3:30 to 6:30 PM. Tap to RSVP.">
+<meta property="og:description" content="Wednesday, Jan 20, 3:30 to 6:30 PM. Tap to RSVP.">
 <meta property="og:image" content="https://gaspardandcorealestate.com/kingcake/scott/preview.png">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="1200">
 <meta name="twitter:card" content="summary_large_image">
@@ -93,7 +93,7 @@ footer img{height:64px;display:block;margin:4px auto 8px}footer a{color:inherit;
     <h1>King Cake<span>Tasting</span></h1>
     <p class="lede">Ever wanted to taste these hard-to-find king cakes? We'll have them all in one place, and we'd love to see you! Coffee and tea, too.</p>
     <div class="when">
-      <div><b>When</b><span>Thursday, January 21, 2027<br>3:30 to 6:30 PM<br><strong>Pick your timeframe</strong></span></div>
+      <div><b>When</b><span>Wednesday, January 20, 2027<br>3:30 to 6:30 PM<br><strong>Pick your timeframe</strong></span></div>
       <div><b>Where</b><span>Gaspard <span class="amp">&amp;</span> Co Real Estate<br>6624 Jones Creek Rd., Baton Rouge, LA 70817</span></div>
       <div><b>RSVP by</b><span>Monday, January 18, at noon</span></div>
     </div>
@@ -182,7 +182,7 @@ footer img{height:64px;display:block;margin:4px auto 8px}footer a{color:inherit;
       const j=await r.json().catch(()=>({}));
       if(Array.isArray(j.full))markFull(j.full);
       if(!r.ok||!j.ok)throw new Error(j.error||'');
-      document.getElementById('doneText').textContent=`Thanks, ${body.first}. We'll see your group of ${n} around ${t} PM on Thursday, January 21.`;
+      document.getElementById('doneText').textContent=`Thanks, ${body.first}. We'll see your group of ${n} around ${t} PM on Wednesday, January 20.`;
       f.style.display='none';done.style.display='block';
     }catch(x){err.textContent=x.message||'Something went wrong. Please try again, or call the office at 225-480-9100.';err.hidden=false;go.disabled=false;go.textContent='RSVP';}
   });
