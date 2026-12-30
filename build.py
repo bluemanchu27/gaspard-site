@@ -1603,14 +1603,14 @@ def sign_js(side, consent):
 
 
 def sell_page():
-    s = sign_head(f"Selling a home in 2027? Start here. | {COMPANY}", "Free monthly report for your subdivision: what sold, for how much, and how fast.")
+    s = sign_head(f"Selling a home in 2027? Start here. | {COMPANY}", "Free monthly report: how homes in your neighborhood are selling.")
     s += sign_bar() + '<main>'
     s += ('<div class="eb">For homeowners</div>'
           '<h1>Selling a home in 2027?<br><em>Start here.</em></h1><p class="m" style="margin-top:6px">Free. No obligation to buy or sell. Unsubscribe any time.</p>' + seller_quiz())
     s += ('<h2>Get this for your neighborhood</h2>'
-          '<p class="m">What sold in your subdivision, for how much, and how fast. Free, by email, usually within one business day, then once a month.</p>'
+          '<p class="m">How homes in your neighborhood are selling. Free, by email, usually within one business day, then once a month.</p>'
           f'<div class="pk"><img src="{img("/img/report-example-seller.jpg")}" alt="Example of the neighborhood report email" width="900" height="1344" loading="lazy"></div>'
-          '<div class="pkc">Example report with sample numbers. Yours will show your subdivision.</div>'
+          '<div class="pkc">Example report with sample numbers. Yours shows your neighborhood if it\'s on our list, or the Baton Rouge area.</div>'
           '<div class="ends">Every report ends with<br><span class="pill">Want to know what your house is worth? Just&nbsp;ask</span></div>')
     s += sign_form("seller") + '</main>' + sign_footer()
     return s + "</body>\n</html>\n"
@@ -1748,7 +1748,7 @@ def start_page():
           '<div class="eb">Buyers &amp; sellers</div>'
           '<h1>Buying or selling a home in 2027?<br><em>Start here.</em></h1><p class="m" style="margin-top:6px">Free. No obligation to buy or sell. Unsubscribe any time.</p>'
           '<p class="m" style="margin-top:6px">Which one are you?</p>'
-          '<a class="ch sel" href="/sell/"><b>Thinking of selling <span>→</span></b><i>Your neighborhood report: what sold, for how much, and how fast.</i></a>'
+          '<a class="ch sel" href="/sell/"><b>Thinking of selling <span>→</span></b><i>Your neighborhood report: how homes in your neighborhood are selling.</i></a>'
           '<a class="ch sel" href="/buy/"><b>Thinking of buying <span>→</span></b><i>The monthly market, our buyer guide, and a buying tip.</i></a>'
           '<p class="both">Thinking of both? Start with selling. We\'ll help with the rest.</p>'
           '<div class="gw"><div class="w1">Either way, sign up for the free monthly email and you\'re entered to win a</div><div class="w2">$25 Cafe Verdino gift card</div>'
