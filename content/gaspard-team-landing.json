@@ -40,7 +40,7 @@
         "quote": "He knows Baton Rouge… knows his stuff when it comes to different neighborhoods.",
         "client": "A.M.E.",
         "place": "City Park",
-        "year": "2025"
+        "year": ""
       },
       {
         "heading": "Priced right, sold fast",
@@ -56,7 +56,7 @@
         "quote": "very responsive, communicative and helpful.",
         "client": "S.M.",
         "place": "University Gardens",
-        "year": "2025"
+        "year": ""
       },
       {
         "heading": "Straight advice, and no pressure",
@@ -64,7 +64,7 @@
         "quote": "honest, non sugar-coated advice when we needed it.",
         "client": "K.B.",
         "place": "Nicholson",
-        "year": "2020"
+        "year": ""
       },
       {
         "heading": "We handle it when you can't be there",
@@ -72,7 +72,7 @@
         "quote": "He had everything covered even after we had left.",
         "client": "K.H.",
         "place": "Sherwood Forest",
-        "year": "2025"
+        "year": ""
       },
       {
         "heading": "We know the right people",
@@ -80,11 +80,32 @@
         "quote": "He has an extensive network of Contractors and Vendors.",
         "client": "B.F.",
         "place": "Highland-Perkins",
-        "year": "2021"
+        "year": ""
       }
     ],
     "cta_lead": "Thinking about selling?",
     "cta_link": "Find out what your home is worth.",
-    "footnote": "*\"Homes sold\" counts each buyer and seller client represented."
+    "footnote": "*\"Homes sold\" counts each buyer and seller client represented.",
+    "more_heading": "Trusted, move after move",
+    "more": [
+      {
+        "quote": "After 10 years and multiple real estate transactions together, there's no one I'd rather have in my corner.",
+        "client": "C.N.",
+        "place": "Mayfair",
+        "source": "Zillow"
+      },
+      {
+        "quote": "There is absolutely no one else I would trust to buy or sell my home!",
+        "client": "T.T.",
+        "place": "Denham Springs",
+        "source": "Zillow"
+      },
+      {
+        "quote": "Scott has closed many properties for us over the past 25 years.",
+        "client": "F.M.",
+        "place": "Buyer and seller",
+        "source": "Zillow"
+      }
+    ]
   }
 }
