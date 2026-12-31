@@ -361,10 +361,24 @@ def agents_page():
             pic = (f'<a href="{link}"><img class="group" src="{img(t["photo"])}" alt="{esc(t.get("photo_caption", t["name"]))}" loading="lazy"></a>'
                    if t.get("photo") else '<div class="placeholder">Team photo coming soon</div>')
             s += (f'<div class="team"><h3 class="label">{esc(t["name"])}</h3>{pic}'
-                  f'<p style="margin:16px 0 0"><a class="arrow" href="{link}">Meet the team</a></p></div>')
+                  f'<p style="margin:16px 0 0;display:flex;flex-wrap:wrap;gap:8px 28px"><a class="arrow" href="{link}">Meet the team</a>' + team_full_link(t) + '</p></div>')
         s += '</div></section>'
     s += '</div></main>\n'
     return s + footer() + tail()
+
+
+SHOW_TEAM_LINKS = False  # Kenny-only launch: team and team-member "full page" links wait until every agent's page is ready
+
+
+def team_full_link(t):
+    """Each team card gets the same second link: the team's own website, or the team's page on this site."""
+    if not SHOW_TEAM_LINKS:
+        return ""
+    if t.get("website", "").strip():
+        return f'<a class="arrow" href="{esc(t["website"])}" target="_blank" rel="noopener">Visit the team\'s website</a>'
+    if t["slug"] == LANDING_TEAM:
+        return f'<a class="arrow" href="{page_url("gaspard-team")}">Visit the team\'s page</a>'
+    return ""
 
 
 def team_page(t):
@@ -394,7 +408,7 @@ def curly(q):
     return "\u201c" + q + "\u201d"
 
 def reviews_html(a):
-    quotes = [r for r in a.get("reviews", []) if r.get("quote", "").strip()]
+    quotes = [r for r in a.get("reviews", []) if r.get("quote", "").strip() and not r.get("pending")]  # pending = client hasn't OK'd it
     links = [l for l in a.get("review_links", []) if l.get("url", "").strip()]
     if not quotes and not links:
         return ""
@@ -424,12 +438,14 @@ def agent_page(a):
         rows += f'<div><span>Email</span><span style="overflow-wrap:anywhere"><a href="mailto:{e}">{e}</a></span></div>'
     rows += f'<div><span>Office</span><span>{OFFICE}</span></div>'
     callnum = mobile or SITE["office_phone"]
+    fp, fp_label, fp_out = full_page(a)
+    fp_link = (f'<p class="fullpage"><a class="arrow" href="{fp}"' + (' target="_blank" rel="noopener"' if fp_out else '') + f'>{fp_label}</a></p>') if fp else ''
     s = head(f"{name}, REALTOR® in Baton Rouge | {COMPANY}", f"{name}, REALTOR® with {COMPANY}, helping buyers and sellers across Greater Baton Rouge.", f"{BASE}/agents/{a['slug']}/")
     s += header("agents")
     s += (f'<main><div class="wrap"><p class="back"><a class="arrow" href="{page_url("agents")}" style="font-size:14px">All agents</a></p>'
           f'<article class="agent"><div class="photo"><img src="{img(photo)}" alt="{name}"></div>'
           f'<div class="info"><span class="eyebrow">{esc(team) if team else "REALTOR®"}</span><h1>{name}</h1>'
-          f'<a class="call" href="tel:{digits(callnum)}">Call {esc(callnum)}</a>'
+          f'<a class="call" href="tel:{digits(callnum)}">Call {esc(callnum)}</a>' + fp_link +
           f'<div class="meta">{rows}</div><div class="bio">{bio}</div>{reviews_html(a)}</div></article></div>' + agent_ld(a) + '</main>\n')
     return s + footer() + tail()
 
@@ -685,6 +701,99 @@ def landing_page():
         tpl = tpl.replace(k, v)
     if not quotes:
         tpl = re.sub(r'\s*<div class="reviews">\s*</div>', "", tpl)
+    return tpl
+
+
+def first_name(a):
+    return a["name"].split(" ", 1)[0]
+
+
+def full_page(a):
+    """The one 'full page' link each agent's profile gets: their own landing page, or their team's page or website."""
+    first = esc(first_name(a))
+    if a.get("landing_page"):
+        return page_url(a["slug"]), f"See {first}'s full page", False
+    if not SHOW_TEAM_LINKS:
+        return "", "", False
+    t = next((t for t in TEAMS if t["slug"] == a.get("team")), None)
+    if t and t.get("website", "").strip():
+        return esc(t["website"]), "Visit the team's website", True
+    if t and t["slug"] == LANDING_TEAM:
+        return page_url("gaspard-team"), ("Visit Scott's page" if a["slug"] == "scott-gaspard" else "Visit the team's page"), False
+    return "", "", False
+
+
+def vcard(a):
+    """'Save my contact' card: name, numbers, email, company and a small photo, so a client can add the agent to their phone in one tap."""
+    first, last = (a["name"].split(" ", 1) + [""])[:2]
+    def v(x):
+        return str(x).replace("\\", "\\\\").replace(",", "\\,").replace(";", "\\;")
+    lines = ["BEGIN:VCARD", "VERSION:3.0", f"N:{v(last)};{v(first)};;;", f"FN:{v(a['name'])}",
+             f"ORG:{v(SITE['company'])}", f"TITLE:{v(a.get('title') or 'REALTOR')}"]
+    if a.get("mobile"):
+        lines.append(f"TEL;TYPE=CELL,VOICE:{a['mobile']}")
+    lines.append(f"TEL;TYPE=WORK,VOICE:{SITE['office_phone']}")
+    if a.get("email"):
+        lines.append(f"EMAIL;TYPE=INTERNET:{a['email']}")
+    lines.append(f"ADR;TYPE=WORK:;;{v(SITE['address'].split(',')[0])};Baton Rouge;LA;{SITE.get('postal_code', '')};USA")
+    lines.append(f"URL:{BASE}/{a['slug']}/")
+    pic = os.path.join(STATIC, a["photo"].lstrip("/"))  # the small site headshot (standard library only, Netlify has no image tools)
+    if os.path.exists(pic) and os.path.getsize(pic) < 60000:
+        lines.append("PHOTO;ENCODING=b;TYPE=JPEG:" + base64.b64encode(open(pic, "rb").read()).decode())
+    lines.append("END:VCARD")
+    return "\r\n".join(lines) + "\r\n"
+
+
+def agent_landing_page(a):
+    """One shared layout for every agent's own page (mirrors the Gaspard Team page, without the team's credentials).
+    Sections with no content (highlights, review, bio) are simply left out, so a new agent's page still looks finished."""
+    tpl = open(os.path.join(ROOT, "templates", "agent-landing.html"), encoding="utf-8").read()
+    name, first = esc(a["name"]), esc(first_name(a))
+    cell = a.get("mobile") or SITE["office_phone"]
+    jump = ""
+    why = ""
+    hl = [h for h in a.get("highlights", []) if h.get("heading", "").strip()]
+    if hl:
+        items = "".join(f'<div class="why-item"><h3>{esc(h["heading"])}</h3><p>{esc(h.get("text", ""))}</p></div>' for h in hl)
+        why = (f'<section id="why" class="rule" aria-labelledby="wy"><span class="eyebrow">Why clients choose {first}</span>'
+               f'<h2 id="wy" style="font-size:clamp(30px,4vw,40px);margin-top:10px">{esc(a.get("highlights_heading", "") or "What " + first_name(a) + " brings to your move")}</h2>'
+               f'<div class="why">{items}</div></section>')
+        jump += f'<a href="#why">Why {first}</a>'
+    # "pending": true = the client hasn't OK'd it yet; shown only in previews, never on the live site
+    quotes = [r for r in a.get("reviews", []) if r.get("quote", "").strip() and (PREVIEW or not r.get("pending"))][:3]
+    rv = ""
+    if quotes:
+        bq = ""
+        for n, r in enumerate(quotes):
+            who = " · ".join(esc(x) for x in (r.get("client", ""), r.get("detail", "")) if x.strip()) or "Client"
+            tag = '<span class="pend">Client OK pending</span>' if r.get("pending") else ''
+            who = who.replace("Zillow review", '<span style="white-space:nowrap">Zillow review</span>')
+            bq += f'<blockquote class="{"q1" if n == 0 else "q2"}"><p>{esc(curly(r["quote"]))}</p><footer>{who}{tag}</footer></blockquote>'
+        rv = (f'<section id="reviews" class="rule" aria-labelledby="rw"><span class="eyebrow">In a client\'s words</span>'
+              f'<h2 id="rw" style="font-size:clamp(30px,4vw,40px);margin-top:10px">What clients say</h2><div class="bigq">{bq}</div>'
+              f'<p class="why-cta">Thinking about selling? <a href="#value">Find out what your home is worth.</a></p></section>')
+        jump += '<a href="#reviews">Reviews</a>'
+    meet = ""
+    if a.get("bio", "").strip():
+        meet = (f'<section id="meet" class="rule" aria-labelledby="mt"><div class="meet2"><div><span class="eyebrow">Meet {first}</span>'
+                f'<h2 id="mt">{name}</h2></div>'
+                f'<div class="meet">{paragraphs(a.get("landing_bio") or a["bio"])}</div></div></section>')
+        jump += f'<a href="#meet">Meet {first}</a>'
+    rep = {
+        "{{NAME}}": name, "{{FIRST}}": first, "{{SLUG}}": a["slug"], "{{VCF}}": ("#" if PREVIEW else f"/{a['slug']}/{a['slug']}.vcf"), "{{OFFICEDIGITS}}": digits(SITE["office_phone"]), "{{OGIMAGE}}": a.get("landing_photo") or a.get("page_photo") or a["photo"],
+        "{{ROLE}}": esc(a.get("title") or "REALTOR®"),
+        "{{HEADLINE}}": " ".join(f'<span style="display:inline-block">{p}</span>' for p in re.split(r"(?<=[.?!]) ", esc(a.get("headline") or "Ready to buy or sell? I'm a call away."))),  # each sentence starts its own line when the line is full
+        "{{INTRO}}": esc(a.get("intro") or "I'll walk you through every step, from the first conversation to closing day."),
+        "{{PHOTO}}": img(a.get("landing_photo") or a.get("page_photo") or a["photo"]),  # landing_photo: optional color headshot for the agent's own page; profiles stay black and white
+        "{{CELL}}": digits(cell), "{{CELLTEXT}}": esc(cell),
+        "{{JUMP}}": jump, "{{WHY}}": why, "{{REVIEWS}}": rv, "{{MEET}}": meet,
+        "{{IMG}}": img("/img/").rstrip("/"), "{{THANKS}}": page_url("thanks"), "{{OFFICE}}": OFFICE,
+        "{{ADDRESS}}": esc(FULL_ADDRESS), "{{ADDRESS_BR}}": esc(FULL_ADDRESS).replace(", ", "<br>", 1), "{{LEGAL}}": esc(SITE["legal_name"]), "{{LICENSE}}": esc(SITE["brokerage_license"]),
+        "{{HOME}}": page_url(""), "{{SOURCEJS}}": SOURCE_JS,
+        "{{HEADEXTRA}}": ("" if PREVIEW else f'<link rel="canonical" href="{BASE}/{a["slug"]}/">\n') + org_ld() + "\n" + agent_ld(a),
+    }
+    for k, v in rep.items():
+        tpl = tpl.replace(k, v)
     return tpl
 
 
@@ -1826,6 +1935,11 @@ def main():
         write(f"teams/{t['slug']}/index.html", team_page(t))
     for a in AGENTS:
         write(f"agents/{a['slug']}/index.html", agent_page(a))
+        if a.get("landing_page"):
+            write(f"{a['slug']}/index.html", agent_landing_page(a))
+            if not PREVIEW:
+                with open(os.path.join(OUT, a["slug"], f"{a['slug']}.vcf"), "w", encoding="utf-8", newline="") as f:
+                    f.write(vcard(a))
     if PORTAL and PREVIEW:
         write("agent-portal/index.html", portal_page())
     elif PORTAL and PORTAL_LOGINS:  # live site: publish the portal only when the logins are set, so it is never open to the public
@@ -1843,7 +1957,7 @@ def main():
         print("Agent portal skipped: AGENT_PORTAL_LOGINS is not set in Netlify")
     if not PREVIEW:  # help search engines find every page
         base = SITE.get("site_url", "https://gaspardandcorealestate.com").rstrip("/")
-        paths = ["", "agents/", "about/"] + (["search/"] if SITE.get("idx_embed", "").strip() else []) + ["gaspard-team/"] + ((["market/"] + [f"market/{m['month']}/" for m in MARKET]) if MARKET else []) + ((["areas/"] + [f"areas/{x['slug']}/" for x in AREAS]) if AREAS else []) + [f"teams/{t['slug']}/" for t in TEAMS if t["slug"] != LANDING_TEAM] + [f"agents/{a['slug']}/" for a in AGENTS]
+        paths = ["", "agents/", "about/"] + (["search/"] if SITE.get("idx_embed", "").strip() else []) + ["gaspard-team/"] + ((["market/"] + [f"market/{m['month']}/" for m in MARKET]) if MARKET else []) + ((["areas/"] + [f"areas/{x['slug']}/" for x in AREAS]) if AREAS else []) + [f"teams/{t['slug']}/" for t in TEAMS if t["slug"] != LANDING_TEAM] + [f"agents/{a['slug']}/" for a in AGENTS] + [f"{a['slug']}/" for a in AGENTS if a.get("landing_page")]
         sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
         latest = MARKET[0]["published"] if MARKET else ""
         mod = {f"market/{m['month']}/": m["published"] for m in MARKET}
