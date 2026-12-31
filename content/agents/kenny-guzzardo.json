@@ -6,7 +6,27 @@
   "team_lead": false,
   "mobile": "225-405-4114",
   "email": "kennyguzzardo@gmail.com",
-  "bio": "",
-  "reviews": [],
-  "review_links": []
+  "bio": "Kenny Guzzardo brings nearly three decades of real estate experience to the Gaspard & Co Real Estate family. He actively helps buyers and sellers throughout Greater Baton Rouge, including Denham Springs, Prairieville, Gonzales, Central, Zachary, and Walker.\n\nHis background includes representing clients in the purchase and sale of homes, townhouses, multifamily properties, and land. With experience on both sides of a transaction, Kenny brings practical market knowledge to helping clients prepare for their next move.\n\nClients appreciate Kenny’s patience, attention to detail, and ability to guide them through the buying process. From searching for the right home to working through offers and repairs, he helps clients understand their options and move forward with confidence.\n\nAt Gaspard & Co Real Estate, Kenny continues his career alongside familiar colleagues whose years of working together bring friendship and a sense of family to the office. He brings that same personal attention to helping clients find a place to call home.",
+  "reviews": [
+    {
+      "quote": "Kenny has been there every step of the way, even after closing, to make sure we are getting what we need. I would absolutely use him again.",
+      "client": "Megan M.",
+      "detail": "Buyer · Zillow review"
+    },
+    {
+      "quote": "I have used Kenny for over 15 years and never had an issue.",
+      "client": "John D.",
+      "detail": "Buyer and seller · Zillow review"
+    },
+    {
+      "quote": "I would highly recommend Kenny to anyone looking for a realtor who wants nothing but the best for his clients.",
+      "client": "Griselda T.",
+      "detail": "Client · Zillow review"
+    }
+  ],
+  "review_links": [],
+  "landing_page": true,
+  "landing_photo": "/img/kenny-color.jpg",
+  "headline": "One step ahead. Always on your side.",
+  "intro": "For nearly three decades, I've helped hundreds of buyers and sellers get to the closing table."
 }
