@@ -666,11 +666,18 @@ def landing_page():
                 q = f'<blockquote><p>“{esc(w["quote"])}”</p><footer>{cite}</footer></blockquote>'
             items += (f'<div class="why-item"><span class="why-n" aria-hidden="true">{i:02d}</span>'
                       f'<h3>{esc(w["heading"])}</h3><p>{esc(w.get("text", ""))}</p>{q}</div>')
+        more = ""
+        if W.get("more"):
+            for r in W["more"]:
+                cite = " · ".join(esc(x) for x in (r.get("client", ""), r.get("place", ""), r.get("source", "")) if x)
+                more += f'<blockquote><p>“{esc(r["quote"])}”</p><footer>{cite}</footer></blockquote>'
+            more = f'<div class="why-more"><h3>{esc(W.get("more_heading", ""))}</h3><div class="why-more-q">{more}</div></div>'
         why = (f'<section id="why" class="rule" aria-labelledby="wy"><span class="eyebrow">In our clients\' words</span>'
                f'<h2 id="wy" style="font-size:clamp(30px,4vw,40px);margin-top:10px">{esc(W.get("heading", ""))}</h2>'
                f'<p class="why-intro">{re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", esc(W.get("intro", "")))}</p>'
                f'<p class="why-src"><span aria-hidden="true" style="letter-spacing:2px;color:var(--ink)">★★★★★</span> {esc(W.get("source", ""))}</p>'
                f'<div class="why">{items}</div>'
+               f'{more}'
                f'<div class="why-links"><a class="more" href="{esc(L.get("zillow_url", ""))}" target="_blank" rel="noopener">Read more reviews on Zillow</a><a class="more" href="{esc(L.get("google_url", ""))}" target="_blank" rel="noopener">Read more reviews on Google</a></div>'
                f'<p class="why-cta">{esc(W.get("cta_lead", ""))} <a href="#value">{esc(W.get("cta_link", ""))}</a></p>'
                f'<p class="fine" style="margin:14px 0 0">{esc(W.get("footnote", ""))}</p></section>')
