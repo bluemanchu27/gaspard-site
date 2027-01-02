@@ -344,7 +344,7 @@ def home_areas_band():
             '.ha-c{display:flex;flex-direction:column;gap:6px;background:#fff;border-top:4px solid var(--red);padding:20px;text-decoration:none;color:var(--ink)}'
             '.ha-c:hover{border-top-color:var(--navy)}.ha-k{font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--red)}'
             '.ha-h{font-family:var(--serif);font-size:28px}.ha-a{font-size:14px;color:var(--muted)}</style>'
-            f'<section class="ha" aria-labelledby="hah"><div class="wrap"><span class="eyebrow">Where we sell</span>'
+            f'<section class="ha" aria-labelledby="hah"><div class="wrap"><span class="eyebrow">Greater Baton Rouge</span>'
             f'<h2 id="hah">Area guides</h2><div class="ha-g">{cards}</div></div></section>')
 
 
