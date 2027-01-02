@@ -31,6 +31,7 @@
     "Iberville Parish",
     "East Feliciana Parish",
     "West Feliciana Parish",
+    "Tangipahoa Parish",
     "St. Tammany Parish"
   ],
   "same_as": [],
@@ -97,6 +98,13 @@
       ]
     },
     {
+      "parish": "Tangipahoa Parish",
+      "towns": [
+        "Hammond",
+        "Ponchatoula"
+      ]
+    },
+    {
       "parish": "St. Tammany Parish",
       "towns": [
         "Covington",
@@ -105,6 +113,6 @@
       ]
     }
   ],
-  "areas_intro": "Gaspard & Co Real Estate helps buyers and sellers in eight Louisiana parishes: East Baton Rouge, Livingston, Ascension, West Baton Rouge, Iberville, East Feliciana, West Feliciana and St. Tammany.",
+  "areas_intro": "Gaspard & Co Real Estate helps buyers and sellers in nine Louisiana parishes: East Baton Rouge, Livingston, Ascension, West Baton Rouge, Iberville, East Feliciana, West Feliciana, Tangipahoa and St. Tammany.",
   "google_analytics_id": "G-SYHDXWZDC8"
 }
