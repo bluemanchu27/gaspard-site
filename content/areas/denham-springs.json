@@ -5,9 +5,9 @@
   "parish": "Livingston Parish",
   "summary": "Denham Springs is a city in western Livingston Parish, just east of Baton Rouge across the Amite River, where I-12 and US 190 cross. Its historic downtown is the Denham Springs Antique Village, a recognized cultural arts district.",
   "facts": [
-    "Location: western Livingston Parish, east of Baton Rouge across the Amite River.",
+    "Location: Western Livingston Parish, east of Baton Rouge across the Amite River.",
     "Main roads: I-12, US 190 (Florida Boulevard) and LA 16.",
-    "Downtown: the Antique Village, with antique shops, boutiques and restaurants.",
+    "Downtown: The Antique Village, with antique shops, boutiques and restaurants.",
     "ZIP code: 70726. Many nearby addresses outside city limits also use Denham Springs."
   ],
   "status": "",
@@ -25,7 +25,37 @@
       "url": "https://msc.fema.gov/portal/search"
     }
   ],
-  "market_parish": "",
+  "market_parish": "Livingston Parish",
   "local_tips": [],
-  "agents": []
+  "agents": [],
+  "questions": [
+    {
+      "q": "What is my Denham Springs home worth?",
+      "a": "It depends on your subdivision, your home's condition and what has sold close by. We compare your home with similar recent sales nearby and give you a realistic price range, free."
+    },
+    {
+      "q": "Is my address inside the city limits?",
+      "a": "A Denham Springs mailing address doesn't always mean the home is in the city. It matters because the city issues building permits inside city limits. Outside them, call the Livingston Parish permit department. We can check any address with you.",
+      "link": {
+        "label": "City permits",
+        "url": "https://cityofdenhamsprings.com/dept-planning-and-development"
+      }
+    },
+    {
+      "q": "How do I check a home's flood zone?",
+      "a": "Inside the city, the planning office handles flood zone determinations, and its website has a flood risk tool that lets you search for elevation certificates by property. Look at the FEMA map too, and get a flood insurance quote before you make an offer.",
+      "link": {
+        "label": "City floodplain page",
+        "url": "https://cityofdenhamsprings.com/resources/floodplain-management"
+      }
+    },
+    {
+      "q": "Where do I file my homestead exemption?",
+      "a": "With the Livingston Parish Assessor, online or at 20400 Government Blvd. in Livingston. The exemption can lower the property taxes on the home you live in, so file soon after closing.",
+      "link": {
+        "label": "Livingston Parish Assessor",
+        "url": "https://www.livingstonassessor.com/"
+      }
+    }
+  ]
 }

@@ -77,5 +77,25 @@
       606,
       545
     ]
-  }
+  },
+  "parishes": [
+    {
+      "name": "East Baton Rouge Parish",
+      "median": "$269,900",
+      "median_change": "up 7.1%",
+      "sold": "279 (310 a year ago)"
+    },
+    {
+      "name": "Ascension Parish",
+      "median": "$315,000",
+      "median_change": "up 8.6%",
+      "sold": "95 (100 a year ago)"
+    },
+    {
+      "name": "Livingston Parish",
+      "median": "$245,000",
+      "median_change": "down 0.2%",
+      "sold": "114 (142 a year ago)"
+    }
+  ]
 }

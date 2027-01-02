@@ -5,9 +5,9 @@
   "parish": "East Baton Rouge Parish",
   "summary": "St. George is a city in southeast East Baton Rouge Parish, covering about 60 square miles between Baton Rouge and the Amite River. Voters approved it on October 12, 2019, and it began setting up city government after the Louisiana Supreme Court allowed the incorporation in April 2024.",
   "facts": [
-    "Location: southeast East Baton Rouge Parish, around Jones Creek Road, Airline Highway, Highland Road and Sherwood Forest Boulevard.",
+    "Location: Southeast East Baton Rouge Parish, around Jones Creek Road, Airline Highway, Highland Road and Sherwood Forest Boulevard.",
     "City hall: 11207 Proverbs Ave, 225-228-3200.",
-    "Permits and zoning: handled by the city's Building Safety and Planning & Zoning departments.",
+    "Permits and zoning: Handled by the city's Building Safety and Planning & Zoning departments.",
     "Services still run parish-wide include parks (BREC), libraries and public schools."
   ],
   "status": "",
@@ -27,5 +27,43 @@
   ],
   "market_parish": "East Baton Rouge Parish",
   "local_tips": [],
-  "agents": []
+  "agents": [],
+  "questions": [
+    {
+      "q": "What is my St. George home worth?",
+      "a": "It depends on your subdivision, your home's condition and what has sold close by. We compare your home with similar recent sales nearby and give you a realistic price range, free."
+    },
+    {
+      "q": "How do I know if an address is in St. George?",
+      "a": "Don't go by the mailing address. Call City Hall at 225-228-3200 to confirm. We also check it with you before you buy or sell.",
+      "link": {
+        "label": "City of St. George",
+        "url": "https://stgeorgela.gov/"
+      }
+    },
+    {
+      "q": "Who handles building permits in St. George?",
+      "a": "The city's Building Safety department. It requires permits for most construction, alterations and repairs, including additions, fences, pools and generators.",
+      "link": {
+        "label": "St. George permits",
+        "url": "https://stgeorgela.gov/departments/community-development/building-permits/"
+      }
+    },
+    {
+      "q": "How do I check a home's flood zone?",
+      "a": "Start with the FEMA flood map. The city also has an application for a flood zone determination. We suggest getting a flood insurance quote before you make an offer.",
+      "link": {
+        "label": "St. George flood zone application",
+        "url": "https://stgeorgela.gov/media/xlmjaint/flood-zone-determination-application.pdf"
+      }
+    },
+    {
+      "q": "Where do I file my homestead exemption?",
+      "a": "In person with the East Baton Rouge Parish Assessor. One of its offices is at 10500 Coursey Blvd., Room 106. The exemption can lower the property taxes on the home you live in, so file soon after closing.",
+      "link": {
+        "label": "East Baton Rouge Parish Assessor",
+        "url": "https://www.ebrpa.org/"
+      }
+    }
+  ]
 }
