@@ -1418,11 +1418,16 @@ def area_page(a):
     return s + footer() + tail()
 
 
+def first_sentence(text):
+    """First sentence of a summary; the period in "St. George" is not a sentence end."""
+    return re.split(r"(?<!\bSt)\. ", text, maxsplit=1)[0].rstrip(".") + "."
+
+
 def areas_index():
     s = head(f"Area Guides: Greater Baton Rouge | {COMPANY}", f"Guides to the areas {COMPANY} serves around Baton Rouge.", f"{BASE}/areas/")
     s += header("areas")
     cards = "".join(f'<a class="area-card" href="{BASE}/areas/{a["slug"]}/"><span class="mag-kicker">{esc(a["parish"])}</span>'
-                    f'<h3>{esc(a["name"])}</h3><p>{esc(a["summary"].split(". ")[0])}.</p></a>' for a in AREAS)
+                    f'<h3>{esc(a["name"])}</h3><p>{esc(first_sentence(a["summary"]))}</p></a>' for a in AREAS)
     s += (MAG_CSS + '<main><section class="mag-hero"><div class="wrap"><span class="eyebrow">Area guides</span>'
           '<h1>Where we sell</h1><p class="dek">Local guides to the communities around Baton Rouge, with the latest market numbers.</p></div></section>'
           f'<div class="wrap"><div class="mag-body"><div class="area-cards">{cards}</div></div></div></main>\n')
