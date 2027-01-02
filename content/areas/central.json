@@ -5,7 +5,7 @@
   "parish": "East Baton Rouge Parish",
   "summary": "Central is a city in east-central East Baton Rouge Parish, about 13 miles northeast of downtown Baton Rouge. It incorporated in 2005 and covers about 62 square miles.",
   "facts": [
-    "Location: east-central East Baton Rouge Parish, between Baton Rouge and the Amite River.",
+    "Location: East-central East Baton Rouge Parish, between Baton Rouge and the Amite River.",
     "Main roads: LA 408 (Hooper Road) through the center and LA 37 (Greenwell Springs Road) on the east side.",
     "Government: City of Central handles permits and zoning.",
     "ZIP codes include 70739, 70714, 70770, 70791 and 70818."
@@ -27,5 +27,35 @@
   ],
   "market_parish": "East Baton Rouge Parish",
   "local_tips": [],
-  "agents": []
+  "agents": [],
+  "questions": [
+    {
+      "q": "What is my Central home worth?",
+      "a": "It depends on your subdivision or acreage, your home's condition and what has sold close by. We compare your home with similar recent sales nearby and give you a realistic price range, free."
+    },
+    {
+      "q": "How do I check a home's flood zone?",
+      "a": "The City of Central will send you a free flood zone determination letter. It covers the flood zone and the base flood elevation. We suggest asking for it before you make an offer.",
+      "link": {
+        "label": "Central floodplain page",
+        "url": "https://www.central-la.gov/page/floodplain-management/"
+      }
+    },
+    {
+      "q": "Who handles building permits in Central?",
+      "a": "The City of Central does. Call City Hall at 225-262-5000 before you start a project.",
+      "link": {
+        "label": "Central permits",
+        "url": "https://central-la.gov/page/permits"
+      }
+    },
+    {
+      "q": "Where do I file my homestead exemption?",
+      "a": "In person with the East Baton Rouge Parish Assessor, which has an office in Central at 14790 Wax Road, Suite 109. The exemption can lower the property taxes on the home you live in, so file soon after closing.",
+      "link": {
+        "label": "East Baton Rouge Parish Assessor",
+        "url": "https://www.ebrpa.org/"
+      }
+    }
+  ]
 }

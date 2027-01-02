@@ -1,0 +1,73 @@
+{
+  "slug": "baton-rouge",
+  "name": "Baton Rouge",
+  "order": 0,
+  "parish": "East Baton Rouge Parish",
+  "summary": "Baton Rouge is the capital of Louisiana, on the east bank of the Mississippi River. The city covers about 89 square miles of East Baton Rouge Parish, from downtown and its historic districts to newer subdivisions.",
+  "facts": [
+    "Location: East Baton Rouge Parish, on the Mississippi River.",
+    "Main roads: I-10, I-12, I-110 and Airline Highway (US 61).",
+    "Government: The city and parish share one government, called the City-Parish.",
+    "Historic districts: Spanish Town, founded in 1805, and Drehr Place are the city's two local historic districts."
+  ],
+  "status": "",
+  "links": [
+    {
+      "label": "City of Baton Rouge and Parish of East Baton Rouge",
+      "url": "https://www.brla.gov/"
+    },
+    {
+      "label": "East Baton Rouge Parish Assessor",
+      "url": "https://www.ebrpa.org/"
+    },
+    {
+      "label": "FEMA flood map",
+      "url": "https://msc.fema.gov/portal/search"
+    }
+  ],
+  "market_parish": "East Baton Rouge Parish",
+  "local_tips": [],
+  "agents": [],
+  "questions": [
+    {
+      "q": "What is my Baton Rouge home worth?",
+      "a": "It depends on your neighborhood, your home's condition and what has sold close by. We compare your home with similar recent sales nearby and give you a realistic price range, free."
+    },
+    {
+      "q": "Is every Baton Rouge address inside the city?",
+      "a": "No. Some homes with a Baton Rouge mailing address are outside the city limits. It matters because it can change who handles your permits. We check it with you before you buy or sell."
+    },
+    {
+      "q": "Who handles building permits in Baton Rouge?",
+      "a": "The City-Parish Permits and Inspections Division, at 300 N. 10th St. Work such as additions, roofing, windows, fences, pools and generators can need a permit, and you can apply online. Check before you start.",
+      "link": {
+        "label": "City-Parish permits",
+        "url": "https://www.brla.gov/permits"
+      }
+    },
+    {
+      "q": "Can I change the outside of a home in a historic district?",
+      "a": "Often, but get approval first. In Spanish Town and Drehr Place, exterior changes you can see from the street generally need a Certificate of Appropriateness.",
+      "link": {
+        "label": "City-Parish historic districts",
+        "url": "https://www.brla.gov/2577/Historic-Districts"
+      }
+    },
+    {
+      "q": "How do I check a home's flood zone?",
+      "a": "Start with the FEMA flood map. The City-Parish also has its own flood maps and a form for an official flood zone determination. We suggest getting a flood insurance quote before you make an offer.",
+      "link": {
+        "label": "City-Parish flood information",
+        "url": "https://www.brla.gov/2092/Flood-Information"
+      }
+    },
+    {
+      "q": "Where do I file my homestead exemption?",
+      "a": "In person with the East Baton Rouge Parish Assessor. The downtown office is at 222 St. Louis St., Room 126, and there is another at 10500 Coursey Blvd., Room 106. The exemption can lower the property taxes on the home you live in, so file soon after closing.",
+      "link": {
+        "label": "East Baton Rouge Parish Assessor",
+        "url": "https://www.ebrpa.org/"
+      }
+    }
+  ]
+}
