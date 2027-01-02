@@ -1429,8 +1429,8 @@ def areas_index():
     cards = "".join(f'<a class="area-card" href="{BASE}/areas/{a["slug"]}/"><span class="mag-kicker">{esc(a["parish"])}</span>'
                     f'<h3>{esc(a["name"])}</h3><p>{esc(first_sentence(a["summary"]))}</p></a>' for a in AREAS)
     s += (MAG_CSS + '<main><section class="mag-hero"><div class="wrap"><span class="eyebrow">Area guides</span>'
-          '<h1>Where we sell</h1><p class="dek">Local guides to the communities around Baton Rouge, with the latest market numbers.</p></div></section>'
-          f'<div class="wrap"><div class="mag-body"><div class="area-cards">{cards}</div></div></div></main>\n')
+          '<h1>All across Greater Baton Rouge</h1><p class="dek">We sell in Baton Rouge, Prairieville, Gonzales, Denham Springs, Zachary, Central and more.</p></div></section>'
+          f'<div class="wrap"><div class="mag-body">{areas_html()}<h2 style="margin-top:44px">Local guides</h2><div class="area-cards">{cards}</div></div></div></main>\n')
     return s + footer() + tail()
 
 def llms_txt(base):
