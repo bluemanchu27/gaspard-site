@@ -1414,10 +1414,9 @@ def area_page(a):
             groups.setdefault(p["kind"], []).append(
                 f'<li><strong>{name}</strong>'
                 + (f'<span>{esc(p["about"])}</span>' if p.get("about") else "")
-                + (f'<span>&ldquo;{esc(p["quote"])}&rdquo;</span>' if p.get("quote") else "")
+                + (f'<span>{esc(p["quote"])}</span>' if p.get("quote") else "")
                 + f'<small>{esc(p["address"])}</small></li>')
-        fav_html = ('<section class="mag-sec"><span class="mag-kicker">Local favorites</span>'
-                    f'<h2>{"Coffee and food picks" if not fav.get("by") else esc(fav["by"].split()[0]) + "’s coffee and food picks"}</h2>'
+        fav_html = ('<section class="mag-sec"><h2>Our local favorites</h2>'
                     + "".join(f'<h3 class="fav-h">{esc(k)}</h3><ul class="favs">{"".join(v)}</ul>' for k, v in groups.items())
                     + f'<p class="mk-src">Checked {esc(fav["checked"])}. Hours can change, so call ahead.</p></section>')
     ld = {"@context": "https://schema.org", "@type": "Article", "headline": f"{a['name']}, Louisiana real estate guide",
