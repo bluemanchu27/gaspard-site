@@ -27,5 +27,35 @@
   ],
   "market_parish": "Ascension Parish",
   "local_tips": [],
-  "agents": []
+  "agents": [],
+  "questions": [
+    {
+      "q": "What is my Prairieville home worth?",
+      "a": "It depends on your subdivision, your home's condition and what has sold close by. We compare your home with similar recent sales nearby and give you a realistic price range, free."
+    },
+    {
+      "q": "How do I check a home's flood zone?",
+      "a": "Start with the FEMA flood map, then ask the parish. Ascension Parish has online flood maps and a form for requesting an official flood zone determination. We can look it up with you before you make an offer, and we suggest getting a flood insurance quote early.",
+      "link": {
+        "label": "Ascension Parish floodplain office",
+        "url": "https://www.ascensionparish.net/floodplain-management/"
+      }
+    },
+    {
+      "q": "Who handles building permits in Prairieville?",
+      "a": "Ascension Parish does, because Prairieville isn't an incorporated city. The parish has permit forms for work such as additions, reroofing, fences, pools and generators. Check with the parish before you start.",
+      "link": {
+        "label": "Ascension Parish permits",
+        "url": "https://www.ascensionparish.net/1-permitting/"
+      }
+    },
+    {
+      "q": "Where do I file my homestead exemption?",
+      "a": "With the Ascension Parish Assessor, online or in person. The assessor has an office in Prairieville at 16159 State Bank Dr., Suite A. The exemption can lower the property taxes on the home you live in, so file soon after closing.",
+      "link": {
+        "label": "Ascension Parish Assessor",
+        "url": "https://www.ascensionassessor.com/"
+      }
+    }
+  ]
 }

@@ -200,7 +200,7 @@ def header(current):
     search = nav("search", "Search", "search") if SITE.get("idx_embed", "").strip() else ""
     return (f'<header class="site"><div class="wrap"><a class="logo" href="{page_url("")}">'
             f'<img src="{img("/img/logo.svg")}" alt="{COMPANY}" width="360" height="223"></a>'
-            f'<nav aria-label="Main">{search}{nav("agents", "Agents", "agents")}{nav("about", "About", "about")}'
+            f'<nav aria-label="Main">{search}{nav("market", "Market", "market")}{nav("areas", "Areas", "areas")}{nav("agents", "Agents", "agents")}{nav("about", "About", "about")}'
             f'<a href="tel:{digits(SITE["office_phone"])}">Call</a></nav></div></header>\n')
 
 
@@ -1393,6 +1393,13 @@ def area_page(a):
                 f'<div class="mk-tiles">{tiles}</div>{note}{chart}'
                 f'<p class="mk-src">{esc(m["source"])} <a class="arrow" href="{BASE}/market/{m["month"]}/">Full {esc(m["label"])} report</a></p></section>')
     links = "".join(f'<li><a class="arrow" href="{esc(l["url"])}" rel="noopener" target="_blank">{esc(l["label"])}</a></li>' for l in a.get("links", []))
+    qs = a.get("questions", [])
+    qa = "".join(f'<div class="qa"><h3>{esc(q["q"])}</h3><p>{esc(q["a"])}</p>'
+                 + (f'<a class="arrow" href="{esc(q["link"]["url"])}" rel="noopener" target="_blank">{esc(q["link"]["label"])}</a>' if q.get("link") else "")
+                 + '</div>' for q in qs)
+    qa_html = (f'<section class="mag-sec"><span class="mag-kicker">Local questions</span><h2>What people ask about {esc(a["name"])}</h2>{qa}</section>'
+               + ld_script({"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
+                   {"@type": "Question", "name": q["q"], "acceptedAnswer": {"@type": "Answer", "text": q["a"]}} for q in qs]})) if qs else ""
     callout = f'<div class="callout">{esc(a["status"])}</div>' if a.get("status") else ""
     ld = {"@context": "https://schema.org", "@type": "Article", "headline": f"{a['name']}, Louisiana real estate guide",
           "url": url, "dateModified": (m["published"] if m else None), "author": {"@id": ORG_ID}, "publisher": {"@id": ORG_ID},
@@ -1403,7 +1410,7 @@ def area_page(a):
           + (f'<p class="upd">Updated {esc(m["published"])} by {COMPANY}</p>' if m else "") + '</div></section>'
           f'<div class="wrap"><div class="mag-body">{photo}'
           f'<section class="mag-sec"><span class="mag-kicker">At a glance</span><h2>Getting to know {esc(a["name"])}</h2><ul class="facts">{facts}</ul>{callout}</section>'
-          + snap +
+          + qa_html + snap +
           (f'<section class="mag-sec"><span class="mag-kicker">Local know-how</span><h2>What our agents know about {esc(a["name"])}</h2>{tips_html}</section>' if tips_html else "") +
           f'<section class="mag-sec"><span class="mag-kicker">Official sources</span><h2>Check it yourself</h2><ul class="mag-links">{links}</ul></section>'
           f'<p class="mk-src">Published by {COMPANY}, {esc(FULL_ADDRESS)}, {OFFICE}. Facts are from the official sources above and public GBRAR reports; confirm details for any specific property.</p>'
