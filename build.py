@@ -929,6 +929,9 @@ MAG_CSS = ('<style>'
     '.mk-src{font-size:13px;color:var(--muted);margin-top:26px;line-height:1.55}'
     '.area-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-top:28px}'
     '.area-card{display:block;text-decoration:none;background:var(--tint);border-top:3px solid var(--navy);padding:20px}'
+    '.fav-h{font-size:20px;margin-top:26px}.favs{list-style:none;padding:0;margin:10px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}'
+    '.favs li{background:var(--tint);border-left:3px solid var(--red);padding:16px 18px}.favs strong{color:var(--navy);font-weight:600;font-size:18px}.favs a{color:inherit}'
+    '.favs span{display:block;font-size:16px;color:var(--body);margin-top:4px}.favs small{display:block;font-size:14px;color:var(--body);margin-top:6px}'
     '.area-card h3{font-size:26px}.area-card p{font-size:15px;color:var(--body);margin-top:6px}'
     '</style>')
 
@@ -1401,6 +1404,22 @@ def area_page(a):
                + ld_script({"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
                    {"@type": "Question", "name": q["q"], "acceptedAnswer": {"@type": "Answer", "text": q["a"]}} for q in qs]})) if qs else ""
     callout = f'<div class="callout">{esc(a["status"])}</div>' if a.get("status") else ""
+    fav, fav_html = a.get("favorites") or {}, ""
+    if fav.get("places"):
+        groups = {}
+        for p in fav["places"]:
+            name = esc(p["name"])
+            if p.get("url"):
+                name = f'<a href="{esc(p["url"])}" rel="noopener" target="_blank">{name}</a>'
+            groups.setdefault(p["kind"], []).append(
+                f'<li><strong>{name}</strong>'
+                + (f'<span>{esc(p["about"])}</span>' if p.get("about") else "")
+                + (f'<span>&ldquo;{esc(p["quote"])}&rdquo;</span>' if p.get("quote") else "")
+                + f'<small>{esc(p["address"])}</small></li>')
+        fav_html = ('<section class="mag-sec"><span class="mag-kicker">Local favorites</span>'
+                    f'<h2>{"Coffee and food picks" if not fav.get("by") else esc(fav["by"].split()[0]) + "’s coffee and food picks"}</h2>'
+                    + "".join(f'<h3 class="fav-h">{esc(k)}</h3><ul class="favs">{"".join(v)}</ul>' for k, v in groups.items())
+                    + f'<p class="mk-src">Checked {esc(fav["checked"])}. Hours can change, so call ahead.</p></section>')
     ld = {"@context": "https://schema.org", "@type": "Article", "headline": f"{a['name']}, Louisiana real estate guide",
           "url": url, "dateModified": (m["published"] if m else None), "author": {"@id": ORG_ID}, "publisher": {"@id": ORG_ID},
           "about": {"@type": "Place", "name": f"{a['name']}, Louisiana", "containedInPlace": {"@type": "AdministrativeArea", "name": a["parish"]}}}
@@ -1410,7 +1429,7 @@ def area_page(a):
           + (f'<p class="upd">Updated {esc(m["published"])} by {COMPANY}</p>' if m else "") + '</div></section>'
           f'<div class="wrap"><div class="mag-body">{photo}'
           f'<section class="mag-sec"><span class="mag-kicker">At a glance</span><h2>Getting to know {esc(a["name"])}</h2><ul class="facts">{facts}</ul>{callout}</section>'
-          + qa_html + snap +
+          + fav_html + qa_html + snap +
           (f'<section class="mag-sec"><span class="mag-kicker">Local know-how</span><h2>What our agents know about {esc(a["name"])}</h2>{tips_html}</section>' if tips_html else "") +
           f'<section class="mag-sec"><span class="mag-kicker">Official sources</span><h2>Check it yourself</h2><ul class="mag-links">{links}</ul></section>'
           f'<p class="mk-src">Published by {COMPANY}, {esc(FULL_ADDRESS)}, {OFFICE}. Facts are from the official sources above and public GBRAR reports; confirm details for any specific property.</p>'

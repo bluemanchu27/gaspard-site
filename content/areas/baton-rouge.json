@@ -69,5 +69,78 @@
         "url": "https://www.ebrpa.org/"
       }
     }
-  ]
+  ],
+  "favorites": {
+    "by": "Scott Gaspard",
+    "checked": "January 2027",
+    "places": [
+      {
+        "kind": "In Baton Rouge",
+        "name": "Light House Coffee",
+        "about": "Coffee shop on Lee Drive.",
+        "address": "257 Lee Dr., Suite O",
+        "url": "https://lighthousecoffeebr.com"
+      },
+      {
+        "kind": "In Baton Rouge",
+        "name": "Magpie Cafe",
+        "about": "Coffee and café food near the Perkins Road overpass.",
+        "address": "3205 Perkins Rd.",
+        "url": "https://www.magpiebrla.com/"
+      },
+      {
+        "kind": "In Baton Rouge",
+        "name": "French Truck Coffee",
+        "about": "Coffee shop in Mid City.",
+        "address": "2978 Government St.",
+        "url": "https://www.frenchtruckcoffee.com/"
+      },
+      {
+        "kind": "In Baton Rouge",
+        "name": "Red Zeppelin Pizza",
+        "quote": "Best pizza in town.",
+        "address": "4395 Perkins Rd.",
+        "url": "http://www.redzeppelinpizza.com/"
+      },
+      {
+        "kind": "In Baton Rouge",
+        "name": "Triplet's Blue Store",
+        "quote": "Best fried chicken in the world.",
+        "address": "2321 Highland Rd."
+      },
+      {
+        "kind": "In Baton Rouge",
+        "name": "Sprouts Farmers Market",
+        "about": "Get the quick sandwich.",
+        "quote": "Loaded with meat at a great price.",
+        "address": "4841 Rouzan Square Ave.",
+        "url": "https://www.sprouts.com/store/la/baton-rouge/baton-rouge/"
+      },
+      {
+        "kind": "Nearby in St. George",
+        "name": "Cafe Verdino",
+        "about": "Coffee, breakfast and lunch, next to our office.",
+        "address": "6626 Jones Creek Rd., Suite H"
+      },
+      {
+        "kind": "Nearby in St. George",
+        "name": "Rêve Coffee Lab",
+        "about": "Coffee shop off Perkins Road near Bluebonnet.",
+        "address": "8211 Village Plaza Ct."
+      },
+      {
+        "kind": "Nearby in St. George",
+        "name": "Riverside Patty",
+        "quote": "Hidden best burger.",
+        "address": "10933 Cloverland Ave.",
+        "url": "https://www.riversidepatty.com/"
+      },
+      {
+        "kind": "Nearby in St. George",
+        "name": "Triplet's Blue Store",
+        "quote": "Best fried chicken in the world.",
+        "address": "5605 Jones Creek Rd. and 5454 Bluebonnet Blvd., Suite H"
+      }
+    ]
+  }
 }
